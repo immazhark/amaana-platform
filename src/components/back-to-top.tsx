@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     let frame: number | null = null;
@@ -27,13 +28,16 @@ export function BackToTop() {
     };
   }, []);
 
-  if (!visible) return null;
+  // Keep an owned keyboard focus target mounted until the user moves focus.
+  if (!visible && !focused) return null;
 
   return (
     <button
       className="amaana-back-to-top"
       type="button"
       aria-label="Back to top"
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       onClick={() => {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         document.querySelector<HTMLElement>("main#main")?.focus({ preventScroll: true });
