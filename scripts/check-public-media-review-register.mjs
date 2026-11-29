@@ -16,17 +16,21 @@ const forbiddenKeys = new Set([
   'consentDocument', 'identityNumber', 'bankAccount', 'medicalRecord',
 ]);
 
+// Only these explicit diagnostics may reach the CLI. Native parser and I/O
+// errors can contain unreviewed input values or paths.
+class ReviewRegisterError extends Error {}
+
 function assertState(value, allowed, label) {
-  if (!allowed.has(value)) throw new Error(`${label} has unsupported value ${JSON.stringify(value)}`);
+  if (!allowed.has(value)) throw new ReviewRegisterError(`${label} has unsupported value.`);
 }
 
-function scanForbiddenKeys(value, location = 'register') {
+function scanForbiddenKeys(value) {
   if (!value || typeof value !== 'object') return;
   for (const [key, nested] of Object.entries(value)) {
     if (forbiddenKeys.has(key)) {
-      throw new Error(`${location} contains forbidden sensitive-detail field ${key}`);
+      throw new ReviewRegisterError(`Review register contains forbidden sensitive-detail field ${key}`);
     }
-    scanForbiddenKeys(nested, `${location}.${key}`);
+    scanForbiddenKeys(nested);
   }
 }
 
@@ -37,12 +41,12 @@ export async function listPublicMediaFiles(root) {
     if (error?.code === 'ENOENT') return [];
     throw error;
   }
-  if (rootStat.isSymbolicLink()) throw new Error('Symlinked public media root is not reviewable');
-  if (!rootStat.isDirectory()) throw new Error('Public media root must be a directory');
+  if (rootStat.isSymbolicLink()) throw new ReviewRegisterError('Symlinked public media root is not reviewable');
+  if (!rootStat.isDirectory()) throw new ReviewRegisterError('Public media root must be a directory');
   // lstat(root) follows an earlier symlinked path segment. Reject the
   // containing directory too, or an external "public" can pose as ours.
   if ((await lstat(path.dirname(root))).isSymbolicLink()) {
-    throw new Error('Symlinked public media parent is not reviewable');
+    throw new ReviewRegisterError('Symlinked public media parent is not reviewable');
   }
 
   const files = [];
@@ -57,7 +61,7 @@ export async function listPublicMediaFiles(root) {
 
     for (const entry of entries) {
       const absolute = path.join(directory, entry.name);
-      if (entry.isSymbolicLink()) throw new Error('Symlinked public media entry is not reviewable: ' + path.relative(root, absolute));
+      if (entry.isSymbolicLink()) throw new ReviewRegisterError('Symlinked public media entry is not reviewable');
       if (entry.isDirectory()) await walk(absolute);
       else if (entry.isFile()) files.push(path.relative(root, absolute).split(path.sep).join('/'));
     }
@@ -67,42 +71,42 @@ export async function listPublicMediaFiles(root) {
 }
 
 export function validatePublicMediaReviewRegister(register, assetPaths) {
-  if (register?.version !== 1) throw new Error('Public media review register must use version 1.');
-  if (!Array.isArray(register.groups) || register.groups.length === 0) throw new Error('Review register requires at least one coverage group.');
-  if (!Array.isArray(register.overrides)) throw new Error('Review register overrides must be an array.');
+  if (register?.version !== 1) throw new ReviewRegisterError('Public media review register must use version 1.');
+  if (!Array.isArray(register.groups) || register.groups.length === 0) throw new ReviewRegisterError('Review register requires at least one coverage group.');
+  if (!Array.isArray(register.overrides)) throw new ReviewRegisterError('Review register overrides must be an array.');
   scanForbiddenKeys(register);
 
   const groupIds = new Set();
   const groups = register.groups.map((group, index) => {
-    if (!group.id || groupIds.has(group.id)) throw new Error(`Coverage group ${index + 1} needs a unique id.`);
+    if (!group.id || groupIds.has(group.id)) throw new ReviewRegisterError(`Coverage group ${index + 1} needs a unique id.`);
     groupIds.add(group.id);
     let matcher;
-    try { matcher = new RegExp(group.pattern); } catch { throw new Error(`Coverage group ${group.id} has an invalid pattern.`); }
-    assertState(group.humanReview, HUMAN_REVIEW_STATES, `Coverage group ${group.id} humanReview`);
-    assertState(group.provenance, PROVENANCE_STATES, `Coverage group ${group.id} provenance`);
-    assertState(group.consent, CONSENT_STATES, `Coverage group ${group.id} consent`);
+    try { matcher = new RegExp(group.pattern); } catch { throw new ReviewRegisterError(`Coverage group ${index + 1} has an invalid pattern.`); }
+    assertState(group.humanReview, HUMAN_REVIEW_STATES, `Coverage group ${index + 1} humanReview`);
+    assertState(group.provenance, PROVENANCE_STATES, `Coverage group ${index + 1} provenance`);
+    assertState(group.consent, CONSENT_STATES, `Coverage group ${index + 1} consent`);
     return { ...group, matcher };
   });
 
   const assets = new Set(assetPaths);
   const overrideByPath = new Map();
-  for (const override of register.overrides) {
-    if (!override.path || overrideByPath.has(override.path)) throw new Error(`Duplicate or empty override path ${JSON.stringify(override.path)}.`);
-    if (!assets.has(override.path)) throw new Error(`Review override points to missing public media path ${override.path}.`);
-    assertState(override.humanReview, HUMAN_REVIEW_STATES, `Override ${override.path} humanReview`);
-    assertState(override.provenance, PROVENANCE_STATES, `Override ${override.path} provenance`);
-    assertState(override.consent, CONSENT_STATES, `Override ${override.path} consent`);
+  for (const [index, override] of register.overrides.entries()) {
+    if (!override.path || overrideByPath.has(override.path)) throw new ReviewRegisterError(`Override ${index + 1} has a duplicate or empty path.`);
+    if (!assets.has(override.path)) throw new ReviewRegisterError(`Override ${index + 1} points to missing public media path.`);
+    assertState(override.humanReview, HUMAN_REVIEW_STATES, `Override ${index + 1} humanReview`);
+    assertState(override.provenance, PROVENANCE_STATES, `Override ${index + 1} provenance`);
+    assertState(override.consent, CONSENT_STATES, `Override ${index + 1} consent`);
     if (override.sensitiveContext !== undefined && typeof override.sensitiveContext !== 'boolean') {
-      throw new Error(`Override ${override.path} sensitiveContext must be boolean when provided.`);
+      throw new ReviewRegisterError(`Override ${index + 1} sensitiveContext must be boolean when provided.`);
     }
     overrideByPath.set(override.path, override);
   }
 
   const resolved = [];
-  for (const assetPath of assetPaths) {
+  for (const [index, assetPath] of assetPaths.entries()) {
     const matchingGroups = groups.filter(group => group.matcher.test(assetPath));
     if (matchingGroups.length !== 1) {
-      throw new Error(`${assetPath} must match exactly one review coverage group; matched ${matchingGroups.map(group => group.id).join(', ') || 'none'}.`);
+      throw new ReviewRegisterError(`Public media entry ${index + 1} must match exactly one review coverage group; matched ${matchingGroups.length || 'none'}.`);
     }
     const group = matchingGroups[0];
     const override = overrideByPath.get(assetPath);
@@ -119,10 +123,10 @@ export function validatePublicMediaReviewRegister(register, assetPaths) {
     };
 
     if (decision.humanReview === 'REVIEWED_APPROVED') {
-      if (!decision.reviewedAt || !decision.reviewedBy) throw new Error(`${assetPath} claims REVIEWED_APPROVED without reviewer and review date.`);
-      if (decision.provenance !== 'DOCUMENTED') throw new Error(`${assetPath} cannot be REVIEWED_APPROVED without documented provenance.`);
-      if (!['CONFIRMED', 'NOT_APPLICABLE'].includes(decision.consent)) throw new Error(`${assetPath} cannot be REVIEWED_APPROVED with consent=${decision.consent}.`);
-      if (decision.sensitiveContext && decision.consent !== 'CONFIRMED') throw new Error(`${assetPath} is sensitive-context media and requires confirmed consent for REVIEWED_APPROVED status.`);
+      if (!decision.reviewedAt || !decision.reviewedBy) throw new ReviewRegisterError(`Public media entry ${index + 1} claims REVIEWED_APPROVED without reviewer and review date.`);
+      if (decision.provenance !== 'DOCUMENTED') throw new ReviewRegisterError(`Public media entry ${index + 1} cannot be REVIEWED_APPROVED without documented provenance.`);
+      if (!['CONFIRMED', 'NOT_APPLICABLE'].includes(decision.consent)) throw new ReviewRegisterError(`Public media entry ${index + 1} cannot be REVIEWED_APPROVED with consent=${decision.consent}.`);
+      if (decision.sensitiveContext && decision.consent !== 'CONFIRMED') throw new ReviewRegisterError(`Public media entry ${index + 1} is sensitive-context media and requires confirmed consent for REVIEWED_APPROVED status.`);
     }
     resolved.push(decision);
   }
@@ -162,10 +166,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`Governance metadata: ${summary.documentedProvenance} with documented provenance; ${summary.unknownConsent} with consent still unknown; ${summary.sensitiveContext} default to sensitive-context review.`);
     console.log('Automated register coverage is not human privacy/consent approval.');
     if (readiness && (summary.pending || summary.blocked || summary.restricted)) {
-      throw new Error(`Launch media review is not complete: ${summary.pending} pending, ${summary.restricted} restricted, ${summary.blocked} blocked.`);
+      throw new ReviewRegisterError(`Launch media review is not complete: ${summary.pending} pending, ${summary.restricted} restricted, ${summary.blocked} blocked.`);
     }
   }).catch(error => {
-    console.error(error.message);
+    console.error(error instanceof ReviewRegisterError ? error.message : 'Unable to read or validate public media review register.');
     process.exitCode = 1;
   });
 }
