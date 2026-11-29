@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   listPublicMediaFiles,
   loadAndValidatePublicMediaReviewRegister,
@@ -54,7 +56,7 @@ test('unregistered media and ambiguous coverage both fail closed', () => {
     { id: 'one', pattern: '^same-', humanReview: 'PENDING_HUMAN_REVIEW', provenance: 'UNKNOWN', consent: 'UNKNOWN' },
     { id: 'two', pattern: 'same', humanReview: 'PENDING_HUMAN_REVIEW', provenance: 'UNKNOWN', consent: 'UNKNOWN' },
   ], overrides: [] };
-  assert.throws(() => validatePublicMediaReviewRegister(ambiguous, ['same-file.webp']), /matched one, two/);
+  assert.throws(() => validatePublicMediaReviewRegister(ambiguous, ['same-file.webp']), /matched 2\./);
 });
 
 test('review register rejects sensitive-detail fields even when coverage is otherwise valid', () => {
@@ -126,4 +128,45 @@ test('empty inventory remains structurally valid and has no pending asset decisi
     unknownConsent: 0,
     sensitiveContext: 0,
   });
+});
+
+const syntheticRegister = () => ({ version: 1, groups: [{ id: 'sample', pattern: '^sample', humanReview: 'PENDING_HUMAN_REVIEW', provenance: 'UNKNOWN', consent: 'UNKNOWN' }], overrides: [] });
+const privateMarker = 'SYNTHETIC_PRIVATE_MARKER';
+function rejectsWithoutPrivateDiagnostics(register, assets, expected) {
+  assert.throws(() => validatePublicMediaReviewRegister(register, assets), error => {
+    assert.match(error.message, expected);
+    assert.doesNotMatch(error.message, /SYNTHETIC_PRIVATE_MARKER/);
+    return true;
+  });
+}
+test('invalid review state and group identifier do not enter diagnostics', () => {
+  const sample = syntheticRegister();
+  sample.groups[0].id = privateMarker;
+  sample.groups[0].humanReview = privateMarker;
+  rejectsWithoutPrivateDiagnostics(sample, ['sample.webp'], /Coverage group 1 humanReview.*unsupported/);
+});
+test('nested unknown keys cannot expose private data when forbidden fields are detected', () => {
+  const sample = syntheticRegister();
+  sample.groups[0][privateMarker] = { beneficiaryName: privateMarker };
+  rejectsWithoutPrivateDiagnostics(sample, ['sample.webp'], /forbidden sensitive-detail field beneficiaryName/);
+});
+test('unknown override and unregistered filenames are not echoed', () => {
+  const sample = syntheticRegister();
+  sample.overrides.push({ path: privateMarker });
+  rejectsWithoutPrivateDiagnostics(sample, ['sample.webp'], /Override 1.*missing public media path/);
+  rejectsWithoutPrivateDiagnostics(syntheticRegister(), [privateMarker + '.webp'], /matched none/);
+});
+test('CLI refuses malformed JSON without printing parser excerpts', () => {
+  const workspace = mkdtempSync(join(tmpdir(), 'amaana-media-private-diagnostics-'));
+  try {
+    mkdirSync(join(workspace, 'docs'));
+    mkdirSync(join(workspace, 'public', 'media'), { recursive: true });
+    writeFileSync(join(workspace, 'docs', 'public-media-review-register.json'), '{"' + privateMarker + '": invalid}');
+    const cli = fileURLToPath(new URL('./check-public-media-review-register.mjs', import.meta.url));
+    const result = spawnSync(process.execPath, [cli], { cwd: workspace, encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 1);
+    assert.equal(result.error, undefined);
+    assert.match(result.stderr, /Unable to read or validate public media review register/);
+    assert.doesNotMatch(result.stdout + result.stderr, /SYNTHETIC_PRIVATE_MARKER/);
+  } finally { rmSync(workspace, { recursive: true, force: true }); }
 });

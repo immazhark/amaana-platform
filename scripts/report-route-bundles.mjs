@@ -99,7 +99,10 @@ export function summarizeUnattributedAppAssets(appPaths, assets) {
   if (!appPaths || typeof appPaths !== "object" || Array.isArray(appPaths)) {
     throw new Error("Next.js App Router path manifest is unavailable");
   }
-  const routes = [...new Set(pageRouteEntries(appPaths).map(([, route]) => route))].sort();
+  const appPageEntries = pageRouteEntries(appPaths)
+    .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+    .map(([appPath, route]) => ({ appPath, route }));
+  const routes = [...new Set(appPageEntries.map(({ route }) => route))].sort();
   if (!routes.length) throw new Error("No App Router pages found in the path manifest");
   if (!Array.isArray(assets) || assets.some(asset => !asset || typeof asset.path !== "string" ||
       !Number.isSafeInteger(asset.bytes) || asset.bytes < 0)) {
@@ -120,6 +123,7 @@ export function summarizeUnattributedAppAssets(appPaths, assets) {
     routeAttributionAvailable: false,
     routeCount: routes.length,
     routes,
+    appPageEntries,
     aggregate: { jsBytes, cssBytes, totalBytes: measuredBytes(jsBytes + cssBytes, "aggregate total"), assetCount: assets.length },
   };
 }
