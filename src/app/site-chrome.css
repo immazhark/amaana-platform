@@ -301,3 +301,8 @@
 .site-footer .footer-brand-copy{min-width:0;max-width:100%}
 .site-footer .footer-brand-mark{flex-shrink:0}
 @media(max-width:600px){.site-footer .footer-grid-v2{grid-template-columns:minmax(0,1fr)}}
+/* Keep contact and legal disclosures within the footer at enlarged text sizes. */
+.site-footer .footer-note{grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(0,1.15fr)}
+.site-footer .footer-note>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){.site-footer .footer-note{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.site-footer .footer-note{grid-template-columns:minmax(0,1fr)}}

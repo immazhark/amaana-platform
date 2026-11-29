@@ -60,10 +60,20 @@ describe("AF-R011 test-harness executable-code boundary", () => {
     expect(codeGenerationSites("const fn = (value: number) => value + 1", "safe.test.ts")).toEqual([]);
   });
 
-  it("does not execute source snippets in the actual component, script, or e2e test harnesses", () => {
-    const violations = allowedRoots
-      .flatMap(root => listHarnesses(resolve(root)))
-      .flatMap(file => codeGenerationSites(readFileSync(file, "utf8"), relative(process.cwd(), file)));
-    expect(violations).toEqual([]);
-  });
+  // Keep the exact same fail-closed inventory and AST detector, but avoid
+  // putting the entire growing repository under one 5-second test deadline.
+  const batchSize = 16;
+  for (const root of allowedRoots) {
+    const files = listHarnesses(resolve(root)).sort();
+    it(`finds ${root} test harnesses`, () => {
+      expect(files.length).toBeGreaterThan(0);
+    });
+    for (let start = 0; start < files.length; start += batchSize) {
+      const batch = files.slice(start, start + batchSize);
+      it(`does not execute source snippets in ${root} harnesses ${start + 1}–${start + batch.length}`, () => {
+        const violations = batch.flatMap(file => codeGenerationSites(readFileSync(file, "utf8"), relative(process.cwd(), file)));
+        expect(violations).toEqual([]);
+      });
+    }
+  }
 });
