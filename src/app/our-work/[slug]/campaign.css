@@ -110,3 +110,20 @@
 .campaign-page .campaign-next .v2-section-intro{opacity:1}
 .campaign-page .campaign-next .v2-hero-actions{margin:0;justify-content:flex-start;gap:1rem}
 @media(max-width:760px){.campaign-story-layout{grid-template-columns:1fr;gap:1.5rem}}
+
+/* Programme cards need a readable measure, even when the viewport is wide
+   but the user has enlarged text. Preserve the shared carousel elsewhere. */
+.campaign-pathway-carousel.body-carousel--timeline-impact{
+  --card-width:min(100cqw,max(13rem,calc((100cqw - var(--card-gap))/1.18)))
+}
+@media(min-width:700px){
+  .campaign-pathway-carousel.body-carousel--timeline-impact{--card-width:min(100cqw,max(13rem,calc((100cqw - var(--card-gap)*2)/2.28)))}
+}
+@media(min-width:1200px){
+  .campaign-pathway-carousel.body-carousel--timeline-impact{--card-width:min(100cqw,max(13rem,calc((100cqw - var(--card-gap)*3)/3.28)))}
+}
+.campaign-pathway-carousel .campaign-pathway-card{overflow-wrap:anywhere}
+@container (max-width:13rem){
+  .campaign-pathway-carousel.body-carousel--timeline-impact .campaign-pathway-card>:not(:first-child){margin-inline:min(1.25rem,5cqw)}
+}
+.campaign-pathway-carousel .canonical-pathway-metric strong{white-space:normal;overflow-wrap:anywhere}
