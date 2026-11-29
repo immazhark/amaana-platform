@@ -1016,3 +1016,19 @@ for (const kind of ["js", "css"]) {
     }
   });
 }
+
+test('preserves every manifest page identity even when public route labels coincide', () => {
+  const report = summarizeUnattributedAppAssets({
+    '/(site)/impact/page': '/impact',
+    '/page': '/',
+    '/(alternate)/impact/page': '/impact',
+    '/api/health/route': '/api/health',
+  }, []);
+  assert.deepEqual(report.routes, ['/', '/impact']);
+  assert.equal(report.routeCount, 2);
+  assert.deepEqual(report.appPageEntries, [
+    { appPath: '/(alternate)/impact/page', route: '/impact' },
+    { appPath: '/(site)/impact/page', route: '/impact' },
+    { appPath: '/page', route: '/' },
+  ]);
+});

@@ -76,3 +76,29 @@ describe("requested-category queue navigation", () => {
     expect(assistanceActionReturnHref("/admin/requests/synthetic#review", form)).toBe("/admin/requests/synthetic#review");
   });
 });
+
+describe("receipt-age queue navigation", () => {
+  it.each(["under-7", "7-to-29", "30-plus"])("retains %s in case, duplicate, action and return navigation", age => {
+    const filters = { status: "SUBMITTED", view: "tests", sort: "oldest", page: "3", assignment: "mine", category: "MEDICAL", age };
+    const detail = new URL(assistanceCaseHref("synthetic-request", filters), "https://example.test");
+    expect(detail.searchParams.get("queueAge")).toBe(age);
+    const returned = assistanceReturnFilters(Object.fromEntries(detail.searchParams));
+    expect(returned).toEqual(filters);
+    const form = new FormData();
+    for (const [key, value] of Object.entries(assistanceQueueContext(returned))) form.append(key, value);
+    const action = new URL(assistanceActionReturnHref("/admin/requests/synthetic?reject=done#review", form), "https://example.test");
+    expect(action.searchParams.get("queueAge")).toBe(age);
+    expect(action.hash).toBe("#review");
+    expect(assistanceQueueHref(assistanceReturnFilters(Object.fromEntries(action.searchParams)))).toBe(assistanceQueueHref(filters));
+  });
+  it("rejects malformed and repeated receipt age values", () => {
+    for (const age of ["PRIVATE_SYNTHETIC", "__proto__", ["under-7"], ["under-7", "30-plus"]]) {
+      expect(assistanceQueueHref({ age })).toBe("/admin");
+      expect(assistanceReturnFilters({ queueAge: age })).toEqual({});
+    }
+    const data = new FormData();
+    data.append("queueAge", "under-7");
+    data.append("queueAge", "30-plus");
+    expect(assistanceActionReturnHref("/admin/requests/synthetic#review", data)).toBe("/admin/requests/synthetic#review");
+  });
+});

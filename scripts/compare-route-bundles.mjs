@@ -18,6 +18,8 @@ const safeRoute = value => {
   } catch { return false; }
 };
 
+const safeAppPath = value => safePath(value) && /^\/[A-Za-z0-9_()[\].@/-]*page$/u.test(value) && value.endsWith('/page');
+
 function normalize(report) {
   if (!record(report) || report.metric !== 'unattributed-uncompressed-build-assets' || report.routeAttributionAvailable !== false || report.jsRouteAttributionAvailable !== true || report.cssRouteAttributionAvailable !== true) {
     throw new Error('Incomplete Next.js client-reference attribution');
@@ -29,7 +31,7 @@ function normalize(report) {
     if (!Array.isArray(rows) || rows.length === 0) throw new Error('Incomplete route measurement list');
     const seen = new Set();
     for (const row of rows) {
-      if (!record(row) || !safePath(row.appPath) || !/^\/[A-Za-z0-9_()[\].@/-]*page$/u.test(row.appPath) || !row.appPath.endsWith('/page') || !safeRoute(row.route) || !safeBytes(row[sourceBytes])) {
+      if (!record(row) || !safeAppPath(row.appPath) || !safeRoute(row.route) || !safeBytes(row[sourceBytes])) {
         throw new Error('Invalid route measurement');
       }
       if (seen.has(row.appPath)) throw new Error('Duplicate App Router entry');
@@ -46,13 +48,27 @@ function normalize(report) {
   if (!Array.isArray(routes) || routes.some(route => !safeRoute(route)) || new Set(routes).size !== routes.length || report.routeCount !== routes.length || routes.length !== measured.size || routes.some(route => !measured.has(route))) {
     throw new Error('Incomplete reported public route inventory');
   }
-  return entries;
+  // Older saved reports have only deduplicated public labels. Their deltas
+  // remain useful, but cannot certify complete App Router entry coverage.
+  const inventoryVerified = Object.hasOwn(report, 'appPageEntries');
+  if (inventoryVerified) {
+    const inventory = report.appPageEntries;
+    if (!Array.isArray(inventory) || inventory.length !== entries.size) throw new Error('Incomplete App Router inventory');
+    const seen = new Set();
+    for (const item of inventory) {
+      if (!record(item) || !safeAppPath(item.appPath) || !safeRoute(item.route) || seen.has(item.appPath) || entries.get(item.appPath)?.route !== item.route) {
+        throw new Error('Invalid App Router inventory');
+      }
+      seen.add(item.appPath);
+    }
+  }
+  return { entries, inventoryVerified };
 }
 
 /** Compare saved Next.js 16 build reports; never sum route bytes or infer transfer. */
 export function compareRouteBundles(baseline, candidate) {
-  const before = normalize(baseline);
-  const after = normalize(candidate);
+  const { entries: before, inventoryVerified: beforeVerified } = normalize(baseline);
+  const { entries: after, inventoryVerified: afterVerified } = normalize(candidate);
   const added = [], removed = [], changed = [];
   let unchanged = 0;
   const keys = [...new Set([...before.keys(), ...after.keys()])].sort();
@@ -68,6 +84,7 @@ export function compareRouteBundles(baseline, candidate) {
   }
   return {
     metric: 'client-reference-assigned-byte-deltas',
+    appPageInventoryVerified: beforeVerified && afterVerified,
     routeSetUnchanged: added.length === 0 && removed.length === 0,
     compared: unchanged + changed.length,
     unchanged, added, removed, changed,

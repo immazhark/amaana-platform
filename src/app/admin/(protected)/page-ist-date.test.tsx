@@ -405,3 +405,34 @@ describe("post-approval assistance follow-up", () => {
     expect(mocks.groupBy).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("assistance receipt-age triage", () => {
+  it("applies identical age bounds to filtered status counts and case rows, while leaving workbench scope independent", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-11-29T15:00:00.000Z"));
+      mocks.groupBy.mockImplementation(async args => args._min ? [] : [{ status: "SUBMITTED", _count: { _all: 101 } }]);
+      mocks.findMany.mockResolvedValue([{ id: "synthetic", referenceNumber: "SYNTHETIC-AGE", applicantName: "Synthetic applicant", city: "Synthetic city", category: "MEDICAL", status: "SUBMITTED", assignedTo: null, _count: { documents: 0 }, createdAt: new Date("2026-11-15T15:00:00.000Z") }]);
+      const html = renderToStaticMarkup(await AdminQueuePage({ searchParams: Promise.resolve({ view: "tests", category: "MEDICAL", assignment: "mine", status: "SUBMITTED", sort: "oldest", page: "2", age: "7-to-29" }) }));
+      const scope = { referenceNumber: "AF-STAGING-ACCEPTANCE", category: "MEDICAL", assignedToId: "synthetic-operator", createdAt: { gt: new Date("2026-10-30T15:00:00.000Z"), lte: new Date("2026-11-22T15:00:00.000Z") } };
+      expect(mocks.groupBy).toHaveBeenCalledWith({ by: ["status"], where: scope, _count: { _all: true } });
+      expect(mocks.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { ...scope, status: "SUBMITTED" }, skip: 50, take: 50 }));
+      expect(mocks.groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: { referenceNumber: "AF-STAGING-ACCEPTANCE", category: "MEDICAL", status: { in: ["SUBMITTED", "DOCUMENTS_REQUESTED", "UNDER_VERIFICATION", "APPROVED", "CONVERTED_TO_APPEAL"] } } }));
+      expect(html).toContain('aria-label="Receipt age"');
+      expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>7–29 days<\/a>/);
+      expect(html).toContain("queueAge=7-to-29");
+      expect(html).toContain("age=7-to-29&amp;status=SUBMITTED&amp;page=3");
+      expect(html).toContain("This is not an urgency assessment or a response-time commitment");
+      expect(html).not.toContain("synthetic-operator");
+    } finally { vi.useRealTimers(); }
+  });
+  it("does not apply malformed or repeated age filters", async () => {
+    mocks.findMany.mockResolvedValue([]);
+    for (const age of ["PRIVATE_SYNTHETIC", ["under-7", "30-plus"]]) {
+      const html = renderToStaticMarkup(await AdminQueuePage({ searchParams: Promise.resolve({ age }) }));
+      expect(mocks.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: { referenceNumber: { not: "AF-STAGING-ACCEPTANCE" } } }));
+      expect(html).not.toContain("PRIVATE_SYNTHETIC");
+      expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>All ages<\/a>/);
+    }
+  });
+});
