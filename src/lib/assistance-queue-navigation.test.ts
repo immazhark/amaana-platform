@@ -76,3 +76,28 @@ describe("requested-category queue navigation", () => {
     expect(assistanceActionReturnHref("/admin/requests/synthetic#review", form)).toBe("/admin/requests/synthetic#review");
   });
 });
+
+
+describe("intake evidence review focus navigation", () => {
+  it.each(["residence-unrecorded", "residence-outside", "residence-within", "no-documents", "no-verification"])("preserves %s through case links and action results", lens => {
+    const filters = { status: "SUBMITTED", view: "tests", page: "3", sort: "oldest", assignment: "mine", category: "MEDICAL", lens };
+    const detail = new URL(assistanceCaseHref("synthetic", filters), "https://example.test");
+    expect(detail.searchParams.get("queueLens")).toBe(lens);
+    const returned = assistanceReturnFilters(Object.fromEntries(detail.searchParams));
+    expect(returned).toEqual(filters);
+    const form = new FormData();
+    for (const [key, value] of Object.entries(assistanceQueueContext(returned))) form.append(key, value);
+    const result = new URL(assistanceActionReturnHref("/admin/requests/synthetic?reject=done#review", form), "https://example.test");
+    expect(result.searchParams.get("queueLens")).toBe(lens);
+    expect(result.hash).toBe("#review");
+    expect(result.searchParams.get("reject")).toBe("done");
+    expect(assistanceQueueHref(assistanceReturnFilters(Object.fromEntries(result.searchParams)))).toBe(assistanceQueueHref(filters));
+  });
+  it("does not accept private, repeated or unrecognized values", () => {
+    for (const lens of ["PRIVATE_SYNTHETIC", ["no-documents"], "__proto__"]) expect(assistanceQueueHref({ lens })).toBe("/admin");
+    const form = new FormData();
+    form.append("queueLens", "no-documents");
+    form.append("queueLens", "no-verification");
+    expect(assistanceActionReturnHref("/admin/requests/synthetic#review", form)).toBe("/admin/requests/synthetic#review");
+  });
+});

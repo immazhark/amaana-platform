@@ -405,3 +405,40 @@ describe("post-approval assistance follow-up", () => {
     expect(mocks.groupBy).toHaveBeenCalledTimes(2);
   });
 });
+
+
+describe("assistance queue review focus", () => {
+  it.each([
+    { lens: "residence-unrecorded", predicate: { OR: [{ beneficiaryResidence: null }, { beneficiaryResidence: { notIn: ["HYDERABAD_SERVICE_AREA", "OUTSIDE_SERVICE_AREA"] } }] } },
+    { lens: "residence-outside", predicate: { beneficiaryResidence: "OUTSIDE_SERVICE_AREA" } },
+    { lens: "residence-within", predicate: { beneficiaryResidence: "HYDERABAD_SERVICE_AREA" } },
+    { lens: "no-documents", predicate: { documents: { none: {} } } },
+    { lens: "no-verification", predicate: { verification: { is: null } } },
+  ])("applies $lens consistently without changing global capacity or reporting", async ({ lens, predicate }) => {
+    mocks.groupBy.mockImplementation(async args => args._min ? [] : [{ status: "SUBMITTED", _count: { _all: 101 } }]);
+    mocks.findMany.mockResolvedValue([{ id: "synthetic-request", referenceNumber: "SYNTHETIC-FOCUS", applicantName: "Synthetic applicant", city: "Synthetic city", category: "MEDICAL", status: "SUBMITTED", assignedTo: null, _count: { documents: 0 }, createdAt: new Date("2026-11-09T00:00:00Z") }]);
+    const html = renderToStaticMarkup(await AdminQueuePage({ searchParams: Promise.resolve({ view: "tests", category: "MEDICAL", assignment: "mine", sort: "oldest", status: "SUBMITTED", lens, page: "2" }) }));
+    const focus = { referenceNumber: "AF-STAGING-ACCEPTANCE", category: "MEDICAL", ...predicate };
+    const scope = { ...focus, assignedToId: "synthetic-operator" };
+    expect(mocks.findMany).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ where: { ...scope, status: "SUBMITTED" }, skip: 50, take: 50 }));
+    expect(mocks.groupBy).toHaveBeenCalledWith({ by: ["status"], where: scope, _count: { _all: true } });
+    expect(mocks.groupBy).toHaveBeenCalledWith({ by: ["status", "assignedToId"], where: { ...focus, status: { in: ["SUBMITTED", "DOCUMENTS_REQUESTED", "UNDER_VERIFICATION", "APPROVED", "CONVERTED_TO_APPEAL"] } }, _count: { _all: true }, _min: { createdAt: true } });
+    expect(mocks.count).toHaveBeenCalledExactlyOnceWith({ where: expect.objectContaining({ acceptedAt: expect.any(Object) }) });
+    expect(mocks.decisions).toHaveBeenCalledExactlyOnceWith(expect.anything(), "tests");
+    expect(html).toContain("queueCategory=MEDICAL&amp;queueLens=" + lens);
+    expect(html).toContain("lens=" + lens + "&amp;status=SUBMITTED&amp;page=3");
+    expect(html).toContain('aria-label="Filter by intake evidence"');
+    expect(html).toContain('name="lens"');
+    expect(html).toContain("A residence declaration is not a verified service-area decision");
+    expect(html).toContain("does not establish eligibility, urgency");
+    expect(html).not.toContain('name="page"');
+  });
+
+  it.each(["PRIVATE_SYNTHETIC", ["no-documents"], ["no-documents", "no-verification"]])("ignores invalid or repeated focus %j without reflecting it", async lens => {
+    mocks.findMany.mockResolvedValue([]);
+    const html = renderToStaticMarkup(await AdminQueuePage({ searchParams: Promise.resolve({ lens }) }));
+    expect(mocks.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { referenceNumber: { not: "AF-STAGING-ACCEPTANCE" } } }));
+    expect(html).not.toContain("PRIVATE_SYNTHETIC");
+    expect(html).not.toContain("queueLens=");
+  });
+});
