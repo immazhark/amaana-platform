@@ -9,18 +9,19 @@ import { prisma } from "@/lib/prisma";
 import { logServerError } from "@/lib/server-log";
 import { assistanceWorkload } from "@/lib/assistance-workload";
 import { assistanceCaseHref, assistanceQueueCategory } from "@/lib/assistance-queue-navigation";
+import { assistanceReceiptAge, receiptAgeWhere, RECEIPT_AGE_OPTIONS } from "@/lib/assistance-receipt-age";
 import { DECISION_COHORT_DAYS, loadAssistanceDecisionBreakdown } from "@/lib/assistance-decision-report";
 import { capacityRemaining, capacityUsed, isIntakePaused } from "@/lib/assistance-capacity";
 import { INDIVIDUAL_CASE_ANNUAL_CAPACITY } from "@/lib/assistance-policy";
 import { setAssistanceIntakeAction } from "./intake-actions";
 
-type Props = { searchParams: Promise<{ status?: string; page?: string; view?: string; sort?: string | string[]; assignment?: string | string[]; category?: string | string[] }> };
+type Props = { searchParams: Promise<{ status?: string; page?: string; view?: string; sort?: string | string[]; assignment?: string | string[]; category?: string | string[]; age?: string | string[] }> };
 const allowed = Object.values(AssistanceStatus);
 
 export default async function AdminQueuePage({ searchParams }: Props) {
   const user = await requireAuthenticatedUser();
   if (!hasPermission(user, "assistance.view")) redirect(adminHomePathForPermissions(permissionKeys(user)));
-  const { status, page: pageParam, view: requestedView, sort: requestedSort, assignment: requestedAssignment, category: requestedCategory } = await searchParams;
+  const { status, page: pageParam, view: requestedView, sort: requestedSort, assignment: requestedAssignment, category: requestedCategory, age: requestedAge } = await searchParams;
   const view = adminRecordView(requestedView);
   const oldestFirst = requestedSort === "oldest";
   const direction = oldestFirst ? "asc" : "desc";
@@ -28,8 +29,10 @@ export default async function AdminQueuePage({ searchParams }: Props) {
   const unassignedOnly = requestedAssignment === "unassigned";
   const mineOnly = requestedAssignment === "mine";
   const category = assistanceQueueCategory(requestedCategory);
+  const age = assistanceReceiptAge(requestedAge);
+  const ageScope = receiptAgeWhere(age, new Date());
   const categoryScope = { ...assistanceAdminWhere(view), ...(category ? { category } : {}) };
-  const scope = { ...categoryScope, ...(unassignedOnly ? { assignedToId: null } : mineOnly ? { assignedToId: user.id } : {}) };
+  const scope = { ...categoryScope, ...ageScope, ...(unassignedOnly ? { assignedToId: null } : mineOnly ? { assignedToId: user.id } : {}) };
   const where = { ...scope, ...(selected ? { status: selected } : {}) };
   const [used, paused, workload, report] = await Promise.all([capacityUsed(prisma), isIntakePaused(prisma), assistanceWorkload(prisma, categoryScope, user.id), loadAssistanceDecisionBreakdown(prisma, view).catch(() => {
     logServerError("assistance.decision_report_unavailable");
@@ -65,7 +68,8 @@ export default async function AdminQueuePage({ searchParams }: Props) {
   const statusQuery = selected ? { status: selected } : {};
   const assignmentQuery = unassignedOnly ? { assignment: "unassigned" } : mineOnly ? { assignment: "mine" } : {};
   const categoryQuery = category ? { category } : {};
-  const filterQuery = { ...viewQuery, ...sortQuery, ...assignmentQuery, ...categoryQuery };
+  const ageQuery = age ? { age } : {};
+  const filterQuery = { ...viewQuery, ...sortQuery, ...assignmentQuery, ...categoryQuery, ...ageQuery };
   const caseFilters = { ...filterQuery, ...statusQuery, ...(pagination.page > 1 ? { page: String(pagination.page) } : {}) };
   const pageHref = (targetPage: number) => ({
     pathname: "/admin",
@@ -85,13 +89,13 @@ export default async function AdminQueuePage({ searchParams }: Props) {
     <section className="card" aria-labelledby="capacity-heading">
       <h2 id="capacity-heading">Intake and annual capacity</h2>
       <p>{used} of {INDIVIDUAL_CASE_ANNUAL_CAPACITY} individual cases taken up this calendar year ({capacityRemaining(used)} places left). A maximum, not a commitment. Counted when a case is approved; annual distributions and Taleem sponsorships are separate.</p>
-      <p>{workload.submitted} submitted {workload.submitted === 1 ? "request" : "requests"}{workload.oldestSubmittedAgeDays !== null && <> (oldest received {workload.oldestSubmittedAgeDays} {workload.oldestSubmittedAgeDays === 1 ? "day" : "days"} ago)</>}; {workload.openUnassigned} of {workload.open} open requests have no assignee. Workload counts cover this record view and selected category before status and assignment filters; annual capacity remains foundation-wide. No response time is promised to applicants.</p>
+      <p>{workload.submitted} submitted {workload.submitted === 1 ? "request" : "requests"}{workload.oldestSubmittedAgeDays !== null && <> (oldest received {workload.oldestSubmittedAgeDays} {workload.oldestSubmittedAgeDays === 1 ? "day" : "days"} ago)</>}; {workload.openUnassigned} of {workload.open} open requests have no assignee. Workload counts cover this record view and selected category before status, assignment and receipt-age filters; annual capacity remains foundation-wide. No response time is promised to applicants.</p>
       <p>New requests are <strong>{paused ? "paused" : "open"}</strong>. Intake never reopens by itself at a year boundary.</p>
       {canApprove && <form action={setAssistanceIntakeAction}><input type="hidden" name="paused" value={paused ? "false" : "true"} /><button className="button" type="submit">{paused ? "Reopen new requests" : "Pause new requests"}</button></form>}
     </section>
     <section className="admin-card" aria-labelledby="reviewer-workbench-heading">
       <h2 id="reviewer-workbench-heading">Reviewer workbench</h2>
-      <p className="muted">{workload.openMine} open {workload.openMine === 1 ? "request" : "requests"} assigned to you. Counts cover the selected record view and category. Open a stage to review the oldest received cases first. Receipt age is not time in the current stage or a promised response time.</p>
+      <p className="muted">{workload.openMine} open {workload.openMine === 1 ? "request" : "requests"} assigned to you. Counts cover the selected record view and category. Open a stage to review the oldest received cases first, across all receipt ages. Receipt age is not time in the current stage or a promised response time.</p>
       <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Open assistance workload by stage">
         <table className="admin-table">
           <thead><tr><th scope="col">Current stage</th><th scope="col">All open</th><th scope="col">Assigned to me</th><th scope="col">Unassigned</th></tr></thead>
@@ -107,7 +111,7 @@ export default async function AdminQueuePage({ searchParams }: Props) {
     </section>
     <section className="admin-card" aria-labelledby="post-approval-heading">
       <h2 id="post-approval-heading">Post-approval follow-up</h2>
-      <p className="muted">These are current request statuses, separate from open reviews. Counts cover the selected record view and category, before status and assignment filters. Approval or conversion does not establish payment, publication, delivery of support or case closure. Open a group to review the oldest received cases first.</p>
+      <p className="muted">These are current request statuses, separate from open reviews. Counts cover the selected record view and category, before status, assignment and receipt-age filters. Approval or conversion does not establish payment, publication, delivery of support or case closure. Open a group to review the oldest received cases first, across all receipt ages.</p>
       <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Post-approval assistance follow-up by stage">
         <table className="admin-table">
           <thead><tr><th scope="col">Current request status</th><th scope="col">All assignments</th><th scope="col">Assigned to me</th><th scope="col">Unassigned</th></tr></thead>
@@ -121,12 +125,17 @@ export default async function AdminQueuePage({ searchParams }: Props) {
         </table>
       </div>
     </section>
-    <div className="filter-row" role="group" aria-label="Record visibility"><strong>Records:</strong><Link href={{ pathname: "/admin", query: { ...sortQuery, ...assignmentQuery, ...categoryQuery } }} aria-current={view === "live" ? "page" : undefined}>Live records</Link><Link href={{ pathname: "/admin", query: { ...sortQuery, ...assignmentQuery, ...categoryQuery, view: "tests" } }} aria-current={view === "tests" ? "page" : undefined}>Historical tests</Link></div>
+    <div className="filter-row" role="group" aria-label="Record visibility"><strong>Records:</strong><Link href={{ pathname: "/admin", query: { ...sortQuery, ...assignmentQuery, ...categoryQuery, ...ageQuery } }} aria-current={view === "live" ? "page" : undefined}>Live records</Link><Link href={{ pathname: "/admin", query: { ...sortQuery, ...assignmentQuery, ...categoryQuery, ...ageQuery, view: "tests" } }} aria-current={view === "tests" ? "page" : undefined}>Historical tests</Link></div>
     {view === "tests" && <p className="muted">Retained staging acceptance records only. Related payment and refund history remains available for audit.</p>}
     <div className="filter-row" role="group" aria-label="Assistance request status filter"><strong>Status:</strong><Link href={{ pathname: "/admin", query: filterQuery }} aria-current={!selected ? "page" : undefined}>All</Link>{allowed.map(item => <Link key={item} href={{ pathname: "/admin", query: { ...filterQuery, status: item } }} aria-current={selected === item ? "page" : undefined}>{item.replaceAll("_", " ")} ({counts.get(item) ?? 0})</Link>)}</div>
-    <div className="filter-row" role="group" aria-label="Assistance request ordering"><strong>Received:</strong><Link href={{ pathname: "/admin", query: { ...viewQuery, ...assignmentQuery, ...categoryQuery, ...statusQuery } }} aria-current={!oldestFirst ? "page" : undefined}>Newest first</Link><Link href={{ pathname: "/admin", query: { ...viewQuery, ...assignmentQuery, ...categoryQuery, ...statusQuery, sort: "oldest" } }} aria-current={oldestFirst ? "page" : undefined}>Oldest first</Link></div>
-    <div className="filter-row" role="group" aria-label="Assistance request assignment filter"><strong>Assignment:</strong><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...categoryQuery, ...statusQuery } }} aria-current={!unassignedOnly && !mineOnly ? "page" : undefined}>All assignments</Link><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...categoryQuery, ...statusQuery, assignment: "mine" } }} aria-current={mineOnly ? "page" : undefined}>Assigned to me</Link><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...categoryQuery, ...statusQuery, assignment: "unassigned" } }} aria-current={unassignedOnly ? "page" : undefined}>Unassigned only</Link></div>
-    <div className="filter-row" role="group" aria-label="Requested assistance category"><strong>Category:</strong><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...assignmentQuery, ...statusQuery } }} aria-current={!category ? "page" : undefined}>All categories</Link>{Object.values(AppealCategory).map(item => <Link key={item} href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...assignmentQuery, ...statusQuery, category: item } }} aria-current={category === item ? "page" : undefined}>{item.replaceAll("_", " ")}</Link>)}</div>
+    <div className="filter-row" role="group" aria-label="Assistance request ordering"><strong>Received:</strong><Link href={{ pathname: "/admin", query: { ...viewQuery, ...assignmentQuery, ...categoryQuery, ...ageQuery, ...statusQuery } }} aria-current={!oldestFirst ? "page" : undefined}>Newest first</Link><Link href={{ pathname: "/admin", query: { ...viewQuery, ...assignmentQuery, ...categoryQuery, ...ageQuery, ...statusQuery, sort: "oldest" } }} aria-current={oldestFirst ? "page" : undefined}>Oldest first</Link></div>
+    <div className="filter-row" role="group" aria-label="Assistance request assignment filter"><strong>Assignment:</strong><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...categoryQuery, ...ageQuery, ...statusQuery } }} aria-current={!unassignedOnly && !mineOnly ? "page" : undefined}>All assignments</Link><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...categoryQuery, ...ageQuery, ...statusQuery, assignment: "mine" } }} aria-current={mineOnly ? "page" : undefined}>Assigned to me</Link><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...categoryQuery, ...ageQuery, ...statusQuery, assignment: "unassigned" } }} aria-current={unassignedOnly ? "page" : undefined}>Unassigned only</Link></div>
+    <div className="filter-row" role="group" aria-label="Requested assistance category"><strong>Category:</strong><Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...assignmentQuery, ...ageQuery, ...statusQuery } }} aria-current={!category ? "page" : undefined}>All categories</Link>{Object.values(AppealCategory).map(item => <Link key={item} href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...assignmentQuery, ...ageQuery, ...statusQuery, category: item } }} aria-current={category === item ? "page" : undefined}>{item.replaceAll("_", " ")}</Link>)}</div>
+    <div className="filter-row" role="group" aria-label="Receipt age"><strong>Receipt age:</strong>
+      <Link href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...assignmentQuery, ...categoryQuery, ...statusQuery } }} aria-current={!age ? "page" : undefined}>All ages</Link>
+      {RECEIPT_AGE_OPTIONS.map(option => <Link key={option.value} href={{ pathname: "/admin", query: { ...viewQuery, ...sortQuery, ...assignmentQuery, ...categoryQuery, ...statusQuery, age: option.value } }} aria-current={age === option.value ? "page" : undefined}>{option.label}</Link>)}
+    </div>
+    {age && <p className="muted">The case list and status counts use the selected receipt age, in elapsed 24-hour periods. This is not an urgency assessment or a response-time commitment. Workbench and evidence reports remain independent of this filter.</p>}
     <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Operational records"><table><thead><tr><th>Reference</th><th>Applicant</th><th>Category</th><th>Status</th><th>Assigned to</th><th>Documents</th><th>Received</th></tr></thead><tbody>{requests.map(item => <tr key={item.id}><td><Link href={assistanceCaseHref(item.id, caseFilters)}><strong>{item.referenceNumber}</strong></Link></td><td>{item.applicantName}<br/><small>{item.city}</small></td><td>{item.category.replaceAll("_", " ")}</td><td><span className="status-badge">{item.status.replaceAll("_", " ")}</span></td><td>{item.assignedTo?.name ?? "Unassigned"}</td><td>{item._count.documents}</td><td>{item.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td></tr>)}</tbody></table>{requests.length === 0 && <p className="empty-state">{view === "tests" ? "No historical test requests match this view." : "No requests match this view."}</p>}</div>
     <nav className="filter-row" aria-label="Assistance request pagination">
       {pagination.hasPrevious && <Link href={pageHref(pagination.page - 1)}>Previous</Link>}
