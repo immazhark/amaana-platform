@@ -399,3 +399,48 @@ for (const key of ['Tab', 'PageDown', 'End']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('delegated pointer feedback only settles the action that owns the press', async ({ page }) => {
+  await open(page);
+  const action = page.locator('.nav-donate');
+  await action.hover();
+  await expect.poll(() => action.evaluate(n => getComputedStyle(n).translate)).toBe('0px -1px');
+  const actual = await page.evaluate(() => {
+    const a = document.createElement('button');
+    const b = document.createElement('button');
+    a.textContent = 'Synthetic action A';
+    b.textContent = 'Synthetic action B';
+    const fixture = document.createElement('div');
+    fixture.style.position = 'absolute';
+    fixture.style.insetInlineStart = '-10000px';
+    fixture.append(a, b);
+    document.body.append(fixture);
+    const calls = [];
+    for (const [name, element] of [['a', a], ['b', b]]) {
+      const animate = element.animate.bind(element);
+      element.animate = (frames, options) => {
+        calls.push([name, frames.at(-1).scale]);
+        return animate(frames, options);
+      };
+    }
+    const send = (element, type, button, pointerId, pointerType = 'touch') =>
+      element.dispatchEvent(new PointerEvent(type, { bubbles: true, button, pointerId, pointerType }));
+    try {
+      send(b, 'pointerup', 0, 11);
+      send(b, 'pointercancel', -1, 11);
+      send(b, 'pointerdown', 2, 12, 'mouse');
+      send(b, 'pointerup', 2, 12, 'mouse');
+      send(a, 'pointerdown', 0, 13);
+      send(b, 'pointerup', 0, 14);
+      send(b, 'pointerup', 0, 13);
+      send(a, 'pointerdown', 0, 15);
+      send(b, 'pointercancel', -1, 15);
+      return calls;
+    } finally {
+      window.dispatchEvent(new Event('blur'));
+      fixture.remove();
+    }
+  });
+  expect(actual).toEqual([['a', '0.98'], ['a', '1'], ['a', '0.98'], ['a', '1']]);
+  await expect(page).toHaveURL(/\/about$/);
+});

@@ -703,3 +703,47 @@ for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
     expect(box.width, 'mark keeps a legible header size').toBeGreaterThanOrEqual(width < 360 ? 50 : 60);
   });
 }
+
+test('Back to top retains keyboard focus across the visibility threshold', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await openPublicPage(page, '/about');
+    const control = page.getByRole('button', { name: 'Back to top' });
+    const main = page.locator('main#main');
+    const scrollPastThreshold = async () => {
+      await page.evaluate(() => window.scrollTo(0, Math.max(1000, document.body.scrollHeight)));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(720);
+      await expect(control).toBeVisible();
+    };
+    const scrollToTop = async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      // The component schedules its visibility update on the next frame.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    };
+
+    await scrollPastThreshold();
+    await control.focus();
+    await expect(control).toBeFocused();
+    await scrollToTop();
+    await expect(control).toBeVisible();
+    await expect(control).toBeFocused();
+    await main.evaluate(element => element.focus({ preventScroll: true }));
+    await expect(main).toBeFocused();
+    await expect(control).toHaveCount(0);
+
+    await scrollPastThreshold();
+    await scrollToTop();
+    await expect(control).toHaveCount(0);
+
+    await scrollPastThreshold();
+    await control.focus();
+    await scrollToTop();
+    await expect(control).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(main).toBeFocused();
+    await expect(control).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  }
+});

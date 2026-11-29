@@ -269,7 +269,7 @@ dd { margin: .25rem 0 0; white-space: pre-wrap; }
 @media (max-width: 760px) {
   .admin-shell { align-content: start; }
   .admin-sidebar { gap: .75rem; padding: 1rem 1.25rem; }
-  .admin-sidebar .admin-nav-toggle { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; min-width: 0; padding: .65rem .75rem; border: 1px solid rgb(255 255 255 / 35%); border-radius: var(--radius-sm); background: rgb(255 255 255 / 10%); color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+  .admin-sidebar .admin-nav-toggle { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; min-width: 0; padding: .65rem .75rem; border: 1px solid color-mix(in srgb, var(--af-color-opaque-white) 35%, transparent); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--af-color-opaque-white) 10%, transparent); color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
   .admin-sidebar nav[data-collapsed="true"] { display: none; }
   .admin-sidebar nav a { display: flex; align-items: center; min-height: 44px; }
   .admin-user { padding-top: .75rem; }

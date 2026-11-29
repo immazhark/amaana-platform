@@ -64,8 +64,10 @@ function fixture(reducedMotion = false) {
   if (!effect) throw new Error("Expected site motion effect");
   const cleanup = effect();
   const control = new Control();
+  const otherControl = new Control();
   return {
     control,
+    otherControl,
     leave(type: "focusout" | "pointerout") {
       const event = type === "pointerout" ? new Pointer(type, -1) : new Event(type);
       Object.defineProperty(event, "target", { value: control });
@@ -76,9 +78,9 @@ function fixture(reducedMotion = false) {
       documentEvents.hidden = hidden;
       listeners.get("visibilitychange")?.(new Event("visibilitychange"));
     },
-    send(type: string, button: number, pointerType = "mouse", inside = true, pointerId = 1) {
+    send(type: string, button: number, pointerType = "mouse", inside = true, pointerId = 1, other = false) {
       const event = new Pointer(type, button, pointerType, pointerId);
-      Object.defineProperty(event, "target", { value: inside ? control : new EventTarget() });
+      Object.defineProperty(event, "target", { value: inside ? (other ? otherControl : control) : new EventTarget() });
       listeners.get(type)!(event);
     },
     key(type: string, key: string, options: KeyOptions = {}) {
@@ -304,6 +306,33 @@ describe("site motion press recovery", () => {
     motion.control.disabled = true;
     motion.key("keyup", key);
     expect(motion.control.animate).toHaveBeenCalledTimes(2);
+    motion.cleanup?.();
+  });
+});
+
+describe("site motion pointer release ownership", () => {
+  it.each(["pointerup", "pointercancel"])("ignores an unowned %s on an action", type => {
+    const motion = fixture();
+    motion.send(type, -1, "touch");
+    expect(motion.control.animate).not.toHaveBeenCalled();
+    motion.cleanup?.();
+  });
+  it("does not animate a secondary-button release", () => {
+    const motion = fixture();
+    motion.send("pointerdown", 2);
+    motion.send("pointerup", 2);
+    expect(motion.control.animate).not.toHaveBeenCalled();
+    motion.cleanup?.();
+  });
+  it("does not animate another action after an unrelated pointer releases", () => {
+    const motion = fixture();
+    motion.send("pointerdown", 0, "touch", true, 11);
+    motion.send("pointerup", 0, "touch", true, 12, true);
+    expect(motion.control.animate).toHaveBeenCalledTimes(1);
+    expect(motion.otherControl.animate).not.toHaveBeenCalled();
+    motion.send("pointerup", 0, "touch", true, 11, true);
+    expect(motion.control.animate).toHaveBeenCalledTimes(2);
+    expect(motion.otherControl.animate).not.toHaveBeenCalled();
     motion.cleanup?.();
   });
 });
