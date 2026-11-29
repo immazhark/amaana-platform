@@ -434,7 +434,7 @@ describe("assistance queue review focus", () => {
     expect(html).not.toContain('name="page"');
   });
 
-  it.each(["PRIVATE_SYNTHETIC", ["no-documents"], ["no-documents", "no-verification"]])("ignores invalid or repeated focus %j without reflecting it", async lens => {
+  it.each(["PRIVATE_SYNTHETIC", ["no-documents"], ["no-documents", "no-verification"]].map(lens => ({ lens })))("ignores invalid or repeated focus $lens without reflecting it", async ({ lens }) => {
     mocks.findMany.mockResolvedValue([]);
     const html = renderToStaticMarkup(await AdminQueuePage({ searchParams: Promise.resolve({ lens }) }));
     expect(mocks.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { referenceNumber: { not: "AF-STAGING-ACCEPTANCE" } } }));
