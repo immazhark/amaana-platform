@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setTextScale } from './helpers/set-text-scale.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 // Synthetic fixture only (/browser-acceptance/give-sponsorship). Razorpay and the order API are stubbed; no payment or
@@ -217,12 +218,7 @@ for (const widths of [[320, 360, 390, 430], [576, 768, 1024, 1440]]) {
     await expect(total(page)).toHaveText('50 units × 12 months × ₹1,500 = ₹9,00,000');
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
-      await page.evaluate(async () => {
-        const root = document.documentElement;
-        root.style.removeProperty('font-size');
-        root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * 2}px`;
-        await document.fonts.ready;
-      });
+      await setTextScale(page, 2);
       const failures = await region.evaluate(section => {
         const failures = [];
         const controls = section.querySelectorAll('legend, label:has(input[type="radio"]), input:not([type="radio"]), button, #programme-total');

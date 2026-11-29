@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setTextScale } from './helpers/set-text-scale.mjs';
 
 const channels = [
   ['Instagram', '@amaanafoundation', 'https://www.instagram.com/amaanafoundation/'],
@@ -27,12 +28,7 @@ test('official social cards reflow without clipping or obscuring text and icons'
   for (const width of [320, 360, 390, 430, 576, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const scale of [1, 2]) {
-      await page.evaluate(async scale => {
-        const root = document.documentElement;
-        root.style.removeProperty('font-size');
-        root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
-        await document.fonts.ready;
-      }, scale);
+      await setTextScale(page, scale);
       const failures = await cards.evaluateAll(items => items.flatMap(card => {
         const bounds = card.getBoundingClientRect();
         const shell = card.closest('.v2-shell').getBoundingClientRect();

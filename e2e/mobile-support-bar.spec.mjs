@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setTextScale } from './helpers/set-text-scale.mjs';
 
 async function openFixture(page, state = 'open') {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -107,12 +108,7 @@ for (const [width, height, scales] of [[320, 844, [1, 2]], [390, 844, [1, 2]], [
     const dock = page.locator('.amaana-companion-dock button');
     const panel = page.locator('#amaana-companion-panel');
     for (const scale of scales) {
-      await page.evaluate(async scale => {
-        const root = document.documentElement;
-        root.style.removeProperty('font-size');
-        root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
-        await document.fonts.ready;
-      }, scale);
+      await setTextScale(page, scale);
       await dock.click();
       await expect(panel).toBeVisible();
       await expect.poll(() => panel.evaluate(node => {

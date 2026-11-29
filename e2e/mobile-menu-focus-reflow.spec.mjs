@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setTextScale } from './helpers/set-text-scale.mjs';
 
 for (const sizes of [[[320, 320], [390, 320], [768, 320], [1020, 320]], [[320, 400], [390, 480], [320, 844], [390, 844]]]) {
   test(`mobile menu keeps focused links clear at ${sizes.map(size => size.join('x')).join(', ')}`, async ({ page }) => {
@@ -12,12 +13,7 @@ for (const sizes of [[[320, 320], [390, 320], [768, 320], [1020, 320]], [[320, 4
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       for (const scale of [1, 2]) {
-        await page.evaluate(async scale => {
-          const root = document.documentElement;
-          root.style.removeProperty('font-size');
-          root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
-          await document.fonts.ready;
-        }, scale);
+        await setTextScale(page, scale);
         await toggle.click();
         await expect(nav).toBeVisible();
         await expect(links).toHaveCount(13);

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setTextScale } from './helpers/set-text-scale.mjs';
 
 const amounts = ['₹1,26,000', '₹10,00,000.5', '₹99,99,99,999.99'];
 for (const widths of [[320, 360, 390, 430], [576, 768, 1024, 1440]]) {
@@ -14,12 +15,7 @@ for (const widths of [[320, 360, 390, 430], [576, 768, 1024, 1440]]) {
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       for (const scale of [1, 2]) {
-        await page.evaluate(async scale => {
-          const root = document.documentElement;
-          root.style.removeProperty('font-size');
-          root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
-          await document.fonts.ready;
-        }, scale);
+        await setTextScale(page, scale);
         const geometry = await rows.evaluateAll(items => items.map(row => {
           const bounds = row.getBoundingClientRect();
           const panel = row.closest('.page-hero__visual').getBoundingClientRect();

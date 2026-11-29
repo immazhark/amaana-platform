@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setTextScale } from './helpers/set-text-scale.mjs';
 
 for (const populated of [false, true]) {
   test(`shared chrome remains readable with ${populated ? 'a live item' : 'fallback content'} at enlarged text`, async ({ page }) => {
@@ -15,12 +16,7 @@ for (const populated of [false, true]) {
     for (const width of [320, 360, 390, 430, 576, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const scale of [1, 2]) {
-        await page.evaluate(async scale => {
-          const root = document.documentElement;
-          root.style.removeProperty('font-size');
-          root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
-          await document.fonts.ready;
-        }, scale);
+        await setTextScale(page, scale);
         const failures = await page.evaluate(() => {
           const failures = [];
           for (const [selector, scope] of [['.amaana-reminder-source', '.amaana-reminders'], ['.amaana-live-actions a', '.amaana-reminders'], ['.footer-brand-lockup', '.site-footer'], ['.footer-brand-copy strong,.footer-brand-copy small', '.site-footer']]) {

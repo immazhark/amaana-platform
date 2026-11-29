@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setTextScale } from './helpers/set-text-scale.mjs';
 
 // Existing isolated acceptance fixture; no checkout, provider, or real donor record.
 const GIVE = '/browser-acceptance/give';
@@ -14,12 +15,7 @@ for (const widths of [[320, 360, 390, 430], [576, 768, 1024, 1440]]) {
     await expect(cards).toHaveCount(10);
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
-      await page.evaluate(async () => {
-        const root = document.documentElement;
-        root.style.removeProperty('font-size');
-        root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * 2}px`;
-        await document.fonts.ready;
-      });
+      await setTextScale(page, 2);
       const target = page.locator('input[name="fund"][value="foundation-operations"]');
       await target.focus();
       await expect(target).toBeFocused();
