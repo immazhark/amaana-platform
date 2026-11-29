@@ -40,3 +40,6 @@ test('rejects invalid requests, excessive history and transactional purpose with
   assert.equal(evaluate(Array.from({ length: 10001 }, (_, i) => event(i + 1, 'grant'))).reason, 'invalid-evidence');
   assert.equal(evaluate([event(1, 'grant')], {}, { ...template, body: 'private' }).reason, 'unreviewed-template');
 });
+
+// Run adjacent offline group-pledge consent boundaries in the existing CI lane.
+import './test-family-pledge-model.mjs';
