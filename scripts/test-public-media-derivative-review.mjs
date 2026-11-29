@@ -80,3 +80,25 @@ test('CLI reports only generic results and refuses substituted bytes', async () 
     assert.doesNotMatch(blocked.stdout + blocked.stderr, /SYNTHETIC_PRIVATE|review-synthetic-01|[a-f0-9]{64}/);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+for (const input of ['derivative', 'record']) {
+  test(`CLI rejects a named pipe as ${input} without waiting for a writer`, { skip: process.platform === 'win32' }, async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'amaana-derivative-fifo-'));
+    try {
+      const derivative = join(dir, 'SYNTHETIC_PRIVATE_IMAGE.webp');
+      const record = join(dir, 'SYNTHETIC_PRIVATE_RECORD.json');
+      const fifo = input === 'derivative' ? derivative : record;
+      const regular = input === 'derivative' ? record : derivative;
+      await writeFile(regular, input === 'derivative' ? JSON.stringify(review()) : clean);
+      const created = spawnSync('mkfifo', [fifo], { encoding: 'utf8', timeout: 5000 });
+      assert.equal(created.error, undefined);
+      assert.equal(created.status, 0);
+      const cli = fileURLToPath(new URL('./check-public-media-derivative-review.mjs', import.meta.url));
+      const result = spawnSync(process.execPath, [cli, derivative, record], { encoding: 'utf8', timeout: 5000 });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /Derivative preflight blocked/);
+      assert.doesNotMatch(result.stdout + result.stderr, /SYNTHETIC_PRIVATE/);
+    } finally { await rm(dir, { recursive: true, force: true }); }
+  });
+}
