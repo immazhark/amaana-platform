@@ -73,3 +73,8 @@
   .progress ol{grid-template-columns:minmax(0,1fr)}
   .progress button{padding-inline:6px;gap:6px}
 }
+
+/* Avoid consuming the narrow form's reading measure with doubled rem padding. */
+@media(max-width:620px){
+  form.form:global(.v2-assistance-form){padding-inline:clamp(12px,4vw,1.25rem)}
+}

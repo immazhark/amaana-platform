@@ -29,7 +29,23 @@ for (const widths of [[320, 360, 375, 390, 414, 430], [576, 768, 1024, 1440]]) {
           const outside = rects.some(rect => rect.left < numberBounds.right - 1 || rect.right > bounds.right + 1 || rect.bottom > bounds.bottom + 1);
           return rects.length !== 1 || outside || bounds.height < 44 || bounds.left < -1 || bounds.right > document.documentElement.clientWidth + 1 ? [button.textContent] : [];
         }));
-        expect(failures, `step labels at ${width}px and ${scale * 100}% text`).toEqual([]);
+        const diagnostics = failures.length ? await progress.evaluate(node => {
+          const form = node.closest('form');
+          return {
+            rootFont: getComputedStyle(document.documentElement).fontSize,
+            formWidth: form?.getBoundingClientRect().width,
+            formPadding: form ? getComputedStyle(form).paddingInline : null,
+            progressWidth: node.getBoundingClientRect().width,
+            columns: getComputedStyle(node.querySelector('ol')).gridTemplateColumns,
+            steps: Array.from(node.querySelectorAll('button'), button => ({
+              label: button.textContent,
+              width: button.getBoundingClientRect().width,
+              font: getComputedStyle(button).font,
+              padding: getComputedStyle(button).paddingInline,
+            })),
+          };
+        }) : null;
+        expect(failures, `step labels at ${width}px and ${scale * 100}% text; ${JSON.stringify(diagnostics)}`).toEqual([]);
         await expect(buttons.nth(0)).toHaveAttribute('aria-current', 'step');
         await expect(buttons.nth(0)).toBeEnabled();
         for (const index of [1, 2, 3]) await expect(buttons.nth(index)).toBeDisabled();
