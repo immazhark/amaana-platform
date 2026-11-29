@@ -17,3 +17,22 @@ it("does not rotate more than the public endpoint's four valid updates", () => {
   const parsed = parseLiveRailItems({ items: [null, ...Array.from({ length: 6 }, (_, index) => ({ ...valid, id: String(index) }))] });
   expect(parsed.map(item => item.id)).toEqual(["0", "1", "2", "3"]);
 });
+
+it("rejects literal control characters in either live action URL", () => {
+  for (const code of [...Array.from({ length: 32 }, (_, index) => index), ...Array.from({ length: 33 }, (_, index) => 127 + index)]) {
+    for (const key of ["detailsHref", "supportHref"]) {
+      expect(parseLiveRailItems({ items: [{ ...valid, [key]: `/appeals/one${String.fromCharCode(code)}` }] })).toEqual([]);
+    }
+  }
+});
+it("rejects unpaired surrogate code units in either live action URL", () => {
+  for (const code of [0xd800, 0xdbff, 0xdc00, 0xdfff]) {
+    for (const key of ["detailsHref", "supportHref"]) {
+      expect(parseLiveRailItems({ items: [{ ...valid, [key]: `/appeals/one${String.fromCharCode(code)}` }] })).toEqual([]);
+    }
+  }
+});
+it("retains ordinary local destinations, including queries, fragments and valid Unicode", () => {
+  const item = { ...valid, detailsHref: "/our-work?topic=taleem#education", supportHref: "/our-work/تعليم-🌱" };
+  expect(parseLiveRailItems({ items: [item] })).toEqual([{ ...item, subtitle: "" }]);
+});
