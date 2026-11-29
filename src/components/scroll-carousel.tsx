@@ -79,14 +79,16 @@ export function ScrollCarousel({
     frameRef.current = requestAnimationFrame(() => {
       frameRef.current = null;
       const pending = navigation.current;
-      if (pending !== null && Math.abs(viewport.scrollLeft - pending) > 2) return;
+      // Use one position snapshot for the whole animation frame.
+      const scrollLeft = viewport.scrollLeft;
+      if (pending !== null && Math.abs(scrollLeft - pending) > 2) return;
       navigation.current = null;
       let closestIndex = 0;
       let closestDistance = Number.POSITIVE_INFINITY;
       slideRefs.current.forEach((slide, index) => {
         if (!slide) return;
         const target = slide.offsetLeft;
-        const distance = Math.abs(target - viewport.scrollLeft);
+        const distance = Math.abs(target - scrollLeft);
         if (distance < closestDistance) {
           closestDistance = distance;
           closestIndex = index;

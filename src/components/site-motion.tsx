@@ -83,18 +83,17 @@ export function SiteMotion() {
     const press = (event: Event) => {
       const pressed = event.type === "pointerdown" || event.type === "keydown";
       if (event instanceof PointerEvent) {
-        if (pressed && event.button !== 0) return;
-        const direct = target(event, !pressed);
         if (pressed) {
+          if (event.button !== 0) return;
+          const direct = target(event);
           if (!direct) return;
           activePointers.set(event.pointerId, direct);
           feedback(direct, true);
         } else {
-          // Touch releases can arrive outside the pressed action; unlike a
-          // mouse, touch pointerout does not reset hover feedback.
-          const owner = activePointers.get(event.pointerId);
+          // Only settle a press owned by this effect. A release can arrive
+          // outside that action; a stray release must not animate its target.
+          const element = activePointers.get(event.pointerId);
           activePointers.delete(event.pointerId);
-          const element = owner ?? direct;
           if (!element || isHeld(element)) return;
           if (!element.isConnected) clear(element);
           else feedback(element);
