@@ -1,7 +1,8 @@
 import { AppealCategory, AssistanceStatus } from "@prisma/client";
+import { assistanceReceiptAge } from "./assistance-receipt-age";
 
 type Filters = Record<string, string | string[] | undefined>;
-const keys = ["status", "view", "page", "sort", "assignment", "category"] as const;
+const keys = ["status", "view", "page", "sort", "assignment", "category", "age"] as const;
 const detailKey = (key: typeof keys[number]) => `queue${key[0]!.toUpperCase()}${key.slice(1)}`;
 
 export function assistanceQueueCategory(raw: unknown): AppealCategory | undefined {
@@ -19,6 +20,8 @@ function queueQuery(raw: Filters) {
   if (sort === "oldest") query.set("sort", sort);
   if (assignment === "mine" || assignment === "unassigned") query.set("assignment", assignment);
   if (category) query.set("category", category);
+  const age = assistanceReceiptAge(raw.age);
+  if (age) query.set("age", age);
   return query;
 }
 

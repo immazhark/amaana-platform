@@ -185,3 +185,47 @@ test("AF-R005 rejects compact secret and credential-name suffixes without blocki
     NEXT_PUBLIC_ALLOW_INDEXING: "false",
   }), []);
 });
+
+test("AF-R005 rejects public aliases of database connection settings and server token peppers", async () => {
+  const { rejectPublicCredentialNames } = await import("./check-public-env-secret-names.mjs");
+  const aliases = [
+    "NEXT_PUBLIC_DATABASE_URL", "NEXT_PUBLIC_database_url",
+    "NEXT_PUBLIC_POSTGRES_URL", "NEXT_PUBLIC_POSTGRESQL_URL", "NEXT_PUBLIC_DATABASE_DSN",
+    "NEXT_PUBLIC_ASSISTANCE_TOKEN_PEPPER", "NEXT_PUBLIC_DONATION_TOKEN_PEPPER",
+    "NEXT_PUBLIC_AUTH_RATE_LIMIT_PEPPER",
+  ];
+  const issues = rejectPublicCredentialNames(Object.fromEntries(aliases.map(name => [name, "synthetic-private-setting"])));
+  assert.deepEqual(issues.map(issue => issue.split(" must not")[0]), [...aliases].sort());
+  assert.doesNotMatch(issues.join("\n"), /synthetic-private-setting/);
+  assert.deepEqual(rejectPublicCredentialNames({
+    DATABASE_URL: "synthetic-private-setting", ASSISTANCE_TOKEN_PEPPER: "synthetic-private-setting",
+    NEXT_PUBLIC_APP_URL: "https://amaanafoundation.org", NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_test_synthetic",
+    NEXT_PUBLIC_DONATION_UPI_QR_URL: "https://amaanafoundation.org/media/qr.png",
+  }), []);
+});
+
+test("AF-R005 blocks a public database URL in the process environment without echoing its value", () => {
+  const result = spawnSync(process.execPath, [preflightScript], {
+    encoding: "utf8", env: { PATH: process.env.PATH, NEXT_PUBLIC_DATABASE_URL: "synthetic-private-setting" },
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /NEXT_PUBLIC_DATABASE_URL/);
+  assert.doesNotMatch(result.stdout + result.stderr, /synthetic-private-setting/);
+});
+
+test("AF-R005 blocks public token-pepper dotenv names in production and development", async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), "amaana-public-pepper-"));
+  try {
+    for (const mode of ["production", "development"]) {
+      await writeFile(path.join(workspace, `.env.${mode}.local`), "NEXT_PUBLIC_DONATION_TOKEN_PEPPER=synthetic-private-setting\n");
+      const result = spawnSync(process.execPath, [preflightScript, ...(mode === "development" ? ["--development"] : [])], {
+        cwd: workspace, encoding: "utf8", env: { PATH: process.env.PATH },
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /NEXT_PUBLIC_DONATION_TOKEN_PEPPER/);
+      assert.doesNotMatch(result.stdout + result.stderr, /synthetic-private-setting/);
+    }
+  } finally { await rm(workspace, { recursive: true, force: true }); }
+});

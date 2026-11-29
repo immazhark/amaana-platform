@@ -2,7 +2,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const credentialMarker = /(?:^|_)(?:SECRET|PASSWORD|PRIVATE_KEY|ACCESS_KEY|API_TOKEN|AUTH_TOKEN|CREDENTIALS?)(?:_|$)/;
+const credentialMarker = /(?:^|_)(?:SECRET|PASSWORD|PRIVATE_KEY|ACCESS_KEY|API_TOKEN|AUTH_TOKEN|PEPPER|CREDENTIALS?)(?:_|$)/;
+// Database connection settings can contain credentials without a secret-name marker.
+const databaseConnectionMarker = /(?:^|_)(?:DATABASE_URL|DATABASE_DSN|POSTGRES(?:QL)?_URL)(?:_|$)/;
 // Reject common compact spellings too. The reserved NEXT_PUBLIC_RAZORPAY_KEY_ID
 // is a public identifier; do not block all variables containing "KEY".
 const compactCredentialMarker = /(?:^|_)(?:SECRETKEY|APIKEY|ACCESSTOKEN|AUTHTOKEN|PRIVATEKEY|ACCESSKEY)(?:_|$)/;
@@ -17,7 +19,8 @@ export function rejectPublicCredentialNames(env, declaredNames = []) {
     .filter((name) => {
       if (!/^NEXT_PUBLIC_[A-Za-z0-9_]+$/.test(name)) return false;
       const suffix = name.slice("NEXT_PUBLIC_".length).toUpperCase();
-      return credentialMarker.test(suffix) || compactCredentialMarker.test(suffix) ||
+      return credentialMarker.test(suffix) || databaseConnectionMarker.test(suffix) ||
+        compactCredentialMarker.test(suffix) ||
         compactCredentialSuffix.test(suffix) ||
         (storageMarker.test(suffix) && keyMarker.test(suffix));
     })
