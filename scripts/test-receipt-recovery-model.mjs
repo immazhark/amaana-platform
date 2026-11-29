@@ -38,3 +38,6 @@ test('safe version ceiling and immutable input; no token, identity or contact in
   assert.equal(JSON.stringify(input), before);
   assert.deepEqual(Object.keys(result).sort(), ['expectedVersion', 'nextState', 'nextVersion', 'outcome']);
 });
+
+// Exercise the adjacent synthetic receipt-to-batch privacy boundary in the existing CI lane.
+import './test-donor-batch-status-model.mjs';
