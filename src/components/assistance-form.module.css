@@ -38,7 +38,7 @@
 .stepActions{margin-top:1.1rem;padding-top:.9rem}
 .backButton{min-height:44px}
 @media(max-width:620px){
-  .progress{padding:.7rem}
+  .progress{padding:.7rem min(.7rem,2vw)}
   .progress>p{align-items:flex-start;flex-direction:column;gap:.2rem}
 }
 
@@ -63,4 +63,18 @@
   margin-inline-start: .45rem;
   color: var(--af-color-muted);
   font-weight: 600;
+}
+
+/* Fit step labels to the space available inside the form, including enlarged text. */
+.progress{container-type:inline-size;min-width:0}
+.progress ol>li{min-width:0}
+@container (max-width:29rem){.progress ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:14.5rem){
+  .progress ol{grid-template-columns:minmax(0,1fr)}
+  .progress button{padding-inline:6px;gap:6px}
+}
+
+/* Avoid consuming the narrow form's reading measure with doubled rem padding. */
+@media(max-width:620px){
+  form.form:global(.v2-assistance-form){padding-inline:clamp(12px,4vw,1.25rem)}
 }
