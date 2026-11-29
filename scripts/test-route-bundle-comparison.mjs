@@ -83,3 +83,27 @@ test('rejects a whole route omitted from every measurement list', () => {
   const incomplete = { ...report([a]), routes: ['/', '/impact'], routeCount: 2 };
   assert.throws(() => compare(report([a, b]), incomplete), /Incomplete/);
 });
+
+// Public route labels are deduplicated; the independent App Router inventory
+// must still include every distinct page entry, including shared labels.
+const inventory = rows => rows.map(({ appPath, route }) => ({ appPath, route }));
+const inventoried = rows => ({ ...report(rows), appPageEntries: inventory(rows) });
+test('rejects a shared-label entry omitted from every measurement list', () => {
+  const alias = row('/(alternate)/impact/page', '/impact', 50, 70);
+  const complete = inventoried([b, alias]);
+  const incomplete = { ...report([b]), appPageEntries: inventory([b, alias]) };
+  assert.throws(() => compare(complete, incomplete), /App Router inventory/);
+});
+test('rejects malformed, duplicate, missing and inconsistent independent inventory entries', () => {
+  const valid = inventoried([a, b]);
+  for (const appPageEntries of [null, [], [inventory([a])[0]], [...inventory([a, b]), inventory([b])[0]], [{ appPath: '/page', route: '/different' }, inventory([b])[0]], [...inventory([a]), { appPath: '/../page', route: '/impact' }]]) {
+    assert.throws(() => compare(valid, { ...valid, appPageEntries }), /App Router inventory/);
+  }
+});
+test('distinguishes verified independent inventories from legacy observed measurements', () => {
+  const valid = inventoried([a, b]);
+  assert.equal(compare(valid, valid).appPageInventoryVerified, true);
+  assert.equal(compare(report([a, b]), valid).appPageInventoryVerified, false);
+  assert.equal(compare(valid, report([a, b])).appPageInventoryVerified, false);
+  assert.equal(compare(report([a, b]), report([a, b])).appPageInventoryVerified, false);
+});
