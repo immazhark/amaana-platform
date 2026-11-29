@@ -25,7 +25,7 @@ test('official social cards reflow without clipping or obscuring text and icons'
     await expect(card.locator('strong')).toHaveText(handle);
     await expect(card.locator('svg')).toHaveCount(1);
   }
-  for (const width of [320, 360, 390, 430, 576, 768, 1024, 1440]) {
+  for (const width of [320, 360, 375, 390, 414, 430, 576, 768, 900, 901, 960, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const scale of [1, 2]) {
       await setTextScale(page, scale);
@@ -47,6 +47,8 @@ test('official social cards reflow without clipping or obscuring text and icons'
           range.selectNodeContents(label);
           const rects = Array.from(range.getClientRects()).filter(rect => rect.width && rect.height);
           if (!rects.length || rects.some(rect => rect.left < bounds.left - 1 || rect.right > bounds.right + 1 || rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1)) failures.push(label.textContent);
+          // Desktop tracks must not force long account handles into narrow vertical strips.
+          if (label.tagName === 'STRONG' && window.innerWidth > 900 && rects.length > 2) failures.push(`fragmented account handle: ${label.textContent}`);
         }
         const overlap = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
         if (overlap(boxes[0], boxes[1]) || overlap(boxes[0], boxes[2]) || overlap(boxes[1], boxes[2])) failures.push('overlap');

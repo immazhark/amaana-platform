@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { setTextScale } from './helpers/set-text-scale.mjs';
 
 // Synthetic browser acceptance only: no assistance request may be submitted.
-for (const widths of [[320, 360, 390, 430], [576, 768, 1024, 1440]]) {
+for (const widths of [[320, 360, 375, 390, 414, 430], [576, 768, 1024, 1440]]) {
   test(`assistance progress labels stay legible at ${widths.join(', ')}px`, async ({ page }) => {
     let submissions = 0;
     await page.route('**/api/analytics/page-view', route => route.fulfill({ status: 204, body: '' }));
