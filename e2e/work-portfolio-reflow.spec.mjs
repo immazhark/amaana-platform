@@ -26,6 +26,8 @@ test('portfolio headings and documented impact remain readable at enlarged text'
     await page.setViewportSize({ width, height: 900 });
     for (const scale of [1, 2]) {
       await setTextScale(page, scale);
+      const headingWrap = await page.locator('.v2-cause-summary-title,.v2-initiative-copy h3').evaluateAll(nodes => nodes.filter(node => getComputedStyle(node).overflowWrap !== 'anywhere').map(node => node.textContent));
+      expect(headingWrap, `${width}px / ${scale * 100}% heading wrapping`).toEqual([]);
       const failures = await categories.evaluateAll(nodes => nodes.flatMap(category => {
         const bounds = category.getBoundingClientRect();
         const failures = [];

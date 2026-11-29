@@ -77,7 +77,7 @@
 }
 
 /* Global heading resets override inherited wrapping; set it on the actual headings. */
-.v2-cause-summary-title,.v2-initiative-copy h3{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.v2-cause-summary-copy .v2-cause-summary-title,.v2-initiative-row .v2-initiative-copy h3{min-width:0;max-width:100%;overflow-wrap:anywhere}
 @container(max-width:17rem){
   .v2-cause-summary-title,.v2-initiative-copy h3{text-wrap:wrap}
 }
