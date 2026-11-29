@@ -75,3 +75,9 @@
   .v2-initiative-copy{grid-column:1 / -1;grid-row:2}
   .v2-initiative-proof{grid-column:1 / -1;grid-row:3}
 }
+
+/* Global heading resets override inherited wrapping; set it on the actual headings. */
+.v2-cause-summary-title,.v2-initiative-copy h3{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@container(max-width:17rem){
+  .v2-cause-summary-title,.v2-initiative-copy h3{text-wrap:wrap}
+}

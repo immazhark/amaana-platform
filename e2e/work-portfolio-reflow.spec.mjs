@@ -10,7 +10,9 @@ test('portfolio headings and documented impact remain readable at enlarged text'
   expect(await categories.count()).toBeGreaterThan(0);
   for (const category of await categories.all()) {
     const summary = category.locator(':scope > summary');
+    await summary.scrollIntoViewIfNeeded();
     await summary.focus();
+    await expect(summary).toBeFocused();
     if (await category.evaluate(node => node.open)) await summary.press('Enter');
     await expect(category).not.toHaveAttribute('open', '');
     await summary.press('Enter');
@@ -37,7 +39,10 @@ test('portfolio headings and documented impact remain readable at enlarged text'
             const range = document.createRange();
             range.selectNodeContents(node);
             const rects = [...range.getClientRects()].filter(r => r.width && r.height);
-            if (!rects.length || rects.some(r => !fits(r, bounds) || !fits(r, box))) failures.push(`text: ${node.textContent}`);
+            if (!rects.length || rects.some(r => !fits(r, bounds) || !fits(r, box))) {
+              const style = getComputedStyle(node.parentElement);
+              failures.push({ text: node.textContent, category: category.dataset.workCategory, parent: node.parentElement.className, font: style.font, wrap: style.overflowWrap, textWrap: style.textWrap, categoryWidth: bounds.width, elementWidth: box.width, left: box.left, right: box.right, rects: rects.map(r => ({ left: r.left, right: r.right })) });
+            }
           }
         }
         return failures;
