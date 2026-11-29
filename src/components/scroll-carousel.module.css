@@ -61,3 +61,16 @@
 .hero[data-cinematic] :is(.viewport,.track,.slide){height:auto}
 
 .controls button svg{display:block;width:1.25rem;height:1.25rem;flex-shrink:0}
+
+/* Keep body-carousel controls reachable when enlarged text consumes the available measure. */
+@container (max-width:34rem){
+  :is(.cards,.gallery,.focus) .header{flex-wrap:wrap;align-items:flex-start}
+  :is(.cards,.gallery,.focus) .heading{flex-basis:100%}
+  :is(.cards,.gallery,.focus) .header .toolbar{max-width:100%;margin-inline-start:auto;flex-wrap:wrap}
+}
+@container (max-width:20rem){
+  :is(.cards,.gallery,.focus) .controls{gap:min(.45rem,2cqw)}
+  :is(.cards,.gallery,.focus) .controls button{width:max(48px,min(2.75rem,18cqw));height:max(48px,min(2.75rem,18cqw))}
+  :is(.cards,.gallery,.focus) .toolbar{gap:min(.7rem,2cqw)}
+  :is(.cards,.gallery,.focus) .status{min-width:0}
+}
