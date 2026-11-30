@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { compareIdentityParity } from './railway-iac-identity-parity.mjs';
 
 const inventory = () => ({
@@ -34,4 +39,58 @@ test('unknown fields including values fail without echoing private names, IDs or
   const a=inventory(),b=inventory(); b.services[0]['synthetic-private-field']='synthetic-private-value';
   const result=compareIdentityParity(a,b);assert.ok(result.length>0);assert.doesNotMatch(JSON.stringify(result),/synthetic-private|synthetic-website|DB_URL/);
   const c=inventory();c.buckets[0]='synthetic-private-bucket';assert.doesNotMatch(JSON.stringify(compareIdentityParity(a,c)),/synthetic-private|synthetic-bucket/);
+});
+
+const cli = fileURLToPath(new URL('./railway-iac-identity-parity.mjs', import.meta.url));
+const runCli = (reference, candidate) => spawnSync(process.execPath, [cli, reference, candidate], { encoding: 'utf8', timeout: 5000 });
+
+for (const inputIndex of [0, 1]) {
+  test(`rejects a named pipe in inventory input ${inputIndex + 1} without waiting for a writer`, { skip: process.platform === 'win32' }, () => {
+    const directory = mkdtempSync(join(tmpdir(), 'railway-identity-'));
+    try {
+      const regular = join(directory, 'inventory.json');
+      const pipe = join(directory, 'synthetic-private-pipe');
+      writeFileSync(regular, JSON.stringify(inventory()));
+      const created = spawnSync('mkfifo', [pipe], { encoding: 'utf8' });
+      assert.equal(created.status, 0, created.stderr);
+      const inputs = [regular, regular];
+      inputs[inputIndex] = pipe;
+      const result = runCli(...inputs);
+      assert.ifError(result.error);
+      assert.equal(result.status, 2);
+      assert.equal(result.stderr.trim(), 'Unable to read or validate private inventories.');
+      assert.equal(result.stdout, '');
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+}
+
+test('CLI preserves regular-file parity, mismatch, and generic malformed-input outcomes', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'railway-identity-'));
+  try {
+    const reference = join(directory, 'reference.json');
+    const candidate = join(directory, 'candidate.json');
+    writeFileSync(reference, JSON.stringify(inventory()));
+    writeFileSync(candidate, JSON.stringify(inventory()));
+    const matching = runCli(reference, candidate);
+    assert.equal(matching.status, 0);
+    assert.match(matching.stdout, /Offline identity and variable-name parity OK/);
+    const changed = inventory();
+    changed.buckets[0] = 'synthetic-private-replacement';
+    writeFileSync(candidate, JSON.stringify(changed));
+    const mismatch = runCli(reference, candidate);
+    assert.equal(mismatch.status, 1);
+    assert.match(mismatch.stderr, /buckets-identity/);
+    assert.doesNotMatch(mismatch.stderr, /synthetic-private/);
+    writeFileSync(candidate, '{synthetic-private-invalid');
+    for (const invalid of [candidate, directory]) {
+      const result = runCli(reference, invalid);
+      assert.equal(result.status, 2);
+      assert.equal(result.stderr.trim(), 'Unable to read or validate private inventories.');
+      assert.equal(result.stdout, '');
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

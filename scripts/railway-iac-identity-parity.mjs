@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -40,13 +40,25 @@ export function compareIdentityParity(reference,candidate) {
   return issues;
 }
 
+// Open nonblocking before checking the actual descriptor: a pathname check
+// alone cannot prevent a swapped FIFO from blocking the operator preflight.
+function readInventory(path) {
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error('Expected regular inventory file');
+    return JSON.parse(readFileSync(fd, 'utf8'));
+  } finally {
+    closeSync(fd);
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 4) {
     console.error('Usage: node scripts/railway-iac-identity-parity.mjs <private-observed.json> <private-normalized-target.json>');
     process.exitCode = 2;
   } else {
     try {
-      const issues = compareIdentityParity(JSON.parse(readFileSync(process.argv[2],'utf8')),JSON.parse(readFileSync(process.argv[3],'utf8')));
+      const issues = compareIdentityParity(readInventory(process.argv[2]),readInventory(process.argv[3]));
       if (issues.length) {
         for (const {code,message} of issues) console.error(code + ': ' + message);
         process.exitCode = 1;
