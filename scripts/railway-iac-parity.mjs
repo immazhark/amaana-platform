@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -86,6 +86,17 @@ export function compareMigrationInventory(reference, candidate) {
   return issues;
 }
 
+// Reject a blocking special file on the opened descriptor, not a pathname check.
+export function readRegularInventory(path) {
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error('Expected regular inventory file');
+    return JSON.parse(readFileSync(fd, 'utf8'));
+  } finally {
+    closeSync(fd);
+  }
+}
+
 // A manually sanitized candidate can be checked against the dated reference.
 // This is NOT an IaC plan or a check of Railway's latest live state.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -96,7 +107,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   } else {
     try {
       const baseline = JSON.parse(readFileSync(new URL('./railway-iac-observed-2026-11-26.json', import.meta.url), 'utf8'));
-      const proposal = JSON.parse(readFileSync(proposalPath, 'utf8'));
+      const proposal = readRegularInventory(proposalPath);
       const issues = compareMigrationInventory(baseline, proposal);
       if (issues.length) {
         for (const finding of issues) console.error(finding.code + ': ' + finding.message);

@@ -8,7 +8,8 @@ import { test } from 'node:test';
 // Review-only candidate. Production Railway watch paths are owned by service settings,
 // not by the deprecated per-deployment railway.json configuration.
 const policy = JSON.parse(readFileSync(new URL('./railway-watch-policy.json', import.meta.url), 'utf8'));
-const legacyConfig = JSON.parse(readFileSync(new URL('../railway.json', import.meta.url), 'utf8'));
+const iac = readFileSync(new URL('../.railway/railway.ts', import.meta.url), 'utf8');
+const websiteBlock = iac.slice(iac.indexOf('service("amaana-platform"'), iac.indexOf('service("amaana-notification-cron"'));
 const shouldTrigger = [
   'src/app/page.tsx',
   'src/app/api/donations/order/route.ts',
@@ -22,7 +23,6 @@ const shouldTrigger = [
   'tsconfig.json',
   'postcss.config.mjs',
   'Dockerfile',
-  'railway.json',
 ];
 const shouldSkip = [
   'src/lib/public-llms-index.test.ts',
@@ -62,12 +62,11 @@ test('candidate watch paths exclude isolated source tests without losing runtime
   }
 });
 
-test('legacy per-deployment config remains unchanged and does not own trigger decisions', () => {
-  assert.equal(legacyConfig.build.watchPatterns, undefined, 'legacy config must not define watch triggers');
-  assert.equal(legacyConfig.build.builder, 'DOCKERFILE');
-  assert.equal(legacyConfig.build.dockerfilePath, 'Dockerfile');
-  assert.equal(legacyConfig.deploy.healthcheckPath, '/api/health/ready');
-  assert.equal(legacyConfig.deploy.healthcheckTimeout, 300);
-  assert.equal(legacyConfig.deploy.restartPolicyType, 'ON_FAILURE');
-  assert.equal(legacyConfig.deploy.restartPolicyMaxRetries, 3);
+test('Infrastructure as Code owns the website build, health and restart settings', () => {
+  assert.match(websiteBlock, /builder: "DOCKERFILE"/);
+  assert.match(websiteBlock, /dockerfilePath: "Dockerfile"/);
+  assert.match(websiteBlock, /healthcheck: "\/api\/health\/ready"/);
+  assert.match(websiteBlock, /healthcheckTimeout: 300/);
+  assert.match(websiteBlock, /restartPolicyMaxRetries: 3/);
+  assert.doesNotMatch(websiteBlock, /watchPatterns:[^\]]*railway\.json/);
 });

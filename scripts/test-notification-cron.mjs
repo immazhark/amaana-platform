@@ -50,14 +50,15 @@ test("worker image/config do not inherit the website build or healthcheck", asyn
   assert.doesNotMatch(dockerfile, /npm|prisma|DATABASE_URL|COPY \.|HEALTHCHECK/);
   assert.match(dockerfile, /COPY --chown=node:node run\.mjs/);
   assert.match(dockerfile, /USER node/);
-  const config = JSON.parse(await readFile(new URL("../ops/notification-cron/railway.json", import.meta.url), "utf8"));
-  assert.equal(config.deploy.restartPolicyType, "NEVER");
-  assert.equal(config.deploy.startCommand, "node run.mjs");
-  assert.equal(config.deploy.cronSchedule, "*/5 * * * *");
-  assert.equal(config.build.builder, "DOCKERFILE");
-  assert.deepEqual(config.build.watchPatterns, ["ops/notification-cron/**"]);
+  const iac = await readFile(new URL("../.railway/railway.ts", import.meta.url), "utf8");
+  const config = iac.slice(iac.indexOf('service("amaana-notification-cron"'), iac.indexOf('service("amaana-rebuild-preview"'));
+  assert.match(config, /restartPolicyType: "NEVER"/);
+  assert.match(config, /start: "node run\.mjs"/);
+  assert.match(config, /cronSchedule: "\*\/5 \* \* \* \*"/);
+  assert.match(config, /builder: "DOCKERFILE"/);
+  assert.match(config, /watchPatterns: \["\/ops\/notification-cron\/\*\*"\]/);
   assert.match(dockerfile, /CMD \["node", "run.mjs"\]/);
-  assert.equal(config.deploy.healthcheckPath, undefined);
+  assert.doesNotMatch(config, /healthcheck/);
 });
 
 
@@ -95,7 +96,7 @@ test("failed body cancellation never masks the HTTP success or leaks diagnostics
 
 test("contained worker config cannot process queued notifications even if manually started", async () => {
   const contained = JSON.parse(await readFile(new URL("../ops/notification-cron/railway.contained.json", import.meta.url), "utf8"));
-  // The contained file is the deliberate way to park the worker again: copy it over railway.json.
+  // The contained file is the deliberate way to park the worker again: apply its values to the service in .railway/railway.ts.
   assert.equal(contained.deploy.startCommand, "node --check run.mjs");
   assert.equal(contained.deploy.cronSchedule, "0 0 1 1 *");
   assert.equal(contained.deploy.restartPolicyType, "NEVER");
@@ -116,7 +117,7 @@ test("contained worker config cannot process queued notifications even if manual
 
 test("the Dockerfile runs the job entry point, so the Railway schedule alone bounds how often it calls", async () => {
   const dockerfile = await readFile(new URL("../ops/notification-cron/Dockerfile", import.meta.url), "utf8");
-  // If Railway ever ignored railway.json, the image would fall back to a non-delivering command.
+  // If Railway ever ignored the IaC start command, the image would fall back to a non-delivering command.
   assert.match(dockerfile, /CMD \["node", "run.mjs"\]/);
   const result = spawnSync(process.execPath, ["--check", "run.mjs"], {
     cwd: fileURLToPath(new URL("../ops/notification-cron/", import.meta.url)),
@@ -130,10 +131,11 @@ test("the Dockerfile runs the job entry point, so the Railway schedule alone bou
 });
 
 test("the active worker config runs the job every five minutes with no retries and no shell chain", async () => {
-  const config = JSON.parse(await readFile(new URL("../ops/notification-cron/railway.json", import.meta.url), "utf8"));
-  assert.equal(config.deploy.startCommand, "node run.mjs");
-  assert.equal(config.deploy.cronSchedule, "*/5 * * * *");
-  assert.equal(config.deploy.restartPolicyType, "NEVER");
-  assert.doesNotMatch(config.deploy.startCommand, /[;&|`$<>]/);
-  assert.equal(config.deploy.healthcheckPath, undefined);
+  const iac = await readFile(new URL("../.railway/railway.ts", import.meta.url), "utf8");
+  const config = iac.slice(iac.indexOf('service("amaana-notification-cron"'), iac.indexOf('service("amaana-rebuild-preview"'));
+  assert.match(config, /start: "node run\.mjs"/);
+  assert.match(config, /cronSchedule: "\*\/5 \* \* \* \*"/);
+  assert.match(config, /restartPolicyType: "NEVER"/);
+  assert.doesNotMatch(config.match(/start: "([^"]*)"/)[1], /[;&|`$<>]/);
+  assert.doesNotMatch(config, /healthcheck/);
 });

@@ -46,10 +46,10 @@ test('rejects accidental secret-bearing fields and malformed empty input', () =>
   assert.equal(hasIssue(candidate, 'unexpected-fields'), true);
   assert.equal(hasIssue({}, 'service-inventory'), true);
 });
-test('old railway.json is not used to override effective live builder/health values', () => {
-  const legacy = JSON.parse(readFileSync(new URL('../railway.json', import.meta.url), 'utf8'));
-  assert.equal(legacy.build.builder, 'DOCKERFILE');
-  assert.equal(legacy.deploy.healthcheckTimeout, 300);
+test('the committed IaC file declares the effective website builder and health values', () => {
+  const iac = readFileSync(new URL('../.railway/railway.ts', import.meta.url), 'utf8');
+  assert.match(iac, /builder: "DOCKERFILE"/);
+  assert.match(iac, /healthcheckTimeout: 300/);
   assert.equal(reference.website.builder, 'RAILPACK');
   assert.equal(reference.website.healthcheckTimeout, 90);
 });
@@ -133,3 +133,5 @@ test('rejects arbitrary private field names at every inventory level without ech
     assert.doesNotMatch(JSON.stringify(issues), /PRIVATE_SYNTHETIC/);
   }
 });
+
+import './test-railway-iac-cli-inputs.mjs';
