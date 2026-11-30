@@ -7,13 +7,24 @@ async function openNoPadCarousel(page, width) {
   const carousel = page.getByRole('region', { name: 'Body carousel acceptance' });
   const viewport = carousel.locator('[id^="carousel-"]');
   const progress = carousel.getByRole('progressbar');
+  // Prove the client fixture is hydrated before changing its geometry.
+  await page.getByRole('button', { name: 'Show two records' }).click();
+  await expect(progress).toHaveAttribute('aria-valuemax', '2');
+  await page.getByRole('button', { name: 'Restore seven records' }).click();
   await expect(progress).toHaveAttribute('aria-valuemax', '7');
   await expect(progress).toHaveAttribute('aria-valuenow', '1');
-  // Stabilize the existing no-trailing-pad consumer scenario independently of fonts.
+  // Fix the actual slide boxes, not just an inherited variable that can be replaced.
   await viewport.locator(':scope > div').evaluate(track => {
-    track.style.setProperty('--card-width', '240px');
     track.style.setProperty('padding-right', '0px', 'important');
+    track.style.setProperty('gap', '16px', 'important');
+    for (const slide of track.querySelectorAll('[aria-roledescription="slide"]')) {
+      slide.style.setProperty('width', '240px', 'important');
+      slide.style.setProperty('flex', '0 0 240px', 'important');
+      slide.style.setProperty('min-width', '0px', 'important');
+      slide.style.setProperty('max-width', '240px', 'important');
+    }
   });
+  await expect.poll(() => viewport.evaluate(node => [...node.querySelectorAll('[aria-roledescription="slide"]')].map(slide => slide.getBoundingClientRect().width))).toEqual(Array(7).fill(240));
   const bounds = await viewport.evaluate(node => ({
     max: node.scrollWidth - node.clientWidth,
     offsets: [...node.querySelectorAll('[aria-roledescription="slide"]')].map(slide => slide.offsetLeft),

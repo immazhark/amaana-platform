@@ -14,7 +14,7 @@ import {
 } from "react";
 import styles from "./scroll-carousel.module.css";
 import { UIIcon } from "./ui-icon";
-import { boundedCarouselScrollLeft, resolveCarouselPosition } from "@/lib/carousel-position";
+import { resolveCarouselPosition } from "@/lib/carousel-position";
 
 type CarouselMode = "hero" | "gallery" | "cards" | "focus";
 
@@ -85,11 +85,9 @@ export function ScrollCarousel({
       const scrollLeft = viewport.scrollLeft;
       if (pending !== null && Math.abs(scrollLeft - pending) > 2) return;
       navigation.current = null;
-      const nodes = slideRefs.current.slice(0, slideCount);
-      const explicitIndex = explicitSlide.current ? nodes.indexOf(explicitSlide.current) : -1;
       const { index: closestIndex, retainExplicit } = resolveCarouselPosition(
-        nodes.map(slide => slide?.offsetLeft ?? null),
-        scrollLeft, viewport.scrollWidth, viewport.clientWidth, explicitIndex,
+        slideRefs.current, slideCount, scrollLeft,
+        Math.max(0, viewport.scrollWidth - viewport.clientWidth), explicitSlide.current,
       );
       if (!retainExplicit) explicitSlide.current = null;
       activeIndexRef.current = closestIndex;
@@ -163,7 +161,8 @@ export function ScrollCarousel({
     const viewport = viewportRef.current;
     const slide = slideRefs.current[bounded];
     if (!viewport || !slide) return;
-    const target = boundedCarouselScrollLeft(slide.offsetLeft, viewport.scrollWidth, viewport.clientWidth);
+    const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    const target = Math.min(Math.max(0, slide.offsetLeft), maxScrollLeft);
     navigation.current = target;
     explicitSlide.current = slide;
     activeIndexRef.current = bounded;

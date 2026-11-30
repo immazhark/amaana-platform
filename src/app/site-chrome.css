@@ -306,3 +306,8 @@
 .site-footer .footer-note>span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:900px){.site-footer .footer-note{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.site-footer .footer-note{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep a wrapped footer contact link clear of sticky chrome during keyboard navigation. */
+@media(max-width:600px){
+  html:has(.site-footer .footer-note a:focus-visible){scroll-padding-top:var(--af-chrome-height)}
+}
