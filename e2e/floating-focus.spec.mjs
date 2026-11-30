@@ -39,10 +39,48 @@ for (const [width, height, scale, overlay] of [[320, 720, 1, 'companion'], [390,
     await page.keyboard.press('Tab');
     const target = page.locator('#focus-probe-target');
     await expect(target).toBeFocused();
-    await expect.poll(() => target.evaluate(node => {
-      const r = node.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return r.top >= 0 && r.bottom <= innerHeight && (hit === node || node.contains(hit));
-    }), 'Native keyboard focus must reveal the covered control').toBe(true);
+    try {
+      await expect.poll(() => target.evaluate(node => {
+        const r = node.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return r.top >= 0 && r.bottom <= innerHeight && (hit === node || node.contains(hit));
+      }), 'Native keyboard focus must reveal the covered control').toBe(true);
+    } catch (error) {
+      // Collect geometry only on failure; preserve the original assertion and error.
+      try {
+        const geometry = await page.evaluate(selector => {
+          const node = document.getElementById('focus-probe-target');
+          const dock = document.querySelector(selector);
+          const root = document.documentElement;
+          const scroll = document.scrollingElement;
+          const rect = element => {
+            if (!element) return null;
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return { x, y, width, height };
+          };
+          const r = node?.getBoundingClientRect();
+          const hit = r ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+          return {
+            scrollY: window.scrollY,
+            maxScrollY: scroll ? scroll.scrollHeight - scroll.clientHeight : null,
+            viewport: { width: innerWidth, height: innerHeight },
+            visualViewport: visualViewport ? { width: visualViewport.width, height: visualViewport.height, offsetTop: visualViewport.offsetTop } : null,
+            scrollPaddingBottom: getComputedStyle(root).scrollPaddingBottom,
+            scrollPaddingTop: getComputedStyle(root).scrollPaddingTop,
+            rootFontSize: getComputedStyle(root).fontSize,
+            focused: document.activeElement === node,
+            focusVisible: node?.matches(':focus-visible') ?? false,
+            target: rect(node), overlay: rect(dock), hit: rect(hit),
+            hitTarget: !!node && (hit === node || node.contains(hit)),
+            hitOverlay: !!dock && (hit === dock || dock.contains(hit)),
+            hitTag: hit?.tagName ?? null,
+          };
+        }, floating);
+        console.error('Floating focus geometry:', JSON.stringify(geometry));
+      } catch {
+        console.error('Floating focus geometry unavailable');
+      }
+      throw error;
+    }
   });
 }
