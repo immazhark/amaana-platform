@@ -49,14 +49,16 @@ const profiles: Record<string, Profile> = {
   },
 };
 
-type Props = { searchParams: Promise<{ profile?: string }> };
+type Props = { searchParams: Promise<{ profile?: string | string[] }> };
 
 export default async function AdminBrowserAcceptanceFixture({ searchParams }: Props) {
   if (process.env.AMAANA_BROWSER_ACCEPTANCE !== "true") notFound();
   const { profile: requestedProfile } = await searchParams;
-  const profileKey = requestedProfile && requestedProfile in profiles ? requestedProfile : "full";
+  // Omitted or malformed selectors must never imply the full synthetic profile.
+  const profileKey = typeof requestedProfile === "string" && Object.hasOwn(profiles, requestedProfile)
+    ? requestedProfile : "none";
   const profile = profiles[profileKey];
-  if (!profile) throw new Error("Expected a synthetic admin acceptance profile.");
+  if (!profile) notFound();
   const homePath = adminHomePathForPermissions(profile.permissions);
 
   return (

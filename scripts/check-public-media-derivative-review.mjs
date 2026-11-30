@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -41,7 +42,9 @@ export async function verifyReviewedDerivative(bytes, review, now = new Date()) 
 }
 
 async function readBounded(filename, limit) {
-  const handle = await open(filename, 'r');
+  // Opening a FIFO for reading can wait indefinitely before fstat runs.
+  // Use a nonblocking descriptor and still verify its actual file type.
+  const handle = await open(filename, constants.O_RDONLY | constants.O_NONBLOCK);
   try {
     const stat = await handle.stat();
     if (!stat.isFile() || stat.size > limit) throw new Error('Input must be a bounded local file.');
