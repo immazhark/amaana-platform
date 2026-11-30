@@ -19,9 +19,17 @@
 @media(max-width:600px){
   .panel:global(.amaana-companion-panel){--panel-bottom:calc(var(--af-companion-mobile-bottom) + 4rem)}
 }
-/* Landscape/short windows scroll the entire panel, retaining every control. */
-@media(max-height:480px){
+/* Narrow and short windows scroll the entire panel: enlarged text can make
+   the fixed head and tabs consume the available reading area. */
+@media(max-width:900px), (max-height:480px){
   .panel:global(.amaana-companion-panel){display:block;overflow-y:auto}
   .panel :is(:global(.amaana-companion-head),:global(.amaana-companion-tabs)){position:static}
   .panel :global(.amaana-companion-view){overflow:visible}
+}
+
+@media(max-width:640px){
+  .panel :is(:global(.amaana-companion-head),:global(.amaana-companion-view)){padding-inline:min(1.25rem,5vw)}
+  .panel :global(.amaana-companion-head)>div{min-width:0;overflow-wrap:anywhere}
+  .panel :global(.amaana-companion-tabs){margin-inline:min(1.25rem,5vw);grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel :global(.amaana-companion-tabs) button{min-width:0;overflow-wrap:anywhere}
 }
