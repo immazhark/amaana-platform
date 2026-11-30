@@ -5,11 +5,11 @@ import { isDeepStrictEqual } from 'node:util';
 import { compareMigrationInventory, readRegularInventory } from './railway-iac-parity.mjs';
 
 const baseline = JSON.parse(readFileSync(new URL('./railway-iac-observed-2026-11-26.json', import.meta.url), 'utf8'));
-const legacy = JSON.parse(readFileSync(new URL('../railway.json', import.meta.url), 'utf8'));
+// Reviewed website settings; the same values are declared in .railway/railway.ts (the legacy railway.json was removed).
 const expectedSettings = {
-  builder: legacy.build.builder, dockerfilePath: legacy.build.dockerfilePath,
-  healthcheckPath: legacy.deploy.healthcheckPath, healthcheckTimeout: legacy.deploy.healthcheckTimeout,
-  restartPolicyType: legacy.deploy.restartPolicyType, restartPolicyMaxRetries: legacy.deploy.restartPolicyMaxRetries,
+  builder: 'DOCKERFILE', dockerfilePath: 'Dockerfile',
+  healthcheckPath: '/api/health/ready', healthcheckTimeout: 300,
+  restartPolicyType: 'ON_FAILURE', restartPolicyMaxRetries: 3,
 };
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const finding = (code, message) => ({ code, message });
