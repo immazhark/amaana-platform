@@ -131,3 +131,11 @@ html {
 ){
   font-size:max(.75rem,1em);
 }
+
+/* Reserve the floating-control track for native keyboard focus scrolling.
+   Keep ordinary pointer scrolling and the approved fixed dock unchanged. */
+@media (max-width:600px){
+  html:has(.amaana-companion):has(main :focus-visible,.site-footer :focus-visible){
+    scroll-padding-bottom:min(60dvh,max(11.5rem,calc(env(safe-area-inset-bottom) + 4.3rem)));
+  }
+}

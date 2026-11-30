@@ -14,6 +14,7 @@ import {
 } from "react";
 import styles from "./scroll-carousel.module.css";
 import { UIIcon } from "./ui-icon";
+import { boundedCarouselScrollLeft, resolveCarouselPosition } from "@/lib/carousel-position";
 
 type CarouselMode = "hero" | "gallery" | "cards" | "focus";
 
@@ -46,6 +47,7 @@ export function ScrollCarousel({
   const slideRefs = useRef<Array<HTMLDivElement | null>>([]);
   const frameRef = useRef<number | null>(null);
   const navigation = useRef<number | null>(null);
+  const explicitSlide = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{pointerId:number; x:number; scroll:number; moved:boolean} | null>(null);
   const suppressClick = useRef(false);
   const [activeIndex, setActiveIndex] = useState(() => {
@@ -83,17 +85,13 @@ export function ScrollCarousel({
       const scrollLeft = viewport.scrollLeft;
       if (pending !== null && Math.abs(scrollLeft - pending) > 2) return;
       navigation.current = null;
-      let closestIndex = 0;
-      let closestDistance = Number.POSITIVE_INFINITY;
-      slideRefs.current.forEach((slide, index) => {
-        if (!slide) return;
-        const target = slide.offsetLeft;
-        const distance = Math.abs(target - scrollLeft);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestIndex = index;
-        }
-      });
+      const nodes = slideRefs.current.slice(0, slideCount);
+      const explicitIndex = explicitSlide.current ? nodes.indexOf(explicitSlide.current) : -1;
+      const { index: closestIndex, retainExplicit } = resolveCarouselPosition(
+        nodes.map(slide => slide?.offsetLeft ?? null),
+        scrollLeft, viewport.scrollWidth, viewport.clientWidth, explicitIndex,
+      );
+      if (!retainExplicit) explicitSlide.current = null;
       activeIndexRef.current = closestIndex;
       activeSlideRef.current = slideRefs.current[closestIndex] ?? null;
       setActiveIndex(closestIndex);
@@ -140,6 +138,7 @@ export function ScrollCarousel({
     if (slideCount && retainedIndex === activeIndexRef.current) return;
     activeIndexRef.current = index;
     activeSlideRef.current = slideRefs.current[index] ?? null;
+    if (explicitSlide.current !== activeSlideRef.current) explicitSlide.current = null;
     navigation.current = null;
     drag.current = null;
     suppressClick.current = false;
@@ -164,9 +163,9 @@ export function ScrollCarousel({
     const viewport = viewportRef.current;
     const slide = slideRefs.current[bounded];
     if (!viewport || !slide) return;
-    const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-    const target = Math.min(Math.max(0, slide.offsetLeft), maxScrollLeft);
+    const target = boundedCarouselScrollLeft(slide.offsetLeft, viewport.scrollWidth, viewport.clientWidth);
     navigation.current = target;
+    explicitSlide.current = slide;
     activeIndexRef.current = bounded;
     activeSlideRef.current = slide;
     viewport.scrollTo({
@@ -273,6 +272,7 @@ export function ScrollCarousel({
           if (!drag.current) suppressClick.current = false;
           if (event.defaultPrevented) return;
           navigation.current = null;
+          explicitSlide.current = null;
           if (mode === "hero" || event.pointerType !== "mouse" || event.button !== 0 || (event.target instanceof Element && event.target.closest("button,video,input,textarea,select,[contenteditable]"))) return;
           if (drag.current) {
             if (drag.current.pointerId !== event.pointerId) return;
@@ -316,7 +316,7 @@ export function ScrollCarousel({
           }
         }}
         onDragStart={event => { if (mode !== "hero") event.preventDefault(); }}
-        onWheel={() => { navigation.current = null; }}
+        onWheel={() => { navigation.current = null; explicitSlide.current = null; }}
         onScroll={updateActiveFromScroll}
         onKeyDown={onKeyDown}
         aria-label={slideCount > 1 ? `Slide viewport. ${label}. Use left and right arrow keys to move between slides.` : `Slide viewport. ${label}`}
