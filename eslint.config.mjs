@@ -58,7 +58,7 @@ const eslintConfig = defineConfig([
     },
   },
   // The generated vendor module is checked by regeneration and schema parity tests.
-  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "src/generated/curated-gallery-contract.js"]),
+  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "src/generated/curated-gallery-contract.js", ".railway/**"]),
 ]);
 
 export default eslintConfig;
