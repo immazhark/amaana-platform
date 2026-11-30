@@ -229,3 +229,44 @@ test("AF-R005 blocks public token-pepper dotenv names in production and developm
     }
   } finally { await rm(workspace, { recursive: true, force: true }); }
 });
+
+// Next 16.4.6 uses dotenv 16.3.1, whose assignment grammar accepts
+// whitespace (including a BOM) and a colon followed by whitespace.
+for (const [label, prefix, separator] of [
+  ['UTF-8 BOM', '\uFEFF', '='],
+  ['colon assignment', '', ': '],
+  ['export with non-ASCII whitespace', 'export\u00a0', '='],
+  ['line break before equals', '', '\n='],
+  ['leading non-ASCII whitespace', '\u00a0', '='],
+  ['ordinary assignment', '', '='],
+]) {
+  test(`AF-R005 rejects dotenv credential names with ${label}`, async () => {
+    const workspace = await mkdtemp(path.join(tmpdir(), 'amaana-public-env-grammar-'));
+    try {
+      for (const mode of ['production', 'development']) {
+        await writeFile(path.join(workspace, `.env.${mode}.local`),
+          `${prefix}NEXT_PUBLIC_DATABASE_URL${separator}synthetic-private-grammar-value\n`);
+        const result = spawnSync(process.execPath, [preflightScript, ...(mode === 'development' ? ['--development'] : [])], {
+          cwd: workspace, encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 5000,
+        });
+        assert.equal(result.error, undefined);
+        assert.equal(result.status, 1, result.stderr);
+        assert.match(result.stderr, /NEXT_PUBLIC_DATABASE_URL/);
+        assert.doesNotMatch(result.stdout + result.stderr, /synthetic-private-grammar-value/);
+      }
+    } finally { await rm(workspace, { recursive: true, force: true }); }
+  });
+}
+
+test('AF-R005 permits public identifiers in dotenv assignment variants', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'amaana-public-env-grammar-'));
+  try {
+    await writeFile(path.join(workspace, '.env.production.local'),
+      '\uFEFFNEXT_PUBLIC_APP_URL: https://example.invalid\nexport\u00a0NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_synthetic\n');
+    const result = spawnSync(process.execPath, [preflightScript], {
+      cwd: workspace, encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 5000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stderr);
+  } finally { await rm(workspace, { recursive: true, force: true }); }
+});

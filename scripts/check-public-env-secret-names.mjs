@@ -38,7 +38,9 @@ async function declaredPublicNames(directory, mode) {
       if (error?.code === "ENOENT") continue;
       throw error;
     }
-    for (const match of content.matchAll(/^[ \t]*(?:export[ \t]+)?(NEXT_PUBLIC_[A-Za-z0-9_]+)[ \t]*=/gm)) {
+    // Match assignment whitespace and colon syntax accepted by Next's dotenv loader.
+    // Keep this a conservative name-only scan; never expand or log values.
+    for (const match of content.matchAll(/^[^\S\r\n]*(?:export\s+)?(NEXT_PUBLIC_[A-Za-z0-9_]+)(?:\s*=|:\s+)/gm)) {
       names.push(match[1]);
     }
   }
