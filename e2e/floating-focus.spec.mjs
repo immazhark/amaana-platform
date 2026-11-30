@@ -16,7 +16,15 @@ for (const [width, height, scale, overlay] of [[320, 720, 1, 'companion'], [390,
       const dock = document.querySelector(selector);
       const main = document.querySelector('main');
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'position:absolute;top:0;left:0;width:0;height:0;z-index:1';
+      // Keep the synthetic target above ordinary content stacking contexts,
+      // but below every mounted floating control. Equal z-index layers can
+      // otherwise hide this test-only button behind a later page paragraph.
+      const layers = [...document.querySelectorAll('.amaana-companion, .amaana-back-to-top')]
+        .map(node => Number(getComputedStyle(node).zIndex));
+      if (!layers.length || layers.some(layer => !Number.isInteger(layer) || layer <= 1)) {
+        throw new Error('Synthetic focus probe requires a positive floating-control stack level');
+      }
+      wrap.style.cssText = `position:absolute;top:0;left:0;width:0;height:0;z-index:${Math.min(...layers) - 1}`;
       main.prepend(wrap);
       const origin = wrap.getBoundingClientRect();
       const bounds = dock.getBoundingClientRect();
