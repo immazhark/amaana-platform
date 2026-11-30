@@ -133,3 +133,5 @@ test('rejects arbitrary private field names at every inventory level without ech
     assert.doesNotMatch(JSON.stringify(issues), /PRIVATE_SYNTHETIC/);
   }
 });
+
+import './test-railway-iac-cli-inputs.mjs';

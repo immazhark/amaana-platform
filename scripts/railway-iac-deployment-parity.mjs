@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { compareMigrationInventory } from './railway-iac-parity.mjs';
+import { compareMigrationInventory, readRegularInventory } from './railway-iac-parity.mjs';
 
 const baseline = JSON.parse(readFileSync(new URL('./railway-iac-observed-2026-11-26.json', import.meta.url), 'utf8'));
 const legacy = JSON.parse(readFileSync(new URL('../railway.json', import.meta.url), 'utf8'));
@@ -57,9 +57,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exitCode = 2;
   } else {
     try {
-      const evidence = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-      const candidate = JSON.parse(readFileSync(process.argv[3], 'utf8'));
-      const runtimeIdentity = JSON.parse(readFileSync(process.argv[4], 'utf8'));
+      const evidence = readRegularInventory(process.argv[2]);
+      const candidate = readRegularInventory(process.argv[3]);
+      const runtimeIdentity = readRegularInventory(process.argv[4]);
       const issues = compareDeploymentParity(evidence, candidate, runtimeIdentity);
       if (issues.length) {
         for (const issue of issues) console.error(issue.code + ': ' + issue.message);
