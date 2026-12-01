@@ -18,4 +18,9 @@ describe("programme artwork selection", () => {
     }
     expect(hasProgrammeArtwork("unknown-programme")).toBe(false);
   });
+
+  it("gives the image an empty alt when it sits inside a link that already has visible text", () => {
+    expect(renderToStaticMarkup(<ProgrammeArtwork slug="winter-relief" decorative />)).toContain('alt=""');
+    expect(renderToStaticMarkup(<ProgrammeArtwork slug="winter-relief" />)).toContain("Photo collage of winter essentials");
+  });
 });

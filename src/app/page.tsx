@@ -119,7 +119,7 @@ export default async function HomePage() {
                 return (
                   <Link className="v3-work-card" href={programmeCategoryPath(category.slug)} key={category.slug}>
                     <div className="v3-work-card-media">
-                      {hasProgrammeArtwork(category.slug) ? <ProgrammeArtwork slug={category.slug} /> : media ? (
+                      {hasProgrammeArtwork(category.slug) ? <ProgrammeArtwork slug={category.slug} decorative /> : media ? (
                         <PublicMedia asset={media} sizes="(max-width: 700px) 86vw, 30rem" />
                       ) : (
                         <WorkVisualPlaceholder label={category.title} />
