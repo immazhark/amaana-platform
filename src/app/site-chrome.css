@@ -127,6 +127,10 @@
 .site-footer .footer-lead-actions{
   display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:clamp(.9rem,2vw,1.4rem);align-self:end;padding-bottom:.22rem
 }
+@media(min-width:761px){
+  /* The decorative arch sits on the viewport edge; keep the CTA links clear of it at every width. */
+  .site-footer .footer-lead{padding-right:max(0px,calc(var(--amaana-emblem-width) + clamp(.75rem,2vw,2rem) + 1.25rem - (100vw - min(100vw - (var(--af-public-gutter) * 2),var(--af-public-shell))) / 2))}
+}
 .site-footer .footer-lead-actions a{color:#fffdf8;font-weight:var(--af-weight-action);text-decoration:none}
 .site-footer .footer-lead-actions a:is(:hover,:focus-visible){
   color:var(--af-footer-gold-bright);text-shadow:0 0 .8rem rgb(241 207 82 / 40%)
