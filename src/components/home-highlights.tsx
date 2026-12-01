@@ -10,7 +10,7 @@ export function HomeHighlights() {
     label: 'medical, livelihood & financial assistance across documented cases',
   }];
   return (
-    <section className="v3-proof" aria-labelledby="homepage-highlights-title">
+    <section className="v3-proof">
       <div className="v3-shell">
         <p className="v3-proof-label" id="homepage-highlights-title">Highlights</p>
         <div className={`v3-proof-grid ${styles.track}`} role="region" aria-labelledby="homepage-highlights-title" tabIndex={0}>
