@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import "../../forms-experience.css";
 import "../../donate-wow.css";
 import { DonatePageView } from "@/app/donate/donate-page-view";
-import { VerifiedImpactStrip } from "@/components/verified-impact-strip";
 import { donationFormCopy } from "@/components/donation-form-copy";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +11,6 @@ export const metadata: Metadata = {
   title: "Donate Landing Browser Acceptance",
   robots: { index: false, follow: false },
 };
-
-const impactItems = [
-  { slug: "synthetic-winter", title: "Synthetic documented initiative", value: "234 Synthetic Kits", label: "synthetic distribution record" },
-];
 
 /** `?appeals=0|1|2` selects how many synthetic reviewed appeals are open. */
 export default async function DonateLandingAcceptance({ searchParams }: { searchParams: Promise<{ appeals?: string }> }) {
@@ -28,7 +23,6 @@ export default async function DonateLandingAcceptance({ searchParams }: { search
   ].slice(0, count);
   return <DonatePageView
     choices={choices}
-    impactEvidence={<VerifiedImpactStrip items={impactItems} headingId="donate-published-outcomes" />}
     paymentDetails={{ upi: { id: "mab.037347029220157@axisbank", qrImageUrl: null }, bank: null }}
     fundGivingEnabled={false}
   />;

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PublicRouteLoading } from "@/components/public-route-loading";
-import { getReviewedDonationPageData, getDonationImpactHighlights } from "@/lib/public-page-data";
+import { getReviewedDonationPageData } from "@/lib/public-page-data";
 import { getDonationCheckoutRemainingAmount } from "@/lib/donation-checkout-balance";
 import { getDonationPaymentDetails } from "@/lib/donation-payment-details";
 import type { ReviewedAppealChoice } from "@/components/donation-methods";
 import { donationFormCopy } from "@/components/donation-form-copy";
-import { VerifiedImpactStrip, type VerifiedImpactItem } from "@/components/verified-impact-strip";
 import { isFundGivingEnabled } from "@/lib/fund-giving-flag";
 import { logServerError } from "@/lib/server-log";
 import { DonatePageView } from "./donate-page-view";
@@ -35,22 +34,6 @@ export const metadata: Metadata = {
 // Always recheck current checkout eligibility and verified balances per request.
 export const dynamic = "force-dynamic";
 
-// Optional published evidence must not block the giving interface.
-async function DonateImpactEvidence() {
-  const publishedInitiatives = await getDonationImpactHighlights().catch(error => {
-    logServerError("donation.published_impact_unavailable", {
-      errorName: error instanceof Error ? error.name : "unknown",
-    });
-    return [];
-  });
-  const impactItems: VerifiedImpactItem[] = publishedInitiatives.flatMap(item =>
-    item.primaryMetric && item.primaryMetricLabel
-      ? [{ slug: item.slug, title: item.title, value: item.primaryMetric, label: item.primaryMetricLabel }]
-      : [],
-  );
-  return impactItems.length ? <VerifiedImpactStrip items={impactItems} headingId="donate-published-outcomes" /> : null;
-}
-
 async function DonatePageContent() {
   const reviewedAppeals = await getReviewedDonationPageData().then(
     choices => ({ choices, unavailable: false as const }),
@@ -78,7 +61,6 @@ async function DonatePageContent() {
     <DonatePageView
       choices={eligibleChoices}
       appealsUnavailable={reviewedAppeals.unavailable}
-      impactEvidence={<Suspense fallback={null}><DonateImpactEvidence /></Suspense>}
       paymentDetails={getDonationPaymentDetails()}
       fundGivingEnabled={isFundGivingEnabled()}
     />
