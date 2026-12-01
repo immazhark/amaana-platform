@@ -19,6 +19,15 @@ describe("csp nonce trial", () => {
     expect(pathInTrialScope("/donations", "/donate")).toBe(false);
     expect(pathInTrialScope("/anything", undefined)).toBe(true);
   });
+  it("supports exact entries and exclusions so static children stay outside the scope", () => {
+    const scope = "/request-assistance,!/request-assistance/received,!/request-assistance/status,/admin,!/admin/forbidden";
+    expect(pathInTrialScope("/request-assistance", scope)).toBe(true);
+    expect(pathInTrialScope("/request-assistance/received", scope)).toBe(false);
+    expect(pathInTrialScope("/admin/login", scope)).toBe(true);
+    expect(pathInTrialScope("/admin/forbidden", scope)).toBe(false);
+    expect(pathInTrialScope("/contact", scope)).toBe(false);
+    expect(pathInTrialScope("/contact", "!/x")).toBe(false);
+  });
   it("proxy baseline matches the production header outside script-src", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://amaanafoundation.org");
     vi.resetModules();

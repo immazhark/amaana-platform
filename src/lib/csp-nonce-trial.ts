@@ -9,9 +9,12 @@ export function parseTrialMode(value: string | undefined): CspTrialMode {
   return value === "report-only" || value === "enforce" ? value : "off";
 }
 
+/** Comma list of path prefixes; an entry starting with "!" excludes that path and its children. */
 export function pathInTrialScope(pathname: string, scope: string | undefined): boolean {
-  const prefixes = (scope ?? "/").split(",").map(item => item.trim()).filter(Boolean);
-  return prefixes.some(prefix => prefix === "/" || pathname === prefix || pathname.startsWith(prefix + "/"));
+  const matches = (prefix: string) => prefix === "/" || pathname === prefix || pathname.startsWith(prefix + "/");
+  const entries = (scope ?? "/").split(",").map(item => item.trim()).filter(Boolean);
+  const excluded = entries.filter(item => item.startsWith("!")).map(item => item.slice(1));
+  return !excluded.some(matches) && entries.some(item => !item.startsWith("!") && matches(item));
 }
 
 export function buildNoncePolicy(nonce: string, baseline: string, options: { strictDynamic: boolean; dev?: boolean }): string {
