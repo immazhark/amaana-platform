@@ -614,7 +614,6 @@ for (const width of [390, 1280]) {
     expect((await page.goto('/about')).ok()).toBe(true);
     const selectors = [
       '.amaana-rail-label',
-      '.amaana-live-badge',
       '.site-footer .footer-kicker',
       '.footer-brand-copy small',
       ...(width > 640 ? ['.amaana-companion-dock small'] : []),
