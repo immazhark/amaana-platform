@@ -38,6 +38,8 @@ export const getAboutOriginMedia = cache(async () => {
         altText: true,
         caption: true,
         sourceYear: true,
+        width: true,
+        height: true,
         placeholder: true,
       },
     });

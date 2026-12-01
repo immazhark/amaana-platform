@@ -9,12 +9,13 @@ export const metadata: Metadata = {
   description: "Offer your time, skills or event support responsibly to Amaana Foundation in Hyderabad. Enquire about current needs without submitting private records.",
   alternates: { canonical: "/get-involved/volunteer" },
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }],
     type: "website",
     title: "Volunteer With Amaana Foundation",
     description: "Explore practical ways to contribute with dignity, privacy and safeguarding.",
     url: "/get-involved/volunteer",
   },
-  twitter: { card: "summary_large_image", title: "Volunteer With Amaana Foundation" },
+  twitter: { card: "summary_large_image", title: "Volunteer With Amaana Foundation", images: ["/twitter-image"] },
 };
 
 export default async function VolunteerPage({ searchParams }: {

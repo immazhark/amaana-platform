@@ -9,11 +9,12 @@ export const metadata: Metadata = {
   description: "Privately share a concern, complaint, suggestion or appreciation with Amaana Foundation. Feedback never authorizes public testimonial publication.",
   alternates: { canonical: "/contact/feedback" },
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }],
     type: "website", title: "Feedback and Concerns | Amaana Foundation",
     description: "A voluntary, privacy-conscious path for complaints, improvements and private feedback.",
     url: "/contact/feedback",
   },
-  twitter: { card: "summary_large_image", title: "Feedback and Concerns | Amaana Foundation" },
+  twitter: { card: "summary_large_image", title: "Feedback and Concerns | Amaana Foundation", images: ["/twitter-image"] },
 };
 
 export default async function FeedbackPage({ searchParams }: {

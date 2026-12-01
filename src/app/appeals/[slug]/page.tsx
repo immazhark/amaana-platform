@@ -17,6 +17,7 @@ import { openGraphShareImages, twitterShareImages } from "@/lib/social-share-med
 import { formatINR, isAppealOpenForDonations } from "@/lib/appeals";
 import { getAppealCoverMedia, getAppealPageData } from "@/lib/public-page-data";
 import fundingStyles from "./appeal-detail-layout.module.css";
+import { seoTitle } from "@/lib/seo-title";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = `/appeals/${appeal.slug}`;
   const highlySensitive = confidentialityLevel === "HIGHLY_SENSITIVE" || confidentialityLevel === "UNVERIFIED";
   const { title: metadataTitle, summary: metadataDescription } = publicAppealShareCopy(appeal.title, plainPublicText(appeal.summary), highlySensitive);
-  return { title: metadataTitle, description: metadataDescription, alternates: { canonical }, robots: highlySensitive ? { index: false, follow: true, nocache: true } : undefined, openGraph: { type: "article", url: canonical, title: `${metadataTitle} | Amaana Foundation`, description: metadataDescription, publishedTime: appeal.publishedAt?.toISOString(), images: openGraphShareImages() }, twitter: { card: "summary_large_image", title: `${metadataTitle} | Amaana Foundation`, description: metadataDescription, images: twitterShareImages() } };
+  return { title: seoTitle(metadataTitle), description: metadataDescription, alternates: { canonical }, robots: highlySensitive ? { index: false, follow: true, nocache: true } : undefined, openGraph: { type: "article", url: canonical, title: `${metadataTitle} | Amaana Foundation`, description: metadataDescription, publishedTime: appeal.publishedAt?.toISOString(), images: openGraphShareImages() }, twitter: { card: "summary_large_image", title: `${metadataTitle} | Amaana Foundation`, description: metadataDescription, images: twitterShareImages() } };
 }
 
 export default async function AppealDetailPage({ params }: Props) {

@@ -7,7 +7,7 @@ import { aboutCopy } from "@/lib/organization-copy";
 import { getPublishedTrustees } from "@/lib/team-data";
 
 export const metadata = {
-  title: aboutCopy.title,
+  title: "Our Story",
   description: metaDescription(aboutCopy.intro),
   alternates: { canonical: "/about" },
   openGraph: { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }],
