@@ -4,7 +4,6 @@ const m = vi.hoisted(() => ({ allowed:vi.fn(),permission:vi.fn(),count:vi.fn(),g
 vi.mock("@/lib/auth", () => ({ requirePermission:m.permission,hasPermission:m.allowed }));
 vi.mock("@/lib/prisma", () => ({ prisma: { mediaAsset:{count:m.count,groupBy:m.groups,findMany:m.assets},cause:{findMany:m.causes},initiative:{findMany:m.initiatives},story:{findMany:m.stories},faithContent:{findMany:m.faith},appeal:{findMany:m.appeals},auditEvent:{findMany:m.reviews} } }));
 vi.mock("@/lib/storage", () => ({ getPublicMediaStorageReadiness: () => ({ uploadReady:true,deliveryReady:true,separateBucketConfigured:true,usingFallbackCredentials:false,baseUrlConfigured:true,baseUrlSecure:true }) }));
-vi.mock("@/components/curated-gallery-importer", () => ({ CuratedGalleryImporter: () => <section>OLD 154-IMAGE IMPORT WIDGET</section> }));
 vi.mock("./actions", () => ({ createMediaAsset:vi.fn(),deleteMediaAsset:vi.fn(),setMediaPublication:vi.fn(),updateMediaAsset:vi.fn() }));
 import AdminMediaPage from "./page";
 beforeEach(() => {

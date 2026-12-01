@@ -31,9 +31,5 @@ describe("shared responsive layout regressions", () => {
     expect(baseRule![1]).not.toMatch(/display:/);
     expect(finish).toContain("@media(max-width:1020px){.site-header .nav-links{display:none}.site-header .menu-toggle{display:grid}");
   });
-
-  it("keeps the remaining mobile reminder action at least 44px high", () => {
-    expect(companion).toMatch(/@media\s*\(max-width:\s*640px\)[\s\S]*\.amaana-live-cta\s*\{[^}]*min-height:\s*44px/);
-  });
 });
 

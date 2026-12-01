@@ -24,7 +24,10 @@ export const metadata: Metadata = {
 
 export default async function StoriesPage({ searchParams }: { searchParams: Promise<StorySearch> }) {
   const [stories, search] = await Promise.all([getStoriesDiscoveryIndexData(), searchParams]);
-  const selection = selectStoryDiscovery(retainRoutableStoryRecords(stories), search);
+  const routableStories = retainRoutableStoryRecords(stories);
+  const selection = selectStoryDiscovery(routableStories, search);
+  // With no published story there is nothing to search; the archive section below explains the empty state.
+  const showStoryFilters = routableStories.length > 0 || selection.active;
   const visibleStories = await getVisibleStoryCards(selection.results.map(story => story.id));
   const leadStory = selection.page === 1 ? visibleStories[0] : undefined;
   const pageHref = (page: number) => { const params = new URLSearchParams(); if (selection.q) params.set("q", selection.q); if (selection.programme) params.set("programme", selection.programme); params.set("page", String(page)); return `/stories?${params}#story-results`; };
@@ -49,6 +52,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
         visualNote="Stories shared with dignity and care."
       />
 
+      {showStoryFilters && (
       <section className="v2-section paper" id="story-results" aria-label="Find published stories"><div className="v2-shell">
         <form key={`${selection.q}:${selection.programme}`} className={`form-grid ${filterStyles.form}`} method="get" action="/stories#story-results" aria-label="Filter published stories">
           <label className="field" htmlFor="story-search">Search public stories<input id="story-search" name="q" type="search" maxLength={80} defaultValue={selection.q} aria-invalid={selection.invalid || undefined} aria-describedby={selection.invalid ? "story-search-help story-search-error" : "story-search-help"} /></label>
@@ -61,6 +65,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
         <p>{selection.count} published {selection.count === 1 ? "story" : "stories"} found.</p>
         {selection.totalPages > 1 && <nav aria-label="Story result pages">{selection.page > 1 && <Link className="v2-button" href={pageHref(selection.page - 1)}>Previous stories</Link>}<span> Page {selection.page} of {selection.totalPages} </span>{selection.page < selection.totalPages && <Link className="v2-button" href={pageHref(selection.page + 1)}>Next stories</Link>}</nav>}
       </div></section>
+      )}
 
       {leadStory && <section className="v2-stories-feature" id="journal" aria-labelledby="featured-story-title"><div className="v2-shell v2-stories-feature-grid"><Link className="v2-stories-feature-media" href={`/stories/${leadStory.slug}`} aria-label={`Read ${leadStory.title}`}>{leadStoryMedia ? <PublicMedia asset={leadStoryMedia} /> : <WorkVisualPlaceholder label={leadStory.title} />}</Link><div className="v2-stories-feature-copy"><p className="v2-section-label">{selection.active ? "Matching field note" : "Featured field note"}</p><small>{leadStoryContext}</small><h2 id="featured-story-title">{leadStory.title}</h2><p>{leadStory.summary}</p><Link className="v2-text-link" href={`/stories/${leadStory.slug}`}>Read the story →</Link></div></div></section>}
 
