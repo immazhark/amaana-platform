@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const waysToHelp = [
   {
     number: "01",
-    icon: "work" as const,
+    icon: "education" as const,
     title: "Sponsor a student",
     copy: "Support Quran Nazira, Hifdh, or a child’s school or college education through the Amaana Taleem Initiative.",
     href: "/get-involved/sponsor-education",

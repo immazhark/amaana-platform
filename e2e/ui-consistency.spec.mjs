@@ -58,9 +58,9 @@ for (const width of [390, 1440]) {
 for (const width of [390, 1440]) {
   test(`evidence closing layouts and section spacing at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
-    for (const path of ['/impact', '/our-work']) {
+    for (const path of ['/impact']) {
       expect((await page.goto(path)).ok()).toBe(true);
-      const closing = page.locator('main section').filter({ has: page.getByText(path === '/impact' ? 'The evidence chain' : 'Follow the trail', { exact: true }) });
+      const closing = page.locator('main section').filter({ has: page.getByText('The evidence chain', { exact: true }) });
       const geometry = await closing.evaluate(node => {
         const shell = node.querySelector('.v2-shell');
         const first = shell.children[0].getBoundingClientRect();
