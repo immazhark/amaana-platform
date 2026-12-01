@@ -29,3 +29,4 @@
   .socialLinks i{grid-column:2;grid-row:1}
   .socialCopy{grid-column:1/-1;grid-row:2}
 }
+.privacy :global(.v2-section-title){max-width:none;font-size:clamp(1.9rem,3vw,2.6rem)}
