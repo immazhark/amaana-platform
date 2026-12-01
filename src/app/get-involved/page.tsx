@@ -71,7 +71,7 @@ const waysToHelp = [
   },
   {
     number: "06",
-    icon: "support" as const,
+    icon: "contact" as const,
     title: "Set a private giving reminder",
     copy: "Plan an optional calendar check-in each month, every Friday or on chosen dates. No automatic debit or donor profile.",
     href: "/get-involved/monthly-giving",
@@ -99,7 +99,7 @@ export default async function GetInvolvedPage() {
         visualNote="Choose a path that matches what you can offer and what the work needs now."
       />
 
-      <section className="v2-intent amaana-bg-body" aria-labelledby="ways-to-help-title">
+      <section className={`v2-intent amaana-bg-body ${styles.ways}`} aria-labelledby="ways-to-help-title">
         <div className="v2-shell">
           <SectionHeading eyebrow={<>Choose your way in</>} title={<>Different people can contribute differently.</>} subtitle={<>Start with what is realistic for you and what the current work actually needs.</>} id="ways-to-help-title" />
           <ParticipationCards paths={waysToHelp.map(({ number, ...item }) => ({ ...item, marker: number }))} />
