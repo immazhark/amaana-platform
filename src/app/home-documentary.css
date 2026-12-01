@@ -111,8 +111,6 @@
 
 
 /* Owner screenshot review: restrained brand fallback and readable dark surfaces. */
-.v3-proof-item strong{background-size:240% 100%;animation:af-highlight-gradient 9s ease-in-out infinite alternate}
-@keyframes af-highlight-gradient{from{background-position:0% 50%}to{background-position:100% 50%}}
 .v3-home :is(.v3-eid,.v3-trust){background-image:var(--amaana-pattern),linear-gradient(132deg,var(--af-color-navy-950),var(--af-color-navy-800) 52%,var(--af-color-navy-700))!important;background-size:104px 104px,100% 100%!important;background-repeat:repeat,no-repeat!important;background-position:0 0,center!important;background-blend-mode:normal}
 .v3-eid::before{content:none}
 .v3-trust-grid>div:last-child>.v3-label,.v3-trust-panel>.v3-label{color:var(--af-color-gold-soft)}
@@ -122,7 +120,6 @@
 .v3-trust .v3-quick-links a>.af-action-icon:first-child{width:2.5rem;height:2.5rem;padding:.6rem;border:1px solid rgb(241 207 82 / 30%);border-radius:.65rem;color:var(--af-color-gold-soft);background:rgb(255 253 248 / 4%)}
 .v3-trust .v3-quick-links a>.af-action-icon:last-child{width:1.25rem;height:1.25rem;color:var(--af-color-gold-soft)}
 .v3-trust .v3-quick-links a:is(:hover,:focus-visible){color:var(--af-color-gold-soft);background:rgb(255 253 248 / 5%)}
-@media(prefers-reduced-motion:reduce){.v3-proof-item strong{animation:none}}
 
 [data-cinematic] .hero-controls button svg{width:1.4rem;height:1.4rem;stroke-width:1.75}
 
