@@ -14,7 +14,6 @@ import {
 } from "react";
 import styles from "./scroll-carousel.module.css";
 import { UIIcon } from "./ui-icon";
-import { resolveCarouselPosition } from "@/lib/carousel-position";
 
 type CarouselMode = "hero" | "gallery" | "cards" | "focus";
 
@@ -28,6 +27,31 @@ type ScrollCarouselProps = {
   heading?: ReactNode;
   cinematic?: boolean;
 };
+
+/** Resolve a reachable card and clear an explicit selection only when it has moved away. */
+export function resolveCarouselPosition(
+  slides: readonly ({ offsetLeft: number } | null)[],
+  count: number,
+  scrollLeft: number,
+  max: number,
+  explicit: { current: { offsetLeft: number } | null },
+) {
+  let index = 0;
+  let best = Infinity;
+  for (let i = 0; i < count; i++) {
+    const slide = slides[i];
+    if (!slide) continue;
+    const target = Math.min(Math.max(0, slide.offsetLeft), max);
+    const distance = Math.abs(target - scrollLeft);
+    if (slide === explicit.current && distance <= 2) return i;
+    if (max > 0 && (distance < best || (target === max && distance <= 2 && distance === best))) {
+      best = distance;
+      index = i;
+    }
+  }
+  explicit.current = null;
+  return index;
+}
 
 export function ScrollCarousel({
   children,
@@ -85,11 +109,10 @@ export function ScrollCarousel({
       const scrollLeft = viewport.scrollLeft;
       if (pending !== null && Math.abs(scrollLeft - pending) > 2) return;
       navigation.current = null;
-      const { index: closestIndex, retainExplicit } = resolveCarouselPosition(
+      const closestIndex = resolveCarouselPosition(
         slideRefs.current, slideCount, scrollLeft,
-        Math.max(0, viewport.scrollWidth - viewport.clientWidth), explicitSlide.current,
+        Math.max(0, viewport.scrollWidth - viewport.clientWidth), explicitSlide,
       );
-      if (!retainExplicit) explicitSlide.current = null;
       activeIndexRef.current = closestIndex;
       activeSlideRef.current = slideRefs.current[closestIndex] ?? null;
       setActiveIndex(closestIndex);

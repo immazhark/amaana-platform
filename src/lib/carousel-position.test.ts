@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { resolveCarouselPosition } from "./carousel-position";
+import { resolveCarouselPosition } from "@/components/scroll-carousel";
 
 const offsets = [0, 367, 734, 1102, 1469, 1836, 2203];
 const max = 1355;
 function resolve(offsets: readonly (number | null)[], scrollLeft: number, max: number, explicitIndex = -1) {
   const slides = offsets.map(offsetLeft => offsetLeft === null ? null : { offsetLeft });
-  return resolveCarouselPosition(slides, slides.length, scrollLeft, max, slides[explicitIndex] ?? null);
+  const explicit = { current: slides[explicitIndex] ?? null };
+  const index = resolveCarouselPosition(slides, slides.length, scrollLeft, max, explicit);
+  return { index, retainExplicit: explicit.current !== null };
 }
 
 describe("reachable carousel positions", () => {
@@ -39,6 +41,8 @@ describe("reachable carousel positions", () => {
   });
   it("ignores a detached explicit node outside the active slide count", () => {
     const stale = { offsetLeft: 400 };
-    expect(resolveCarouselPosition([{ offsetLeft: 0 }, { offsetLeft: 200 }, stale], 2, 400, 400, stale)).toEqual({ index: 1, retainExplicit: false });
+    const explicit = { current: stale as { offsetLeft: number } | null };
+    expect(resolveCarouselPosition([{ offsetLeft: 0 }, { offsetLeft: 200 }, stale], 2, 400, 400, explicit)).toBe(1);
+    expect(explicit.current).toBeNull();
   });
 });
