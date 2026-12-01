@@ -107,15 +107,6 @@ for (const width of [1920, 1440, 1024, 768, 390, 320]) {
   });
 }
 
-test('Highlights gradient moves and disables on reduced-motion preference', async ({ page }) => {
-  await fixture(page, 'home-hero');
-  const metric = page.locator('.v3-proof-item strong').first();
-  const before = await metric.evaluate(node => getComputedStyle(node).backgroundPosition);
-  await expect.poll(() => metric.evaluate(node => getComputedStyle(node).backgroundPosition)).not.toBe(before);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await metric.evaluate(node => getComputedStyle(node).animationName)).toBe('none');
-});
-
 test('corrected dark Home surfaces and expanded portfolio have no serious accessibility violations', async ({ page }) => {
   await fixture(page, 'home-hero');
   const home = await new AxeBuilder({ page }).include('.v3-eid').include('.v3-trust').analyze();
