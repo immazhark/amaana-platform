@@ -26,7 +26,7 @@ function isSafeParticipationHref(href: unknown): href is string {
 }
 
 const supportedIcons = new Set<ActionIconKind>([
-  "arrow", "work", "support", "assistance", "volunteer", "contact", "phone", "message", "education",
+  "arrow", "work", "support", "assistance", "volunteer", "contact", "phone", "message", "education", "calendar",
 ]);
 
 export function ParticipationCards({ paths }: { paths: readonly ParticipationPath[] }) {

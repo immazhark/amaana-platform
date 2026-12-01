@@ -1,3 +1,5 @@
+/* Refined arrows: the text "→ ↗ ←" stays in the markup (accessible names and tests unchanged); only its drawing is replaced by a 540-byte embedded font so every device shows the same rounded, weight-matched arrow instead of its own fallback glyph. */
+@font-face { font-family: "Amaana Arrows"; src: url(data:font/woff2;base64,d09GMgABAAAAAAIIAAoAAAAABWAAAAHAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAARAqFQIRkATYCJAMKCwoABCAFcgdHG0QEIB6FccPdRERp9eptppguOh7+ua/dt8yy0qfZKso6UdoZ0SzgSL5zIDvQ/j/j8gRkJ+F1UP/IuAr1peYQXcri3uWX5KXPc029WqXJ/BS3d5G2tJufTSs/LRpLIIr6eRrOTny22fDIBUUhmZruk786FFWvMZoQ3yXy/iTC1agcffrHcfT3Ff5dojAogUG7xdxcJhFbO87nm3Xf8N37biOQxN2cc+sXxJY4OjPUrp/gTfEYvpfOZThOE9eDGJwknjPK8yD5EhlaROXitDBzBJbZAK0WMMSDGFAeFWYCSgRqBIylWShaQeXiNBRzZM2ltw+hiEWPx19bIiHoP1msefDr+AS+NRAuDgiDUvnjl43H33JJN4rhgNUzS+f/wAoIy9VFiTpSDEH/nUIWIRnDHC6F/XOs/vd3U6WTxRUXq3XOA1yWXASIy1NPnw8adNvfPOoVXsypf/V8Xal2eYeSD3IvQOQrntFbQeNSCWV+0h6gQRKz3Ylwc4MY0sxAVF4vhJ1h3ElbN+dOodAtKNzQ5rg/j/0TCLeOgoKuAoUzAHqmhoIqasbaCgCKPGoio6KXjwC9aedQiFu0f0j4JfapFA==) format("woff2"); unicode-range: U+2190, U+2192, U+2197; font-display: block; font-weight: 100 900; }
 /* Amaana Foundation canonical design tokens.
    Keep semantic roles here; route styles consume aliases rather than redefining the palette. */
 :root {
@@ -68,7 +70,7 @@
   --af-shadow-raised: 0 24px 58px rgb(4 21 40 / 18%);
 
   /* Typography */
-  --af-font-body: var(--font-amaana-body), Arial, Helvetica, sans-serif;
+  --af-font-body: "Amaana Arrows", var(--font-amaana-body), Arial, Helvetica, sans-serif;
   --af-font-display: var(--font-amaana-display), serif;
   --af-text-xs: .76rem;
   --af-text-sm: .9rem;

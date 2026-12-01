@@ -3,7 +3,6 @@ import AxeBuilder from '@axe-core/playwright';
 
 async function fixture(page, route, width = 1440) {
   await page.setViewportSize({ width, height: 1000 });
-  await page.route('**/api/public/live-rail', route => route.fulfill({ json: { items: [] } }));
   await page.route('**/api/analytics/page-view', route => route.fulfill({ status: 204 }));
   await page.goto(`/browser-acceptance/${route}`);
 }

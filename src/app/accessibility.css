@@ -96,6 +96,22 @@ html {
   }
 }
 
+/* Small shared links keep their layout; a transparent pseudo-element extends the touch area to 44px+ on touch devices. */
+@media (pointer: coarse){
+  .amaana-reminder-source,
+  .site-footer .footer-lead-actions a,
+  .site-footer a[href^="mailto:"]{
+    position:relative;
+  }
+  .amaana-reminder-source::after,
+  .site-footer .footer-lead-actions a::after,
+  .site-footer a[href^="mailto:"]::after{
+    content:"";
+    position:absolute;
+    inset:-.85rem -.4rem;
+  }
+}
+
 
 /* Audit-verified light-surface contrast authority.
    Brand gold remains available for borders, fills and dark-surface accents;

@@ -71,7 +71,7 @@ const waysToHelp = [
   },
   {
     number: "06",
-    icon: "contact" as const,
+    icon: "calendar" as const,
     title: "Set a private giving reminder",
     copy: "Plan an optional calendar check-in each month, every Friday or on chosen dates. No automatic debit or donor profile.",
     href: "/get-involved/monthly-giving",
