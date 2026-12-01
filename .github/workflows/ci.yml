@@ -59,6 +59,7 @@ jobs:
           node --test scripts/test-qurbani-tier-model.mjs
           node --test scripts/test-stewardship-consent-model.mjs
           node --test scripts/test-receipt-recovery-model.mjs
+          node --test scripts/test-apply-media-alt-text.mjs
           node scripts/check-backlog-queue.mjs
           node --test scripts/test-ci-plan.mjs scripts/test-ci-concurrency.mjs scripts/test-ci-verification.mjs scripts/test-railway-watch-contract.mjs scripts/test-railway-iac-parity.mjs
           node scripts/ci-plan.mjs
