@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   captureDonation: vi.fn(),
   fetchRazorpayPayment: vi.fn(),
   verifyCheckoutSignature: vi.fn(),
+  rateLimit: vi.fn(),
   simulateReadTimeout: false,
   observedReadDeadline: undefined as number | undefined,
 }));
@@ -50,6 +51,7 @@ vi.mock("@/lib/razorpay", () => ({
 
 vi.mock("@/lib/request-security", () => ({
   isSameOrigin: () => true,
+  enforceConfirmationRateLimit: mocks.rateLimit,
 }));
 
 vi.mock("@/lib/env", () => ({
@@ -108,6 +110,8 @@ describe("donation confirmation persisted status", () => {
     mocks.simulateReadTimeout = false;
     mocks.observedReadDeadline = undefined;
     mocks.verifyCheckoutSignature.mockReturnValue(true);
+    mocks.rateLimit.mockResolvedValue(true);
+    mocks.rateLimit.mockResolvedValue(true);
     mocks.updateMany.mockResolvedValue({ count: 0 });
     mocks.fetchRazorpayPayment.mockResolvedValue({
       id: "pay_123",
@@ -117,6 +121,26 @@ describe("donation confirmation persisted status", () => {
       status: "authorized",
       captured: false,
     });
+  });
+
+  it("answers 429 with safe retry guidance before any database or provider call", async () => {
+    mocks.rateLimit.mockResolvedValue(false);
+    const response = await POST(confirmationRequest());
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("600");
+    expect(response.headers.get("cache-control")).toMatch(/no-store.*private/i);
+    expect((await response.json()).error).toMatch(/payment is not affected.*do not pay again/i);
+    expect(mocks.rateLimit).toHaveBeenCalledWith("order_123");
+    expect(mocks.findUnique).not.toHaveBeenCalled();
+    expect(mocks.fetchRazorpayPayment).not.toHaveBeenCalled();
+    expect(mocks.captureDonation).not.toHaveBeenCalled();
+    expect(mocks.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("spends no allowance on an unsigned or malformed request", async () => {
+    mocks.verifyCheckoutSignature.mockReturnValue(false);
+    expect((await POST(confirmationRequest())).status).toBe(400);
+    expect(mocks.rateLimit).not.toHaveBeenCalled();
   });
 
   it.each(["CAPTURED", "REFUNDED"] as const)(

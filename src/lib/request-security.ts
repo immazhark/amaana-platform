@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { getTrustedClientAddress } from "./client-address";
+import { logServerError } from "./server-log";
 import { isPrismaSerializableConflict, withSerializableTransactionRetry } from "./prisma-transaction";
 
 type RateLimitPurpose = "donation" | "assistance" | "analytics" | "tracking" | "acknowledgement";
@@ -59,10 +60,10 @@ export function getRateLimitClientHash(request: Request, purpose: RateLimitPurpo
 
 export const isRetryableRateLimitConflict = isPrismaSerializableConflict;
 
-async function claimRateLimitSlot(clientHash: string, limit: number) {
+async function claimRateLimitSlot(clientHash: string, limit: number, windowMs = RATE_LIMIT_WINDOW_MS) {
   try {
     return await withSerializableTransactionRetry(async tx => {
-      const since = new Date(Date.now() - RATE_LIMIT_WINDOW_MS);
+      const since = new Date(Date.now() - windowMs);
       const attempts = await tx.donationAttempt.count({
         where: {
           clientHash,
@@ -122,3 +123,30 @@ export async function enforceAnalyticsRateLimit(request: Request) {
   return claimRateLimitSlot(getRateLimitClientHash(request, "analytics"), 300);
 }
 
+
+/**
+ * Browser payment confirmation is already authenticated by the Razorpay HMAC
+ * signature plus the private receipt token, so only a replay of a genuine
+ * payload can reach the database and the provider API. The allowance is
+ * therefore keyed by the payment's order id, not by client address: shared
+ * networks, mobile IP changes and spoofed forwarding headers are irrelevant.
+ * A donor normally confirms once; six per ten minutes tolerates retries and
+ * duplicate tabs. A rejection never changes payment state: the signed webhook
+ * and reconciliation still settle the donation.
+ */
+export const CONFIRMATION_RATE_LIMIT = 6;
+export const CONFIRMATION_RATE_WINDOW_MS = 10 * 60 * 1000;
+
+export function confirmationRateLimitKey(orderId: string) {
+  return createHash("sha256").update(`confirmation:${orderId}:${getRateLimitPepper("donation")}`).digest("hex");
+}
+
+/** true = proceed. Contention denies; an unavailable limiter store fails open (the next step needs the same database anyway). */
+export async function enforceConfirmationRateLimit(orderId: string) {
+  try {
+    return await claimRateLimitSlot(confirmationRateLimitKey(orderId), CONFIRMATION_RATE_LIMIT, CONFIRMATION_RATE_WINDOW_MS);
+  } catch {
+    logServerError("donation.confirmation_ratelimit_unavailable");
+    return true;
+  }
+}
