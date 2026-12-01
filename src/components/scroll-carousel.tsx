@@ -67,6 +67,9 @@ export function ScrollCarousel({
     ? requestedAutoAdvanceMs : 0;
   const slides = Children.toArray(children);
   const slideCount = slides.length;
+  const isHero = mode === "hero";
+  const isFocus = mode === "focus";
+  const hasMultipleSlides = slideCount > 1;
   const viewportRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<Array<HTMLDivElement | null>>([]);
   const frameRef = useRef<number | null>(null);
@@ -229,6 +232,16 @@ export function ScrollCarousel({
 
   if (!slideCount) return null;
 
+  const stepButton = (step: -1 | 1) => {
+    const previous = step === -1;
+    return <button type="button" aria-controls={viewportId}
+      className={cinematic ? (previous ? "hero-prev" : "hero-next") : undefined}
+      aria-label={previous ? "Previous slide" : "Next slide"}
+      onClick={() => goTo(activeIndexRef.current + step)}>
+      <UIIcon name={previous ? "previous" : "next"} />
+    </button>;
+  };
+
   const rootClasses = [
     styles.root,
     styles[mode],
@@ -245,7 +258,7 @@ export function ScrollCarousel({
       onFocusCapture={() => { if (autoAdvanceMs) setPaused(true); }}
     >
       <div className={styles.header}>{heading ? <div className={styles.heading}>{heading}</div> : null}
-      {slideCount > 1 ? (
+      {hasMultipleSlides ? (
         <div className={`${styles.toolbar}${cinematic ? " hero-toolbar" : ""}`}>
           <span className={styles.status} aria-live={autoAdvanceMs && !paused && !reducedMotion ? "off" : "polite"} aria-atomic="true">
             <span className={styles.srOnly}>Slide </span>{visibleIndex + 1} / {slideCount}
@@ -260,24 +273,7 @@ export function ScrollCarousel({
                 setPaused(event.detail > 0 ? (rotationPointerIntent.current ?? !paused) : !paused);
                 rotationPointerIntent.current = null;
               }}><UIIcon name={paused ? "play" : "pause"} /></button> : null}
-            <button
-              type="button"
-              aria-controls={viewportId}
-              className={cinematic ? "hero-prev" : undefined}
-              aria-label="Previous slide"
-              onClick={() => goTo(activeIndexRef.current - 1)}
-            >
-              <UIIcon name="previous" />
-            </button>
-            <button
-              type="button"
-              aria-controls={viewportId}
-              className={cinematic ? "hero-next" : undefined}
-              aria-label="Next slide"
-              onClick={() => goTo(activeIndexRef.current + 1)}
-            >
-              <UIIcon name="next" />
-            </button>
+            {stepButton(-1)}{stepButton(1)}
           </div>
         </div>
       ) : null}
@@ -288,14 +284,14 @@ export function ScrollCarousel({
         className={styles.viewport}
         id={viewportId}
         role="group"
-        tabIndex={slideCount > 1 ? 0 : -1}
+        tabIndex={hasMultipleSlides ? 0 : -1}
         onPointerDown={event => {
           // A new press without an active drag cannot be the prior drag's click.
           if (!drag.current) suppressClick.current = false;
           if (event.defaultPrevented) return;
           navigation.current = null;
           explicitSlide.current = null;
-          if (mode === "hero" || event.pointerType !== "mouse" || event.button !== 0 || (event.target instanceof Element && event.target.closest("button,video,input,textarea,select,[contenteditable]"))) return;
+          if (isHero || event.pointerType !== "mouse" || event.button !== 0 || (event.target instanceof Element && event.target.closest("button,video,input,textarea,select,[contenteditable]"))) return;
           if (drag.current) {
             if (drag.current.pointerId !== event.pointerId) return;
             releaseDrag(event);
@@ -337,35 +333,37 @@ export function ScrollCarousel({
             event.stopPropagation();
           }
         }}
-        onDragStart={event => { if (mode !== "hero") event.preventDefault(); }}
+        onDragStart={event => { if (!isHero) event.preventDefault(); }}
         onWheel={() => { navigation.current = null; explicitSlide.current = null; }}
         onScroll={updateActiveFromScroll}
         onKeyDown={onKeyDown}
-        aria-label={slideCount > 1 ? `Slide viewport. ${label}. Use left and right arrow keys to move between slides.` : `Slide viewport. ${label}`}
+        aria-label={hasMultipleSlides ? `Slide viewport. ${label}. Use left and right arrow keys to move between slides.` : `Slide viewport. ${label}`}
       >
         <div className={styles.track}>
-          {slides.map((slide, index) => (
-            <div
-              className={`${styles.slide} ${mode === "focus" && index === visibleIndex ? styles.activeSlide : ""}`}
-              data-body-card={mode !== "hero" ? "" : undefined}
-              data-active={index === visibleIndex ? "true" : undefined}
+          {slides.map((slide, index) => {
+            const active = index === visibleIndex;
+            const focused = isFocus && active;
+            const hidden = (isHero && !active) || undefined;
+            return <div
+              className={`${styles.slide} ${focused ? styles.activeSlide : ""}`}
+              data-body-card={isHero ? undefined : ""}
+              data-active={active ? "true" : undefined}
               key={isValidElement(slide) ? (slide.key ?? index) : index}
               ref={node => { slideRefs.current[index] = node; }}
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${slideCount}`}
-              aria-current={mode === "focus" && index === visibleIndex ? "true" : undefined}
-              aria-hidden={mode === "hero" && index !== visibleIndex ? true : undefined}
-              inert={mode === "hero" && index !== visibleIndex ? true : undefined}
-
+              aria-current={focused ? "true" : undefined}
+              aria-hidden={hidden}
+              inert={hidden}
             >
               {slide}
-            </div>
-          ))}
+            </div>;
+          })}
         </div>
       </div>
-      {cinematic && slideCount > 1 ? <div className="hero-dots" role="group" aria-label="Choose a banner slide">{slides.map((_, index) => <button key={index} type="button" aria-label={`Show slide ${index + 1} of ${slideCount}`} aria-current={index === visibleIndex ? "true" : undefined} aria-controls={viewportId} onClick={() => goTo(index)}><span aria-hidden="true" /></button>)}</div> : null}
-      {mode !== "hero" && slideCount > 1 ? <div className={styles.progress} role="progressbar" aria-label="Carousel progress" aria-valuemin={1} aria-valuemax={slideCount} aria-valuenow={visibleIndex + 1}><span style={{ transform: `scaleX(${(visibleIndex + 1) / slideCount})`, transition: reducedMotion ? "none" : "transform .24s ease" }} /></div> : null}
+      {cinematic && hasMultipleSlides ? <div className="hero-dots" role="group" aria-label="Choose a banner slide">{slides.map((_, index) => <button key={index} type="button" aria-label={`Show slide ${index + 1} of ${slideCount}`} aria-current={index === visibleIndex ? "true" : undefined} aria-controls={viewportId} onClick={() => goTo(index)}><span aria-hidden="true" /></button>)}</div> : null}
+      {!isHero && hasMultipleSlides ? <div className={styles.progress} role="progressbar" aria-label="Carousel progress" aria-valuemin={1} aria-valuemax={slideCount} aria-valuenow={visibleIndex + 1}><span style={{ transform: `scaleX(${(visibleIndex + 1) / slideCount})` }} /></div> : null}
     </section>
   );
 }

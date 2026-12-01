@@ -72,3 +72,18 @@ test('explicit shared-edge selection survives scrollend and native scrolling rec
   await expect(progress).toHaveAttribute('aria-valuenow', '1');
   await expectNativeEdge(viewport, progress, carousel);
 });
+
+
+test.describe('server-rendered carousel progress motion', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const [preference, duration] of [['reduce', '0s'], ['no-preference', '0.24s']]) {
+    test(`respects ${preference} before hydration`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: preference });
+      expect((await page.goto('/browser-acceptance/body-carousel')).ok()).toBe(true);
+      const progress = page.getByRole('region', { name: 'Body carousel acceptance' }).getByRole('progressbar');
+      await expect(progress).toHaveAttribute('aria-valuenow', '1');
+      await expect(progress).toHaveAttribute('aria-valuemax', '7');
+      await expect(progress.locator('span')).toHaveCSS('transition-duration', duration);
+    });
+  }
+});
