@@ -41,3 +41,5 @@
 .taleem-choice span{min-width:0}
 .taleem-path--form .v2-button{align-self:start}
 .taleem-process>p{margin-top:1.25rem;max-width:62ch}
+.taleem-breadcrumb{padding-block:.25rem}
+.taleem-breadcrumb a{display:inline-flex;align-items:center;min-height:2.75rem}

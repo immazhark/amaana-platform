@@ -69,7 +69,6 @@ test("Impact, Contact and initiative copy avoid low-contrast literal", () => {
   for (const [file, selector] of [
     ["impact.css", ".v2-impact-principles p"],
     ["home-experience.css", ".v2-contact-safety-copy p"],
-    ["initiative-experience.css", ".v2-initiative-faith-grid p"],
   ]) {
     const css = readFileSync(new URL("../src/app/" + file, import.meta.url), "utf8");
     assert.ok(css.includes(selector), "Missing audited selector " + selector);

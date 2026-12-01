@@ -6,3 +6,13 @@
 .journey :global(.v2-journey-step span){display:block;color:var(--af-color-muted);font-size:1rem;line-height:1.65}
 @media(max-width:900px){.journey.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.journey :global(.v2-journey-step){grid-column:auto}.journey :global(.v2-journey-step:nth-child(n+4)){grid-column:auto}.journey :global(.v2-journey-step:last-child){grid-column:1/-1}}
 @media(max-width:560px){.journey.journey{grid-template-columns:1fr}.journey :global(.v2-journey-step){min-height:0;padding:1.25rem}.journey :global(.v2-journey-step:last-child){grid-column:auto}}
+
+/* Editorial hierarchy: the primary way in leads as a wide feature; the five principles read as a typographic list, not five boxes. */
+@media(min-width:901px){
+  .ways.ways :global(.v2-intent-card):first-child{grid-column:1 / -1;flex-direction:row;align-items:center;gap:2rem;min-height:0;padding:2rem 2.25rem;border-color:var(--af-color-gold-ink)}
+  .ways.ways :global(.v2-intent-card):first-child>div{flex:1 1 auto}
+  .ways.ways :global(.v2-intent-card):first-child h3{max-width:none;font-size:clamp(1.9rem,2.6vw,2.5rem)}
+  .ways.ways :global(.v2-intent-card):first-child>span:last-child{margin-top:0;padding-top:0;border-top:0;flex:none;min-width:15rem}
+  .ways.ways :global(.v2-intent-card):nth-child(n+5){grid-column:span 3}
+}
+.journey.journey :global(.v2-journey-step){min-height:0;padding:1.25rem 0 0;border:0;border-top:1px solid var(--af-color-border);border-radius:0;background:none}

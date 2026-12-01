@@ -15,7 +15,7 @@
 .choice span{display:grid;gap:.25rem}
 .choice strong{color:var(--v2-ink)}
 .choice small{color:var(--af-color-muted);line-height:1.5}
-.status{margin:.15rem 0 1rem;padding:.75rem .9rem;border-left:3px solid var(--v2-blue);border-radius:.25rem;background:#eef3fa;color:#445263}
+.status{margin:.15rem 0 1rem;padding:.75rem .9rem;border:1px solid var(--v2-blue);border-radius:.75rem;background:#eef3fa;color:#445263}
 .hint{display:block;margin-top:.45rem;color:var(--af-color-muted);line-height:1.5}
 @media(max-width:620px){.checkoutControl{border-radius:.85rem}.amountControl{min-height:4.1rem}.choice label{padding:1rem}}
 @media(prefers-reduced-motion:reduce){.checkoutControl,.choice label{transition:none}}

@@ -26,7 +26,7 @@ export function WorkPortfolio({ causes, expanded = false, yearFiltered = false }
                       <span className="v2-cause-summary-title">{cause.title}</span>
                     </span>{" "}
                     <span className="v2-cause-summary-count">
-                      {cause.initiatives.length} {cause.initiatives.length === 1 ? "initiative" : "initiatives"}
+                      {`${cause.initiatives.length} ${cause.initiatives.length === 1 ? "initiative" : "initiatives"}`}
                     </span>
                     <span className="v2-cause-summary-toggle" aria-hidden="true">+</span>
                   </h2>

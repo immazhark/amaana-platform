@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const waysToHelp = [
   {
     number: "01",
-    icon: "work" as const,
+    icon: "education" as const,
     title: "Sponsor a student",
     copy: "Support Quran Nazira, Hifdh, or a child’s school or college education through the Amaana Taleem Initiative.",
     href: "/get-involved/sponsor-education",
@@ -71,7 +71,7 @@ const waysToHelp = [
   },
   {
     number: "06",
-    icon: "support" as const,
+    icon: "contact" as const,
     title: "Set a private giving reminder",
     copy: "Plan an optional calendar check-in each month, every Friday or on chosen dates. No automatic debit or donor profile.",
     href: "/get-involved/monthly-giving",
@@ -99,7 +99,7 @@ export default async function GetInvolvedPage() {
         visualNote="Choose a path that matches what you can offer and what the work needs now."
       />
 
-      <section className="v2-intent amaana-bg-body" aria-labelledby="ways-to-help-title">
+      <section className={`v2-intent amaana-bg-body ${styles.ways}`} aria-labelledby="ways-to-help-title">
         <div className="v2-shell">
           <SectionHeading eyebrow={<>Choose your way in</>} title={<>Different people can contribute differently.</>} subtitle={<>Start with what is realistic for you and what the current work actually needs.</>} id="ways-to-help-title" />
           <ParticipationCards paths={waysToHelp.map(({ number, ...item }) => ({ ...item, marker: number }))} />
@@ -108,19 +108,7 @@ export default async function GetInvolvedPage() {
 
       <section className="v2-section paper"><div className="v2-shell"><SectionHeading eyebrow={<>A responsible way to participate</>} title={<>Dignity comes before visibility.</>} subtitle={<>Amaana does not ask volunteers or supporters to circulate private records, identity documents, phone numbers or beneficiary details. Public stories and evidence should be shared only after the appropriate privacy review.</>} /><div className={`v2-journey ${styles.journey}`}><div className="v2-journey-step"><b>Understand</b><span>Read about the initiative or need before acting.</span></div><div className="v2-journey-step"><b>Ask</b><span>Check what help is actually useful at that moment.</span></div><div className="v2-journey-step"><b>Contribute</b><span>Offer time, skills, resources or financial support where appropriate.</span></div><div className="v2-journey-step"><b>Protect</b><span>Respect beneficiary privacy and avoid forwarding sensitive material.</span></div><div className="v2-journey-step"><b>Stay connected</b><span>Follow published updates and known outcomes.</span></div></div></div></section>
 
-      <section className="v2-section amaana-bg-body" aria-labelledby="legacy-enquiry-prompt">
-        <div className="v2-shell">
-          <SectionHeading id="legacy-enquiry-prompt" eyebrow="Future intentions"
-            title="Thinking about leaving a charitable legacy?"
-            subtitle="Explore an optional, no-obligation conversation. Estate planning belongs with independent qualified advisers; no will, identity document or payment is collected here."/>
-          <div className="v2-hero-actions">
-            <Link className="v2-button" href="/get-involved/legacy-giving">Understand legacy-giving enquiries</Link>
-            <Link className="v2-text-link" href="/governance">Review Amaana governance →</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="v2-closing"><div className="v2-shell"><SectionHeading eyebrow={<>Start a conversation</>} title={<>Tell us how you would like to help.</>} subtitle={<>Amaana can guide you toward what is useful, appropriate and currently needed.</>} /><div className="v2-hero-actions v2-actions-center"><Link className="v2-button" href="/contact">Contact Amaana</Link><Link className="v2-text-link" href="/our-work">Explore the work →</Link></div></div></section>
+      <section className="v2-closing"><div className="v2-shell"><SectionHeading eyebrow={<>Start a conversation</>} title={<>Tell us how you would like to help.</>} subtitle={<>Amaana can guide you toward what is useful, appropriate and currently needed. Legacy-giving enquiries are optional and carry no obligation: estate planning belongs with independent qualified advisers, and no will, identity document or payment is collected here.</>} /><div className="v2-hero-actions v2-actions-center"><Link className="v2-button" href="/contact">Contact Amaana</Link><Link className="v2-text-link" href="/our-work">Explore the work →</Link><Link className="v2-text-link" href="/get-involved/legacy-giving">Understand legacy-giving enquiries →</Link></div></div></section>
     </div>
   );
 }
