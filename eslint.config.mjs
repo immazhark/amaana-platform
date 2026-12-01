@@ -38,6 +38,7 @@ const eslintConfig = defineConfig([
       "jsx-a11y/no-interactive-element-to-noninteractive-role": "error",
       "jsx-a11y/no-noninteractive-element-to-interactive-role": "error",
       "jsx-a11y/anchor-ambiguous-text": "error",
+      "jsx-a11y/lang": "error",
     },
   },
   // AF-R069: apply keyboard-focus enforcement to native-control share UI only.
