@@ -11,6 +11,7 @@ export const ADMIN_NAV_ITEMS = [
   { permission: "notification.view", path: "/admin/notifications", label: "Notification delivery" },
   { permission: "rbac.manage", path: "/admin/performance", label: "Visitor performance" },
   { permission: "rbac.manage", path: "/admin/audit", label: "Audit history" },
+  { permission: "rbac.manage", path: "/admin/staff", label: "Staff access" },
 ] as const;
 
 const ADMIN_HOME_DESTINATIONS = [
