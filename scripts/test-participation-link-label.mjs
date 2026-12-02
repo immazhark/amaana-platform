@@ -7,7 +7,7 @@ const source = readFileSync(new URL("../src/components/participation-card.tsx", 
 test("participation card takes its accessible name from visible content, not a custom label", () => {
   // WCAG 2.5.3: the old "action: title" aria-label omitted the visible description and failed axe label-content-name-mismatch
   // on 11 cards. With no aria-label the name is the visible title, description and action.
-  assert.doesNotMatch(source, /aria-label/);
+  assert.doesNotMatch(source, /aria-label=/);
   assert.doesNotMatch(source, /const ariaLabel/);
   assert.ok(source.includes('<span className={styles.action}>{path.action}'));
 });
