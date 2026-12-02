@@ -51,6 +51,7 @@ for (const target of [
   "src/components/initiative-banner.module.css",
   "src/components/islamic-companion-panel.module.css",
   "src/components/participation-card.module.css",
+  "src/components/reviewed-medical-appeal.module.css",
   "src/components/taleem-fees.module.css",
 ]) {
   test(`AF-R066 governs public support stylesheet ${target}`, () => {
