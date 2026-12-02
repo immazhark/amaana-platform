@@ -40,6 +40,18 @@ test("AF-R066 public-route loading styles contain no ungoverned hex literals", (
 for (const target of [
   "src/components/verification-faq.module.css",
   "src/components/mobile-support-bar.module.css",
+  "src/app/contact/contact-audit.module.css",
+  "src/app/faith-and-reflections/faith-audit.module.css",
+  "src/app/get-involved/get-involved-audit.module.css",
+  "src/components/approval-check-answers.module.css",
+  "src/components/body-card.module.css",
+  "src/components/fund-giving/fund-giving.module.css",
+  "src/components/fund-ledger/public-fund-ledger.module.css",
+  "src/components/home-highlights.module.css",
+  "src/components/initiative-banner.module.css",
+  "src/components/islamic-companion-panel.module.css",
+  "src/components/participation-card.module.css",
+  "src/components/taleem-fees.module.css",
 ]) {
   test(`AF-R066 governs public support stylesheet ${target}`, () => {
     const manifest = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
