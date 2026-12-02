@@ -6,7 +6,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Standing locks (unchanged):** domestic INR only, no FCRA claims; 12A/12AB provisional and 80G unresolved, so no tax-certificate language; verified figures only; donor and beneficiary privacy, synthetic test data only; official cream, blue and gold identity; never push to main; SHA-guarded merges after exact-head CI and the separate promotion check; finance-held PRs #684 and #845 untouched. Auth, payment, webhook, schema, secret, CSP, cron, recipient messaging and production changes need scoped owner approval; on 2 Dec 2026 the owner approved these generally, and each is still built design-first, additive and switched off until its prerequisites exist.
 
-**Register state (2 Dec 2026):** 59 Completed, 59 Partial, 14 Not started, 9 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
+**Register state (2 Dec 2026):** 62 Completed, 56 Partial, 14 Not started, 9 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
 ## Running issues (not register rows)
 
@@ -43,14 +43,14 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | AF-R018 | HSTS preload/subdomain HTTPS review | Partial | HSTS preload header is live. Inventory subdomains, then record. |
 | AF-R019 | Governance/muted/gold text contrast outside corrected surfaces; Policy | Partial | Measured clean (418 solid-background text elements pass; settled /funds clean). Close with evidence. |
 | AF-R025 | Overly tight multiline heading line heights | Partial | Fixed in #1290. Re-measure live, then close. |
-| AF-R043 | Homepage always-dynamic rendering / avoidable TTFB | Partial | Measured: homepage TTFB about 160 ms. Close; no change. |
+| AF-R043 | Homepage always-dynamic rendering / avoidable TTFB | Completed (closed) | Measured: homepage TTFB about 160 ms. Close; no change. |
 | AF-R044 | Footer cumulative layout shift | Implemented | Implemented; collect one real-visitor sample, then close. |
 | AF-R046 | Seed/master-content/category import N+1 operations | Implemented | Implemented; batch confirmed. Close after one DB-count check in CI. |
 | AF-R051 | Outdated browser/polyfill target | Implemented | Implemented; close with the build-output check. |
-| AF-R053 | Oversized WebP assets/mobile variants | Partial | Measured: phone hero about 12 KB. Close. |
+| AF-R053 | Oversized WebP assets/mobile variants | Completed (closed) | Measured: phone hero about 12 KB. Close. |
 | AF-R054 | Hero preload/priority/sizes consistency | Partial | Measured: responsive preload correct. Close. |
 | AF-R055 | Missing image formats/responsive caching pipeline | Implemented | Implemented; close with header probe evidence. |
-| AF-R071 | Missing route skeletons | Partial | Route skeletons measured unnecessary (all routes 110-345 ms). Close. |
+| AF-R071 | Missing route skeletons | Completed (closed) | Route skeletons measured unnecessary (all routes 110-345 ms). Close. |
 | AF-R076 | Cloudflare email-protection broken link | Implemented | Implemented; close. |
 | AF-R077 | Missing real-user Web Vitals attribution | Partial | Report shipped (#1288). Close when 100+ real samples per metric exist. |
 | AF-R081 | Complete truthful build/type/performance release gates | Partial | Gate map recorded. Decide whether a push to main should run the full suite. |
