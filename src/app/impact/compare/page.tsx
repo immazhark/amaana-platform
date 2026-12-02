@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   description: "Review two published Amaana initiatives side by side, with each initiative's own evidence and outcome kept in context.",
   alternates: { canonical: "/impact/compare" },
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }],
     title: "Compare Published Impact | Amaana Foundation",
     description: "Two published outcomes, each presented in its own context. No combined totals or beneficiary information.",
     url: "/impact/compare",

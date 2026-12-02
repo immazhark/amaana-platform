@@ -13,7 +13,6 @@ vi.mock("@/lib/prisma", () => ({ prisma: {
   story: { findMany: mocks.stories }, faithContent: { findMany: mocks.faith }, auditEvent: { findMany: mocks.reviews },
 } }));
 vi.mock("@/lib/storage", () => ({ getPublicMediaStorageReadiness: () => ({ uploadReady: false }) }));
-vi.mock("@/components/curated-gallery-importer", () => ({ CuratedGalleryImporter: () => null }));
 vi.mock("./actions", () => ({ createMediaAsset: vi.fn(), deleteMediaAsset: vi.fn(), setMediaPublication: vi.fn(), updateMediaAsset: vi.fn() }));
 import AdminMediaPage from "./page";
 
