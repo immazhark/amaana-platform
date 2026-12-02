@@ -9,11 +9,12 @@ export const metadata: Metadata = {
   description: "Download a private monthly, Friday or dated calendar reminder to review approved domestic giving routes. No recurring charge is set up.",
   alternates: { canonical: "/get-involved/monthly-giving" },
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }],
     type: "website", title: "Giving Calendar Reminders | Amaana Foundation",
     description: "A personal reminder, never an automatic donation or subscription.",
     url: "/get-involved/monthly-giving",
   },
-  twitter: { card: "summary_large_image", title: "Giving Calendar Reminders | Amaana Foundation" },
+  twitter: { card: "summary_large_image", title: "Giving Calendar Reminders | Amaana Foundation", images: ["/twitter-image"] },
 };
 export default async function MonthlyGivingPage({ searchParams = Promise.resolve({}) }: { searchParams?: Promise<{ reminder?: string | string[] }> } = {}) {
   const invalid = (await searchParams).reminder === "invalid";

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: "Give to a Fund",
   description,
   alternates: { canonical: "/give" },
-  openGraph: { type: "website", url: "/give", title: "Give | Amaana Foundation", description },
+  openGraph: { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }], type: "website", url: "/give", title: "Give | Amaana Foundation", description },
 };
 
 // Fund availability and the activation switch are rechecked on every request.
