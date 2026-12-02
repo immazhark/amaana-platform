@@ -76,14 +76,17 @@ test('explicit shared-edge selection survives scrollend and native scrolling rec
 
 test.describe('server-rendered carousel progress motion', () => {
   test.use({ javaScriptEnabled: false });
-  for (const [preference, duration] of [['reduce', '0s'], ['no-preference', '0.24s']]) {
+  for (const [preference, duration] of [['reduce', 0.001], ['no-preference', 0.24]]) {
     test(`respects ${preference} before hydration`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: preference });
       expect((await page.goto('/browser-acceptance/body-carousel')).ok()).toBe(true);
       const progress = page.getByRole('region', { name: 'Body carousel acceptance' }).getByRole('progressbar');
       await expect(progress).toHaveAttribute('aria-valuenow', '1');
       await expect(progress).toHaveAttribute('aria-valuemax', '7');
-      await expect(progress.locator('span')).toHaveCSS('transition-duration', duration);
+      // accessibility.css clamps reduced motion to 0.01ms, which computes to 1e-05s, never exactly 0s.
+      const seconds = await progress.locator('span').evaluate(node => parseFloat(getComputedStyle(node).transitionDuration));
+      if (preference === 'reduce') expect(seconds).toBeLessThanOrEqual(duration);
+      else expect(seconds).toBe(duration);
     });
   }
 });
