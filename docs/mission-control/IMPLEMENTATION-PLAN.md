@@ -18,7 +18,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 | Label-in-name accessibility mismatches | Fixed for footer, Eid, contact social, impact tiles (#1293, #1298, #1299) | Intent cards keep a short context label by decision; recorded as accepted. |
 | Programme titles too long for search | Fixed (#1294), verified live | None. |
 | Applicant could not see reviewer input | Built (#1301): private message on the tracking page, email pointer only | Verify after deploy; migration applies on pre-deploy. |
-| Conflicting Eid 2025 and Qurbani 2025/2026 figures | Open, owner | Signed exact-year figures (AF-FACTS). Nothing contested is published. |
+| Eid 2025 conflict (772 older entry vs 650) and the missing Qurbani 2025 primary source | Recorded, working values in force | Held in docs/AMAANA_CANONICAL_FACTS.md; not re-asked. Replace only if a stronger signed record appears. |
 
 ## Order of execution
 
@@ -31,7 +31,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 ## Inputs only the owner can supply
 
-Cloudflare dashboard changes (beacon, Access identities and recovery); signed exact-year figures (AF-FACTS); the CA's position on 12A/12AB and 80G and the 10BD/10BE workflow (AF-TAX, AF-CSR, AF-FAQ); the Google Business Profile link and the Bing verification code; confirmation that the published Eid and Qurbani figures are final; the trustees' resolution adopting retention periods; optionally the screen-reader check; any wish to revisit recurring mandates or stored reminders, which conflict with the current public promise.
+Cloudflare dashboard changes (beacon, Access identities and recovery); durable figures, profile links and identifiers are in docs/AMAANA_CANONICAL_FACTS.md and are not re-asked; the CA's position on 12A/12AB and 80G and the 10BD/10BE workflow (AF-TAX, AF-CSR, AF-FAQ); the trustees' resolution adopting retention periods; optionally the screen-reader check; any wish to revisit recurring mandates or stored reminders, which conflict with the current public promise.
 
 ## Tier 0 - Close out: defects fixed or measured, awaiting final verification or one owner input
 
@@ -67,7 +67,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-CONSENT | Purpose/channel consent, subject requests, retention and incident gove | Partial | DPDP Act 2023 duties without a lawyer: adopt the proposed retention defaults by trustee resolution, then build the counts-only retention report, request register and reviewed deletion job. |
 | AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Partial | Donors ask for receipts. Staff reissue exists; add expiring self-service recovery. Acknowledgement only, never a 10BE or 80G certificate. |
 | AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Partial | Server-confirmed outcomes are already built and shown on /admin/donations (#1107 and the admin component, small cells hidden). Remaining, optional: show /donate and /give page views beside them; visit-to-gift attribution stays out because it needs a consented event store. |
-| AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Owner supplied the profile link (share redirect). Needs the stable Maps profile URL for site markup; confirm name, address, phone match the site and the home address is hidden. |
+| AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Profile and stable Maps link are on record (docs/AMAANA_CANONICAL_FACTS.md; sameAs in #1306). Remaining and owner-side: confirm the listing hides any home address. |
 | AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Mobile still misses the target (LCP 2.2-3.0 s, blocking 360-980 ms on a throttled phone). Real-device traces, then one targeted fix. |
 | AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | Part of the same mobile investigation: record render tasks before touching animation or the companion. |
 
@@ -76,7 +76,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | ID | Row | Register status | Why and next step |
 |---|---|---|---|
 | AF-TAX | Separate reviewed finance export and statutory 10BD/10BE workflow | Not started | Statutory 10BD/10BE workflow. Needs the CA and settled 12A/80G status. Critical but external. |
-| AF-FACTS | Conflicting Eid2025 totals and Qurbani2025/2026 year/quantity claims | Partial | Published figures are internally consistent (Eid 2025: 650 families; Eid 2026: 710; Qurbani 2025: 15 animals, 150+ families; Qurbani 2026: 28 sheep, 350+ families). Owner confirms them as final; no conflict is visible on the live site. |
+| AF-FACTS | Conflicting Eid2025 totals and Qurbani2025/2026 year/quantity claims | Partial | Working values 650 (Eid 2025) and 710 (Eid 2026), Qurbani 15 animals and 150+ families (2025), 28 sheep and 350+ families (2026) are recorded with the older 772 entry preserved in docs/AMAANA_CANONICAL_FACTS.md. Not re-asked; replace only if a stronger signed record is found. |
 | AF-SETTLEMENT | Provider-bank settlement and direct-transfer exception reconciliation | Partial | Provider-bank and direct-transfer reconciliation. Needs finance and provider data. |
 | AF-ALLOCATION | Purpose-restricted disbursement/allocation ledger and maker-checker ap | Partial | Purpose-restricted disbursement ledger with maker-checker. Strong accountability; needs the finance process agreed. |
 | AF-R095 | Live transparency/financial breakdown dashboard | Partial | Live financial breakdown. Publish only accountant-reviewed figures. |
@@ -90,7 +90,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-R074 | Missing verified registry link/entity enrichment | Partial | Verified registry link and entity schema. Depends on AF-DARPAN. |
 | AF-R080 | Rich-results and entity-schema live acceptance | Partial | Rich-results acceptance with official validators and Search Console. |
 | AF-R082 | Preview noindex/redirect and current search-index acceptance | Partial | Preview noindex and search-index acceptance; quick owner check in Search Console. |
-| AF-BING | Bing/IndexNow ownership and publish/update/removal discovery | Partial | Bing Places listing exists (link supplied). Still to do: Bing Webmaster Tools site verification and an IndexNow key file. |
+| AF-BING | Bing/IndexNow ownership and publish/update/removal discovery | Partial | Bing Places listing and Store Code are on record. Bing Webmaster Tools verification is UNVERIFIED_NONBLOCKING; IndexNow key file after it is confirmed. |
 | AF-EDITORIAL | Source-reviewed local SEO pillars and partner/internal link strategy | Partial | Source-reviewed Hyderabad education and relief pillars for local search. |
 
 ## Tier C - Good to have, schedule after Tiers A and B
