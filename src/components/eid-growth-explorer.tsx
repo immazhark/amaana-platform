@@ -21,7 +21,7 @@ export function EidGrowthExplorer() {
       <div className="v3-timeline v3-timeline--explorer" role="group" aria-label="Eid Gift Kit family reach from 2020 through 2026">
         {milestones.map((item, index) => (
           <details className="v3-year v3-year--explorer" key={item.year}>
-            <summary aria-label={`${item.year}: ${readableNumber(item.familiesReached)} family distributions in the Eid Gift Kit drive. Annual details.`}>
+            <summary aria-label={`${item.year} ${readableNumber(item.familiesReached)} families reached that year, Eid Gift Kit annual details`}>
               <strong>{item.year}</strong>
               <span>{readableNumber(item.familiesReached)}</span>
               <small>families reached that year</small>

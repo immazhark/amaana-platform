@@ -34,7 +34,7 @@ export function SiteFooter() {
           <div className="footer-intro">
             <Link className="footer-brand-lockup" href="/" aria-label="Amaana Foundation home">
               <span className="footer-brand-mark" aria-hidden="true"><Image src="/brand/amaana-mark.svg" alt="" width={88} height={88} /></span>
-              <span className="footer-brand-copy"><strong>AMAANA</strong><small>FOUNDATION</small></span>
+              <span className="footer-brand-copy"><strong>AMAANA</strong>{" "}<small>FOUNDATION</small></span>
             </Link>
             <p>A Hyderabad-based registered charitable trust supporting verified community needs through recurring initiatives, case-led assistance, education and relief.</p>
             <nav className="footer-socials" aria-label="Amaana Foundation social channels">
