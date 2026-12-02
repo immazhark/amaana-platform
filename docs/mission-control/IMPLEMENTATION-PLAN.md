@@ -6,7 +6,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Standing locks (unchanged):** domestic INR only, no FCRA claims; 12A/12AB provisional and 80G unresolved, so no tax-certificate language; verified figures only; donor and beneficiary privacy, synthetic test data only; official cream, blue and gold identity; never push to main; SHA-guarded merges after exact-head CI and the separate promotion check; finance-held PRs #684 and #845 untouched. Auth, payment, webhook, schema, secret, CSP, cron, recipient messaging and production changes need scoped owner approval; on 2 Dec 2026 the owner approved these generally, and each is still built design-first, additive and switched off until its prerequisites exist.
 
-**Register state (2 Dec 2026):** 59 Completed, 60 Partial, 16 Not started, 9 Implemented, 3 Superseded, 2 Not applicable; 149 rows in total.
+**Register state (2 Dec 2026):** 59 Completed, 60 Partial, 15 Not started, 9 Implemented, 4 Superseded, 2 Not applicable; 149 rows in total.
 
 ## Running issues (not register rows)
 
@@ -28,12 +28,11 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 4. **AF-FUNNEL**: aggregate-only, server-confirmed donation funnel.
 5. **AF-R084**: giving-intentions matrix with the new flows disabled in the UI until reviewed.
 6. **AF-R048 and AF-R049**: mobile performance, from traces.
-7. **AF-LOCALES**: one critical journey in Urdu and Telugu once reviewed copy exists.
-8. Tier B items as each owner or external input arrives; Tier C only after A and B; Tier D and E are not scheduled.
+7. Tier B items as each owner or external input arrives; Tier C only after A and B; Tier D and E are not scheduled.
 
 ## Inputs only the owner can supply
 
-Cloudflare dashboard changes (beacon, Access identities and recovery); signed exact-year figures (AF-FACTS); the CA's position on 12A/12AB and 80G and the 10BD/10BE workflow (AF-TAX, AF-CSR, AF-FAQ); reviewed Urdu and Telugu copy; qualified religious review for Zakat, Fidya, Kaffarah, Aqiqah and Waqf; Google Business Profile, Bing, NGO Darpan and Google for Nonprofits accounts; the human screen-reader and 200% zoom sign-off; any wish to revisit recurring mandates or stored reminders, which conflict with the current public promise.
+Cloudflare dashboard changes (beacon, Access identities and recovery); signed exact-year figures (AF-FACTS); the CA's position on 12A/12AB and 80G and the 10BD/10BE workflow (AF-TAX, AF-CSR, AF-FAQ); qualified religious review for Zakat, Fidya, Kaffarah, Aqiqah and Waqf; Google Business Profile, Bing, NGO Darpan and Google for Nonprofits accounts; the human screen-reader and 200% zoom sign-off; any wish to revisit recurring mandates or stored reminders, which conflict with the current public promise.
 
 ## Tier 0 - Close out: defects fixed or measured, awaiting final verification or one owner input
 
@@ -70,7 +69,6 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Partial | Donors ask for receipts. Staff reissue exists; add expiring self-service recovery. Acknowledgement only, never a 10BE or 80G certificate. |
 | AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Partial | Privacy-safe, server-confirmed donation funnel (aggregate only). Shows where donors drop off; stores no personal data. |
 | AF-R084 | Expanded donation intentions beyond current supported set | Partial | Core giving intentions (Zakat, Sadaqah, Fidya, Qurbani and so on) per the owner's giving-streams model; disabled-UI matrix first. |
-| AF-LOCALES | Reviewed Urdu/Telugu critical journeys; optional Hindi; RTL/hreflang p | Not started | Urdu and Telugu for the critical journeys (donate, request help, verify). Highest relevance to Hyderabad; needs reviewed copy. |
 | AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Google Business Profile for local discovery; avoid exposing any residential address. Owner-side listing. |
 | AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Mobile still misses the target (LCP 2.2-3.0 s, blocking 360-980 ms on a throttled phone). Real-device traces, then one targeted fix. |
 | AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | Part of the same mobile investigation: record render tasks before touching animation or the companion. |
@@ -133,6 +131,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-PRESS | Approved institutional/press outreach and national expansion evidence | Not started | National press outreach. Outside the Hyderabad scope. |
 | AF-R093 | Wasiyyah/legacy-giving page | Partial | Wasiyyah and legacy page. Needs religious and legal review; low demand. |
 | AF-R094 | Islamic charity education content pipeline | Partial | Islamic education content pipeline. A content programme, not a website feature. |
+| AF-LOCALES | Reviewed Urdu/Telugu critical journeys; optional Hindi; RTL/hreflang p | Superseded (closed) | Urdu and Telugu translation. Closed by the owner on 2 Dec 2026: not of much use. |
 
 ## Tier E - Engineering hygiene: opportunistic only, no dedicated programme
 
@@ -153,4 +152,4 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 
 ## Not listed here
 
-Rows already Completed or Not applicable are done. Superseded rows (AF-R087 trust bar, AF-R091 donor wall and one earlier row) are closed by owner decision.
+Rows already Completed or Not applicable are done. Superseded rows (AF-R087 trust bar, AF-R091 donor wall, AF-LOCALES translation and one earlier row) are closed by owner decision.
