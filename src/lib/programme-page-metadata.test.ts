@@ -50,6 +50,12 @@ describe("programmePageMetadata", () => {
     }));
   });
 
+  it.each(canonicalProgrammes)("keeps the document title of %s within search-result length", async (slug, canonical) => {
+    const { title } = await programmePageMetadata(slug, canonical);
+    const shown = typeof title === "string" ? `${title} | Amaana Foundation` : (title as { absolute: string }).absolute;
+    expect(shown.length).toBeLessThanOrEqual(65);
+  });
+
   it("does not emit canonical metadata for an unpublished programme", async () => {
     getPublishedInitiativeBySlug.mockResolvedValueOnce(null);
 

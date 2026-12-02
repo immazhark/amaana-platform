@@ -1,4 +1,5 @@
 import { metaDescription } from "@/lib/meta-description";
+import { seoTitle } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { programmeBySlug } from "@/lib/master-copy";
 import { getPublishedInitiativeBySlug } from "@/lib/public-content";
@@ -13,7 +14,7 @@ export async function programmePageMetadata(slug: string, canonical: string): Pr
   const description = metaDescription(programme?.summary ?? record.summary);
 
   return {
-    title,
+    title: seoTitle(title),
     description,
     alternates: { canonical },
     openGraph: {
