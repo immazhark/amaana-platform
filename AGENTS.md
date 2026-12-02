@@ -54,7 +54,7 @@ Before making any repo change, every agent MUST read:
 
 ## Incoming-agent checklist
 
-1. Read the four required coordination/source-state files.
+1. Read the four required coordination/source-state files, then `docs/AMAANA_CANONICAL_FACTS.md` (do not ask the owner for programme figures, profile links or registrations it already records).
 2. Inspect the latest integration-branch commit.
 3. Inspect open PRs and CI.
 4. Confirm the task already in progress before starting a new one.

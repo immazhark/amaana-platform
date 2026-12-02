@@ -1,5 +1,7 @@
 # Canonical factual locks — 2026-09-15
 
+> The broader, current register of figures, identifiers and evidence status is [AMAANA_CANONICAL_FACTS.md](AMAANA_CANONICAL_FACTS.md). This file stays the dated correction layer behind `prisma/canonical-factual-locks.json`.
+
 These values are explicit user-confirmed corrections and supersede older conflicting records. They must remain consistent across public surfaces, admin summaries, seed/migration behavior, impact cards and future reporting.
 
 ## Winter Drive 2025–26
