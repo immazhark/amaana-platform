@@ -5,6 +5,7 @@ const protectedAdminSurfaces = [
   "/admin/appeals",
   "/admin/appeals/not-a-real-id",
   "/admin/audit",
+  "/admin/staff",
   "/admin/donations",
   "/admin/funds",
   "/admin/funds/campaigns",

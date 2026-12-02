@@ -47,6 +47,7 @@ describe("admin navigation visibility", () => {
       .toEqual([
         { permission: "rbac.manage", path: "/admin/performance", label: "Visitor performance" },
         { permission: "rbac.manage", path: "/admin/audit", label: "Audit history" },
+        { permission: "rbac.manage", path: "/admin/staff", label: "Staff access" },
       ]);
   });
 
@@ -70,6 +71,7 @@ describe("admin navigation visibility", () => {
       "Notification delivery",
       "Visitor performance",
       "Audit history",
+      "Staff access",
     ]);
   });
 });
