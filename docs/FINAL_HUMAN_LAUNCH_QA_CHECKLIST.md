@@ -29,6 +29,23 @@ Human reviewer must still perform:
 - [ ] mobile visual check at approximately 390px and 430px for fixed-control overlap;
 - [ ] authorised admin laptop-width spot check for navigation, focus and destructive-action clarity.
 
+### Assistive-technology sign-off script (AF-R042)
+
+Run on the exact candidate SHA with **NVDA + Edge/Chrome (Windows)**, **VoiceOver + Safari (iPhone)** and **TalkBack + Chrome (Android)**. Use the keyboard or touch gestures only; do not look at the screen for the first pass. Record device, OS, browser and version for each run.
+
+| # | Journey | Pass when |
+|---|---------|-----------|
+| 1 | Open the home page | Title and H1 are announced; landmarks (banner, navigation, main, footer) are listable; skip link works |
+| 2 | Open the menu, move through it, close it | Focus enters the menu, stays inside, returns to the menu button on close; open/closed state is announced |
+| 3 | Home carousel: next, previous, pause | Controls have names; the current slide and position are announced; motion can be stopped |
+| 4 | Give: choose a fund, set an amount, reach the payment step | Every control has a name and role; fee-cover and Zakat notes are read; the Razorpay step is reachable and returnable |
+| 5 | Request assistance: submit empty, then correct the errors | Errors are announced on submit and focus moves to the first; each field names its error; success is announced |
+| 6 | Track a request status | The credential fields are labelled; the result is announced without exposing private data in the page title |
+| 7 | Islamic Companion panel | Open and close are announced; focus is trapped while open and restored after; it never covers the only route to a task |
+| 8 | Zoom to 200% and 400% text and reflow at 320 CSS px | No clipped or overlapping text, no horizontal scrolling for reading content |
+
+Record any failure with route, assistive technology, expected and actual announcement. The result is PASS, PASS WITH DEFERRED POLISH or BLOCKED, and only a human tester may record it.
+
 Record any observed issue; do not waive it because automated CI is green.
 
 ## 3. Final editorial / SEO / social rendered judgement
