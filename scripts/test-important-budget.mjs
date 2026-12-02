@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 
 // AF-R062 ratchet: `!important` may not grow. Baseline measured 18 Nov 2026
-// (29 files, 328 declarations). Lowering a file's count is welcome: reduce its
+// (29 files, 328 declarations); tightened 2 Dec 2026 to the measured 28 files, 310 declarations. Lowering a file's count is welcome: reduce its
 // entry here in the same change, after the cascade is verified. Never raise one.
 const ROOT = new URL("../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const BASELINE = {
@@ -15,16 +15,15 @@ const BASELINE = {
   "src/app/brand.css": 2,
   "src/app/compliance/compliance-audit.module.css": 1,
   "src/app/experience-finish.css": 84,
-  "src/app/forms-experience.css": 25,
+  "src/app/forms-experience.css": 21,
   "src/app/home-documentary.css": 15,
   "src/app/impact/impact-refinement.module.css": 23,
   "src/app/islamic-backdrops.css": 5,
-  "src/app/islamic-companion.css": 2,
-  "src/app/iteration-four.css": 15,
+  "src/app/iteration-four.css": 11,
   "src/app/our-work/[slug]/campaign.css": 5,
   "src/app/refund-policy/refund-audit.module.css": 4,
   "src/app/request-assistance/assistance-surface.module.css": 4,
-  "src/app/site-chrome.css": 7,
+  "src/app/site-chrome.css": 3,
   "src/app/state-experience.css": 4,
   "src/app/stories/stories-audit.module.css": 28,
   "src/app/team/team.css": 2,
@@ -32,9 +31,9 @@ const BASELINE = {
   "src/components/appeal-share.module.css": 2,
   "src/components/assistance-form.module.css": 13,
   "src/components/direct-transfer-form.module.css": 18,
-  "src/components/donation-form.module.css": 32,
+  "src/components/donation-form.module.css": 30,
   "src/components/evidence-pathway.module.css": 4,
-  "src/components/mobile-support-bar.module.css": 5,
+  "src/components/mobile-support-bar.module.css": 3,
   "src/components/reviewed-medical-appeal.module.css": 1,
   "src/components/scroll-carousel.module.css": 2,
 };
