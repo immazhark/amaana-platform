@@ -8,7 +8,7 @@ Repository: `immazhark/amaana-platform`. `AGENTS.md` is the binding working agre
 
 ## Architecture and non-negotiables
 - Next.js, React, strict TypeScript, Tailwind, Prisma/PostgreSQL, Railway. Continue it; do not redesign.
-- Domestic-INR contributions only (no FCRA); 12A/12AB provisional, 80G unresolved. Finance-held PRs (#684, #845) and the parked notification worker stay untouched.
+- Domestic-INR contributions only (no FCRA); 12A/12AB provisional, 80G unresolved. Finance-held PRs (#684, #845) stay untouched. The notification worker is live (guarded job endpoint); any change to it needs separate owner approval.
 - Donor/beneficiary privacy: identifiable-face redaction and EXIF/GPS removal; synthetic test data only; verified impact figures only; official cream/blue/gold identity and logo.
 - Separately scoped owner approval is required before auth/RBAC, payment/webhook, schema/secret, CSP, cron, recipient messaging or production changes.
 - Retain CI, separate ready-state promotion checks and SHA-guarded merges. Never push to `main`.
