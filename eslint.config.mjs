@@ -39,6 +39,11 @@ const eslintConfig = defineConfig([
       "jsx-a11y/no-noninteractive-element-to-interactive-role": "error",
       "jsx-a11y/anchor-ambiguous-text": "error",
       "jsx-a11y/lang": "error",
+      "jsx-a11y/aria-activedescendant-has-tabindex": "error",
+      // Reviewed and left off: control-has-associated-label (180 hits, mostly false positives on labelled form controls),
+      // no-noninteractive-tabindex (26 hits, all deliberate keyboard-focusable scroll regions), media-has-caption
+      // (one video element, needs real caption files: owner content item) and no-noninteractive-element-interactions
+      // (the keyboard-operable carousel group).
     },
   },
   // AF-R069: apply keyboard-focus enforcement to native-control share UI only.
