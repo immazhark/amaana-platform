@@ -492,6 +492,9 @@ model Donation {
   reconciledById           String?
   receiptNumber            String?               @unique
   receiptTokenHash         String
+  recoveryNonce            String?
+  recoveryExpiresAt        DateTime?
+  recoveryRequestedAt      DateTime?
   capturedAt               DateTime?
   failedAt                 DateTime?
   refundedAt               DateTime?
