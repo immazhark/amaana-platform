@@ -45,6 +45,9 @@ export function PublicMedia({ asset, priority = false, sizes = defaultResponsive
   if (!url) return null;
 
   if (asset.kind === "IMAGE") {
+    const caption = asset.caption?.trim();
+    // The figcaption below already says this; repeating it as alt text makes screen readers read it twice.
+    const imageAlt = caption && caption.toLowerCase() === (asset.altText ?? "").trim().toLowerCase() ? "" : asset.altText ?? "";
     const { width, height } = getPublicImageDimensions(asset);
     const optimizedUrl = getPublicImageOptimizationUrl(url);
     const srcSet = managedImageSrcSet(getRelativePublicMediaUrl(url) ?? "", asset.width, asset.height);
@@ -53,7 +56,7 @@ export function PublicMedia({ asset, priority = false, sizes = defaultResponsive
     const image = optimizedUrl ? (
       <Image
         src={optimizedUrl}
-        alt={asset.altText ?? ""}
+        alt={imageAlt}
         width={width}
         height={height}
         sizes={sizes}
@@ -71,7 +74,7 @@ export function PublicMedia({ asset, priority = false, sizes = defaultResponsive
         src={url}
         srcSet={srcSet}
         sizes={srcSet ? sizes : undefined}
-        alt={asset.altText ?? ""}
+        alt={imageAlt}
         width={width}
         height={height}
         loading={priority ? "eager" : "lazy"}
@@ -80,7 +83,6 @@ export function PublicMedia({ asset, priority = false, sizes = defaultResponsive
       />
     );
 
-    const caption = asset.caption?.trim();
     return (
       <figure className="v2-media-item">
         {/* Static artwork is optimized; managed and external media use direct reviewed sources. */}

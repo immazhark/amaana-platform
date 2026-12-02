@@ -123,4 +123,13 @@ describe("public media image optimization", () => {
     expect(html).not.toContain("data:image/webp");
     expect(html).toContain('loading="lazy"');
   });
+
+  it("does not repeat a caption that already says the same thing as the alt text", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://amaanafoundation.org");
+    const same = renderToStaticMarkup(PublicMedia({ asset: { ...asset, altText: "Cash handed over to the family.", caption: " cash handed over to the family. " } }));
+    expect(same).toContain('alt=""');
+    expect(same).toContain("<figcaption>");
+    const different = renderToStaticMarkup(PublicMedia({ asset: { ...asset, caption: "2026 distribution" } }));
+    expect(different).toContain('alt="Approved community outreach photo"');
+  });
 });

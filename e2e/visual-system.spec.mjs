@@ -601,9 +601,8 @@ test('mobile reminder rail and Companion trigger stay singular and contained', a
   await open(page, '/', 390);
 
   await expect(page.locator('.amaana-reminder-lane .amaana-rail-label')).toHaveText('Reminder');
-  await expect(page.locator('.amaana-live-lane .amaana-live-badge')).toHaveText('AMAANA LIVE');
   await expect(page.locator('.amaana-reminder-lane')).toBeVisible();
-  await expect(page.locator('.amaana-live-lane')).toBeVisible();
+  await expect(page.locator('.amaana-live-lane')).toHaveCount(0);
 
   const companion = page.locator('.amaana-companion-dock > button');
   await expect(companion).toBeVisible();

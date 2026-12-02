@@ -170,14 +170,6 @@ button.amaana-live-badge svg{width:1rem;height:1rem;flex-shrink:0}
   scrollbar-color:#c7a73c #f6eedc;
   scrollbar-width:thin
 }
-.amaana-companion-panel::before{
-  content:"";
-  position:absolute;
-  inset:0 0 auto;
-  z-index:2;
-  height:.25rem;
-  background:linear-gradient(90deg,var(--companion-gold),#f1d46d 42%,var(--companion-blue))
-}
 .amaana-companion-panel p{font-size:.9375rem;line-height:1.65}
 .amaana-companion-head{
   position:sticky;

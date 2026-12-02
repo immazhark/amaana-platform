@@ -26,7 +26,7 @@ export function TaleemFees({ slug, catalogue }: { slug: string; catalogue?: Tale
   return (
     <section className="v2-section paper" aria-labelledby="taleem-fees">
       <div className="v2-shell">
-        <h2 id="taleem-fees">{rows.length === 1 ? "The programme fee" : "Programme fees"}</h2>
+        <h2 className={styles.heading} id="taleem-fees">{rows.length === 1 ? "The programme fee" : "Programme fees"}</h2>
         <ul className={styles.fees}>
           {rows.map(row => (
             <li className={styles.fee} key={row.id}>

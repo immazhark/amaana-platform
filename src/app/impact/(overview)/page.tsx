@@ -6,7 +6,6 @@ import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { PublicMedia } from "@/components/public-media";
 import { TrustEvidenceBoundary } from "@/components/trust-evidence-boundary";
-import { VerifiedImpactStrip } from "@/components/verified-impact-strip";
 import { documentedImpactMetric } from "@/lib/documented-impact-metric";
 import { programmeBySlug, programmeCategories } from "@/lib/master-copy";
 import { filterImpactByProgramme, type ImpactProgrammeSearch } from "@/lib/impact-programme-filter";
@@ -75,9 +74,6 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
         )}
       />
 
-      <div className="v2-shell"><VerifiedImpactStrip headingId="impact-published-outcomes" items={publicInitiatives.flatMap(item =>
-        item.primaryMetric && item.primaryMetricLabel ? [{ slug: item.slug, title: item.title, value: item.primaryMetric, label: item.primaryMetricLabel }] : [],
-      )} /></div>
       <section className="v2-section paper v2-impact-wall-section" id="evidence" aria-labelledby="impact-wall-title">
         <div className="v2-shell">
           <TrustEvidenceBoundary context="impact" className={evidenceStyles.boundary} />

@@ -8,7 +8,7 @@ const choice = (id: string, maxAmount = 12_000) => ({
   id, slug: id, title: `Reviewed ${id}`, maxAmount, zakatEligible: false, copy: donationFormCopy(false),
 });
 const view = (choices: ReturnType<typeof choice>[], fundGivingEnabled = false) => renderToStaticMarkup(
-  <DonatePageView choices={choices} impactEvidence={null} paymentDetails={paymentDetails} fundGivingEnabled={fundGivingEnabled} />,
+  <DonatePageView choices={choices} paymentDetails={paymentDetails} fundGivingEnabled={fundGivingEnabled} />,
 );
 
 describe("donate hero actions", () => {
@@ -106,18 +106,13 @@ describe("donate page view", () => {
   });
 });
 
-it("renders optional evidence after the giving controls", () => {
-  const html = renderToStaticMarkup(<DonatePageView choices={[choice("first")]} impactEvidence={<aside id="synthetic-evidence">Synthetic reviewed outcomes</aside>} paymentDetails={paymentDetails} fundGivingEnabled={false} />);
-  expect(html.indexOf('id="choose-appeal-checkout"')).toBeGreaterThan(-1);
-  expect(html.indexOf('id="synthetic-evidence"')).toBeGreaterThan(html.indexOf('id="choose-appeal-checkout"'));
-});
 
 describe("unavailable appeal eligibility", () => {
   it.each([true, false])("withholds appeal checkout and respects the fund switch (%s)", fundGivingEnabled => {
     const html = renderToStaticMarkup(<DonatePageView
       choices={[choice("stale-synthetic")]}
       appealsUnavailable
-      impactEvidence={null}
+     
       paymentDetails={paymentDetails}
       fundGivingEnabled={fundGivingEnabled}
     />);

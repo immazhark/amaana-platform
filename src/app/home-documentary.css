@@ -9,7 +9,7 @@
 .v3-home-banner-content .page-hero__description p{margin:0}
 .v3-home-banner-media{position:absolute;z-index:0;inset:0 var(--af-public-edge) 0 40%;--home-image-mask:linear-gradient(90deg,transparent,rgb(0 0 0 / 18%) 24%,#000 60% 82%,transparent),linear-gradient(0deg,transparent,#000 18%);mask-image:var(--home-image-mask);-webkit-mask-image:var(--home-image-mask);mask-composite:intersect;-webkit-mask-composite:source-in}
 .v3-home-banner-media>.v2-media-item{width:100%;height:100%;margin:0;border:0;border-radius:0;background:transparent}
-.v3-home-banner-media :is(img,video){width:100%;height:100%;object-fit:cover;object-position:var(--home-focal-x,50%) var(--home-focal-y,50%)}
+.v3-home-banner-media :is(img,video){width:100%;height:100%;background:transparent;object-fit:cover;object-position:var(--home-focal-x,50%) var(--home-focal-y,50%)}
 .v3-home-banner-media figcaption{display:none}
 .v3-home-story-logo{position:absolute;z-index:0;isolation:isolate;inset:0 var(--af-public-edge) 0 calc(var(--af-public-edge) + (100% - var(--af-public-edge)*2)*.56);display:grid;place-items:center;pointer-events:none}
 .v3-home-story-logo>span{display:block;width:min(100%,24rem)}
@@ -86,7 +86,7 @@
 .v3-eid .v3-actions{margin-top:2.25rem}
 .v3-trust-grid{grid-template-columns:minmax(0,1.08fr) minmax(17rem,.72fr);gap:clamp(2rem,5vw,5rem);align-items:center}
 .v3-trust-panel{padding:clamp(1.7rem,3vw,2.7rem);border-radius:1.15rem}
-.v3-trust-panel h2{font-size:clamp(2.15rem,3.5vw,3.35rem)}
+.v3-trust-panel h2{font-size:clamp(2.15rem,3.5vw,3.35rem);margin-bottom:1.1rem}
 .v3-trust-panel p{line-height:1.62}
 .v3-appeals .v3-section-head{margin-bottom:2rem}
 .v3-empty{padding:clamp(1.5rem,3vw,2.4rem);box-shadow:0 12px 34px rgb(18 34 57 / 6%)}
@@ -111,8 +111,6 @@
 
 
 /* Owner screenshot review: restrained brand fallback and readable dark surfaces. */
-.v3-proof-item strong{background-size:240% 100%;animation:af-highlight-gradient 9s ease-in-out infinite alternate}
-@keyframes af-highlight-gradient{from{background-position:0% 50%}to{background-position:100% 50%}}
 .v3-home :is(.v3-eid,.v3-trust){background-image:var(--amaana-pattern),linear-gradient(132deg,var(--af-color-navy-950),var(--af-color-navy-800) 52%,var(--af-color-navy-700))!important;background-size:104px 104px,100% 100%!important;background-repeat:repeat,no-repeat!important;background-position:0 0,center!important;background-blend-mode:normal}
 .v3-eid::before{content:none}
 .v3-trust-grid>div:last-child>.v3-label,.v3-trust-panel>.v3-label{color:var(--af-color-gold-soft)}
@@ -122,7 +120,6 @@
 .v3-trust .v3-quick-links a>.af-action-icon:first-child{width:2.5rem;height:2.5rem;padding:.6rem;border:1px solid rgb(241 207 82 / 30%);border-radius:.65rem;color:var(--af-color-gold-soft);background:rgb(255 253 248 / 4%)}
 .v3-trust .v3-quick-links a>.af-action-icon:last-child{width:1.25rem;height:1.25rem;color:var(--af-color-gold-soft)}
 .v3-trust .v3-quick-links a:is(:hover,:focus-visible){color:var(--af-color-gold-soft);background:rgb(255 253 248 / 5%)}
-@media(prefers-reduced-motion:reduce){.v3-proof-item strong{animation:none}}
 
 [data-cinematic] .hero-controls button svg{width:1.4rem;height:1.4rem;stroke-width:1.75}
 

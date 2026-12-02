@@ -4,7 +4,6 @@ const mocks = vi.hoisted(() => ({ data: vi.fn() }));
 vi.mock("@/lib/public-page-data", () => ({ getImpactPageData: mocks.data }));
 vi.mock("@/components/page-hero", () => ({ PageHero: () => null }));
 vi.mock("@/components/body-carousel", () => ({ BodyCarousel: () => null }));
-vi.mock("@/components/verified-impact-strip", () => ({ VerifiedImpactStrip: () => null }));
 vi.mock("@/lib/master-copy", () => ({
   programmeBySlug: (slug: string) => slug === "synthetic-initiative" ? { causeSlug: "synthetic-programme" } : undefined,
   programmeCategories: [{ slug: "synthetic-programme", title: "Synthetic programme" }],

@@ -7,7 +7,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('**/api/analytics/page-view', route => route.fulfill({ status: 204 }));
     expect((await page.goto('/request-assistance')).ok()).toBe(true);
-    const before = page.locator('.v2-assistance-before');
+    const before = page.locator('.v2-assistance-scope');
     const surface = await before.evaluate(node => {
       const style = getComputedStyle(node);
       const heading = node.querySelector('h2').getBoundingClientRect();
@@ -20,7 +20,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     expect(surface.size).toBe('104px 104px, 100% 100%');
     if (width > 900) expect(surface.copy.left).toBeGreaterThan(surface.heading.right);
     else expect(surface.copy.top).toBeGreaterThan(surface.heading.bottom);
-    await expect(before).toContainText('Uploads remain private.');
+    await expect(page.locator('#request-form')).toContainText('Uploads remain private.');
     const after = await page.locator('.v2-assistance-after').evaluate(node => ({ image: getComputedStyle(node).backgroundImage, repeat: getComputedStyle(node).backgroundRepeat }));
     expect(after.image).toContain('amaana-lattice-tile.svg');
     expect(after.repeat).toBe('no-repeat, repeat');

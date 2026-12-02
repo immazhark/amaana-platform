@@ -1,0 +1,1952 @@
+{
+ "version": 1,
+ "reviewedOn": "2026-12-01",
+ "method": "Public pages crawled in a real browser (64 sitemap URLs, 382 image elements, 185 unique image URLs, 166 distinct assets); every image opened and viewed locally from the public site; no image left the machine.",
+ "counts": {
+  "reviewed": 12,
+  "corrected": 149,
+  "retained": 3,
+  "blocked": 1,
+  "ambiguous": 1
+ },
+ "records": [
+  {
+   "assetKey": "/brand/amaana-mark.svg",
+   "path": "/brand/amaana-mark.svg",
+   "status": "reviewed",
+   "pages": [
+    "/",
+    "/about",
+    "/appeals",
+    "/appeals/help-mr-khaja-continue-his-oral-cancer-treatment-mw6iyd6h",
+    "/compliance",
+    "/contact",
+    "/contact/feedback",
+    "/donate",
+    "/donation-policy",
+    "/faith-and-reflections",
+    "/funds",
+    "/get-involved",
+    "/get-involved/monthly-giving",
+    "/get-involved/sponsor-education",
+    "/get-involved/volunteer",
+    "/give",
+    "/governance",
+    "/how-we-verify",
+    "/impact",
+    "/impact/compare",
+    "/our-work",
+    "/our-work/aliza-critical-care-support",
+    "/our-work/auto-rickshaw-livelihood-support",
+    "/our-work/covid-essential-support-2020",
+    "/our-work/dates-distribution",
+    "/our-work/dates-distribution-2023",
+    "/our-work/dates-distribution-2024",
+    "/our-work/dates-distribution-2025",
+    "/our-work/dates-distribution-2026",
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2020",
+    "/our-work/eid-gift-kits-2021",
+    "/our-work/eid-gift-kits-2022",
+    "/our-work/eid-gift-kits-2023",
+    "/our-work/eid-gift-kits-2024",
+    "/our-work/eid-gift-kits-2025",
+    "/our-work/eid-gift-kits-2026",
+    "/our-work/emergency-neonatal-medical-aid",
+    "/our-work/hyderabad-flood-relief-2020",
+    "/our-work/jewellery-loan-intervention",
+    "/our-work/oral-cancer-surgery-support",
+    "/our-work/qurbani-meat-distribution",
+    "/our-work/qurbani-meat-distribution-2025",
+    "/our-work/qurbani-meat-distribution-2026",
+    "/our-work/severe-burn-treatment-support",
+    "/our-work/taleem",
+    "/our-work/taleem-hifdh-sponsorship",
+    "/our-work/taleem-initiative-2025",
+    "/our-work/taleem-nazira-sponsorship",
+    "/our-work/taleem-school-college-sponsorship",
+    "/our-work/winter-relief",
+    "/partner",
+    "/privacy",
+    "/programmes/emergency-relief",
+    "/programmes/medical-financial-relief",
+    "/programmes/ramadan-eid",
+    "/programmes/seasonal-relief",
+    "/recognition",
+    "/refund-policy",
+    "/request-assistance",
+    "/stories",
+    "/team",
+    "/terms",
+    "/transparency"
+   ],
+   "before": "Amaana Foundation — Upholding Trust",
+   "after": "Amaana Foundation — Upholding Trust",
+   "reason": "Brand mark: named alt on the home link, empty alt where decorative; no change."
+  },
+  {
+   "assetKey": "/hero/eid.webp",
+   "path": "/hero/eid.webp",
+   "status": "reviewed",
+   "pages": [
+    "/"
+   ],
+   "before": "Photo-based collage of Amaana Eid Gift Kit preparation and distribution",
+   "after": "Photo-based collage of Amaana Eid Gift Kit preparation and distribution",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/hero/medical.webp",
+   "path": "/hero/medical.webp",
+   "status": "reviewed",
+   "pages": [
+    "/",
+    "/programmes/medical-financial-relief"
+   ],
+   "before": "Photo-based collage illustrating Amaana’s community assistance work",
+   "after": "Photo-based collage illustrating Amaana’s community assistance work",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/hero/origin.webp",
+   "path": "/hero/origin.webp",
+   "status": "reviewed",
+   "pages": [
+    "/"
+   ],
+   "before": "Photo-based collage illustrating Amaana community programmes",
+   "after": "Photo-based collage illustrating Amaana community programmes",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/hero/qurbani.webp",
+   "path": "/hero/qurbani.webp",
+   "status": "reviewed",
+   "pages": [
+    "/"
+   ],
+   "before": "Photo-based collage of Amaana Qurbani meat packing and distribution",
+   "after": "Photo-based collage of Amaana Qurbani meat packing and distribution",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/hero/taleem.webp",
+   "path": "/hero/taleem.webp",
+   "status": "reviewed",
+   "pages": [
+    "/"
+   ],
+   "before": "Photo-based collage of the Amaana Taleem education initiative",
+   "after": "Photo-based collage of the Amaana Taleem education initiative",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "0105c6b1-8294-057c-02f7-d1ff2fd8ea4e",
+   "path": "/media/2026/0105c6b1-8294-057c-02f7-d1ff2fd8ea4e.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 12",
+   "after": "Volunteers in hairnets sit on a red mat weighing and portioning meat into containers.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "017849e2-a67e-2352-55c4-b0608ba2972a",
+   "path": "/media/2026/017849e2-a67e-2352-55c4-b0608ba2972a.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/jewellery-loan-intervention"
+   ],
+   "before": "jewellery loan intervention — selected programme photograph 3",
+   "after": "Two pieces of jewellery, one silver with small bells and one gold, each in a clear plastic bag.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "035e9a32-6082-da39-73da-d14459b0fd18",
+   "path": "/media/2026/035e9a32-6082-da39-73da-d14459b0fd18.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 3",
+   "after": "Two people in white clothing exchange a small package indoors; both faces are blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "0421c7c7-f2b2-176d-9f29-825eaa53080f",
+   "path": "/media/2026/0421c7c7-f2b2-176d-9f29-825eaa53080f.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 3",
+   "after": "White gift bags tied with black ribbon, each with an Eid Mubarak tag.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "08adba64-2332-41f1-a0d8-06d98ec38ffc",
+   "path": "/media/2026/08adba64-2332-41f1-a0d8-06d98ec38ffc.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 4",
+   "after": "Rows of white gift bags tied with blue ribbons and tags, packed in a hall.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "09d6a01f-5fb7-2a49-a404-e216626019fb",
+   "path": "/media/2026/09d6a01f-5fb7-2a49-a404-e216626019fb.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution",
+    "/our-work/dates-distribution-2025"
+   ],
+   "before": "dates distribution 2025 — selected programme photograph 1",
+   "after": "A tub of dates with an Amaana Foundation Ramadan Mubarak label, resting on a carton of dates.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "0d592cb2-c4d7-0dd8-0dea-393932c28ae2",
+   "path": "/media/2026/0d592cb2-c4d7-0dd8-0dea-393932c28ae2.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 3",
+   "after": "Meat packed in clear containers with printed Meat Distribution Drive 2025 labels.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "0ddd2c8b-e0f5-cc02-05aa-0d9b9114a391",
+   "path": "/media/2026/0ddd2c8b-e0f5-cc02-05aa-0d9b9114a391.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 9",
+   "after": "A man preparing a hung animal carcass in a room draped with colourful cloth.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "0e4bc76f-4da1-d567-5566-e70381a79a7f",
+   "path": "/media/2026/0e4bc76f-4da1-d567-5566-e70381a79a7f.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 2",
+   "after": "A single white gift bag on a red carpet in front of an Amaana Foundation Eid Kits Distribution banner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "12504684-ff70-23c2-7d59-792964e54021",
+   "path": "/media/2026/12504684-ff70-23c2-7d59-792964e54021.jpg",
+   "status": "retained",
+   "pages": [
+    "/appeals",
+    "/our-work/oral-cancer-surgery-support",
+    "/programmes/medical-financial-relief"
+   ],
+   "before": "Cash handed over to the family.",
+   "after": "Cash handed over to the family.",
+   "reason": "Owner-written alt text is accurate for the image; kept. Rendered as empty alt where the visible caption repeats it (render-time rule).",
+   "renderedAs": "empty alt: the visible caption repeats it"
+  },
+  {
+   "assetKey": "130650fb-89a7-15f4-1c9b-f23917b27d44",
+   "path": "/media/2026/130650fb-89a7-15f4-1c9b-f23917b27d44.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020",
+    "/programmes/emergency-relief"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 1",
+   "after": "2020 Hyderabad flood relief update: kits handed out in a hall, with overlaid text about a token system.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "13e985c8-80e0-2537-de73-049175638430",
+   "path": "/media/2026/13e985c8-80e0-2537-de73-049175638430.png",
+   "status": "blocked",
+   "pages": [
+    "/our-work/aliza-critical-care-support"
+   ],
+   "before": "Screenshot of Aliza's father thanking Amaana Foundation for the help.",
+   "after": "Screenshot of a thank-you message from a family member to Amaana's donors.",
+   "reason": "Screenshot of a private message shows a named child, a phone number and health details. Alt text no longer names the child; the image itself needs an owner privacy decision (redact or unpublish)."
+  },
+  {
+   "assetKey": "1766fcfc-f022-23d5-f758-43cee0abc06a",
+   "path": "/media/2026/1766fcfc-f022-23d5-f758-43cee0abc06a.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 4",
+   "after": "Clear plastic bags packed with groceries and food items, piled together.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "199ee68a-1ea3-d879-ae09-30e17849733a",
+   "path": "/media/2026/199ee68a-1ea3-d879-ae09-30e17849733a.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 7",
+   "after": "Packed food bags stacked on a marble floor in a room.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "19b33318-1092-e19e-8024-93758790c8e4",
+   "path": "/media/2026/19b33318-1092-e19e-8024-93758790c8e4.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/jewellery-loan-intervention"
+   ],
+   "before": "jewellery loan intervention — selected programme photograph 2",
+   "after": "A man with a blurred face signs papers at a desk while others stand beside him.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "1c41b99e-8f74-1713-6252-43d228716c0a",
+   "path": "/media/2026/1c41b99e-8f74-1713-6252-43d228716c0a.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 12",
+   "after": "White sacks piled on a truck parked in a narrow street.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "1dbad3f6-e406-38fe-f21a-9ad1b991c906",
+   "path": "/media/2026/1dbad3f6-e406-38fe-f21a-9ad1b991c906.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 1",
+   "after": "Pink printed Eid Mubarak cards laid out on a table.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "1e17e166-f4c6-326e-68f0-b53105b397da",
+   "path": "/media/2026/1e17e166-f4c6-326e-68f0-b53105b397da.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 8",
+   "after": "Rows of white bags tied with black ribbons and tags, packed for Eid kits.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "1fb9c40f-74da-aba2-1482-82d0009d9424",
+   "path": "/media/2026/1fb9c40f-74da-aba2-1482-82d0009d9424.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 5",
+   "after": "Clear bags of packed items loaded on the back of a truck.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "242dbcc8-40f6-71d7-c18f-1d90d5f2616e",
+   "path": "/media/2026/242dbcc8-40f6-71d7-c18f-1d90d5f2616e.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 13",
+   "after": "Rows of patterned carry bags holding folded blankets.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "24bad9f7-97ac-8aec-a7ed-b52849ecbfab",
+   "path": "/media/2026/24bad9f7-97ac-8aec-a7ed-b52849ecbfab.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 8",
+   "after": "A hand holding open a tray of dates in plastic wrap, with a small serving fork.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "25b51295-727d-85c9-cb19-ea168828d1a4",
+   "path": "/media/2026/25b51295-727d-85c9-cb19-ea168828d1a4.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 5",
+   "after": "A man hands a gift hamper to a child in a room with bookshelves while seated adults look on; some faces are blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "283c8629-5d10-3efc-f442-d49042ae48a4",
+   "path": "/media/2026/283c8629-5d10-3efc-f442-d49042ae48a4.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2021"
+   ],
+   "before": "Eid Kits 2021 — selected programme photograph 4",
+   "after": "Rows of white bags tied with ribbons and coloured tags, laid out on a floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "2a507fac-f8e1-a547-5f4e-2af298771ca4",
+   "path": "/media/2026/2a507fac-f8e1-a547-5f4e-2af298771ca4.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 7",
+   "after": "A child in white clothing takes a small box from an adult's hand, with folded blankets beside them; the face is blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "2a82fa6a-5715-b658-4c2d-96cd0549597e",
+   "path": "/media/2026/2a82fa6a-5715-b658-4c2d-96cd0549597e.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 9",
+   "after": "Packed bags loaded in the back of a pickup truck.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "2c6f59d7-9b1d-fd49-9e33-81e40c8fcc50",
+   "path": "/media/2026/2c6f59d7-9b1d-fd49-9e33-81e40c8fcc50.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution",
+    "/our-work/dates-distribution-2026",
+    "/programmes/ramadan-eid"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 1",
+   "after": "Trays of dates with Amaana Foundation Dates Distribution Drive labels reading Ramadan Mubarak.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "2fb0bc40-e6a5-c85f-8337-a8152b2b60f9",
+   "path": "/media/2026/2fb0bc40-e6a5-c85f-8337-a8152b2b60f9.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 8",
+   "after": "Four stacked cardboard boxes in front of a larger box printed Meat Distribution Drive 2026.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3095a649-c71a-435f-8e10-f0d45d4cf6a5",
+   "path": "/media/2026/3095a649-c71a-435f-8e10-f0d45d4cf6a5.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 10",
+   "after": "A group of sheep and goats penned together in a room.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3123c865-bef7-a4b4-d53b-f7019fdd0beb",
+   "path": "/media/2026/3123c865-bef7-a4b4-d53b-f7019fdd0beb.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 2",
+   "after": "A basket of groceries including milk cartons, rice, flour, tea and snacks on a marble floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "34fce3ec-3833-f53b-e3a0-92540a5f5e29",
+   "path": "/media/2026/34fce3ec-3833-f53b-e3a0-92540a5f5e29.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 9",
+   "after": "A child in a long white garment, seen from the side, holds a patterned carry bag.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "378e80bf-08c7-0300-3d00-da3f48627799",
+   "path": "/media/2026/378e80bf-08c7-0300-3d00-da3f48627799.jpg",
+   "status": "corrected",
+   "pages": [
+    "/get-involved",
+    "/our-work/taleem",
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 1",
+   "after": "Two men hold a gift hamper between them in a room with bookshelves; a seated person with a blurred face holds a wrapped gift.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "396119c7-2cf8-90a3-80d1-fc412f15f453",
+   "path": "/media/2026/396119c7-2cf8-90a3-80d1-fc412f15f453.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 3",
+   "after": "A white bag with an Eid Gift Kit tag in front of many similar bags.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3978d758-16f7-85b3-4d96-ecce1231d9e3",
+   "path": "/media/2026/3978d758-16f7-85b3-4d96-ecce1231d9e3.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 4",
+   "after": "A man with a blurred face hands a patterned carry bag to a child whose face is also blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3b092a14-6284-b519-001a-172d9206c918",
+   "path": "/media/2026/3b092a14-6284-b519-001a-172d9206c918.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2024"
+   ],
+   "before": "dates distribution 2024 — selected programme photograph 3",
+   "after": "Hands passing a white box labelled Original Kimia Dates.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3c5870b4-e0ab-f401-453c-ab510496a127",
+   "path": "/media/2026/3c5870b4-e0ab-f401-453c-ab510496a127.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution",
+    "/our-work/dates-distribution-2024"
+   ],
+   "before": "dates distribution 2024 — selected programme photograph 1",
+   "after": "Hands passing a white box labelled Original Kimia Dates.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3dcc1fd4-1ef5-e468-3d67-9f28df19ccb7",
+   "path": "/media/2026/3dcc1fd4-1ef5-e468-3d67-9f28df19ccb7.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 6",
+   "after": "Rows of patterned carry bags packed with blankets and clothing.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3f65a987-5e66-13ae-2c19-89cb1703ff74",
+   "path": "/media/2026/3f65a987-5e66-13ae-2c19-89cb1703ff74.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 9",
+   "after": "Two stacks of folded fabric, one patterned and one blue, on a low table in front of a curtain.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "3fe6af5a-3e88-d020-a389-061945f52ecd",
+   "path": "/media/2026/3fe6af5a-3e88-d020-a389-061945f52ecd.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2020"
+   ],
+   "before": "Eid Kits 2020 — selected programme photograph 5",
+   "after": "A white bag tied with ribbon and a tag reading Eid 2020 Gift Kits.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "4008791e-a154-b619-d8fa-106ae0b8b70a",
+   "path": "/media/2026/4008791e-a154-b619-d8fa-106ae0b8b70a.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 2",
+   "after": "White bags tied with blue ribbons, with an Eid Mubarak card on top.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "42674207-89ce-aff0-45bc-9976dea3d71b",
+   "path": "/media/2026/42674207-89ce-aff0-45bc-9976dea3d71b.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 11",
+   "after": "White sacks piled in the back of a truck beside a building.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "44eb48f5-cf3d-2e97-7d5a-5e3528284587",
+   "path": "/media/2026/44eb48f5-cf3d-2e97-7d5a-5e3528284587.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 8",
+   "after": "Rows of white bags tied with blue ribbons, laid out across a marble floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "4794b5b6-d91c-093f-f87d-0993f3d350b4",
+   "path": "/media/2026/4794b5b6-d91c-093f-f87d-0993f3d350b4.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 4",
+   "after": "Colourful ration packs in a lane under a blue tarpaulin, with overlaid text about kits sent to flood-affected families.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "48aecd22-fd53-b0d7-f783-8cfaae5b1db7",
+   "path": "/media/2026/48aecd22-fd53-b0d7-f783-8cfaae5b1db7.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 7",
+   "after": "Meat in clear containers with Meat Distribution Drive labels, arranged in a grid.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "48c8b77b-261d-1798-4ba7-39aab1ef609b",
+   "path": "/media/2026/48c8b77b-261d-1798-4ba7-39aab1ef609b.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 2",
+   "after": "A navy Eid Mubarak card and an envelope in a gold wire basket.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "4949a9d8-81f9-0934-da03-fb072ca87469",
+   "path": "/media/2026/4949a9d8-81f9-0934-da03-fb072ca87469.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 6",
+   "after": "A white bag with an Eid Gift Kit tag and green ribbon, with many similar bags behind it.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "4a192793-cc0b-d442-ad1d-96e516b0dace",
+   "path": "/media/2026/4a192793-cc0b-d442-ad1d-96e516b0dace.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2020"
+   ],
+   "before": "Eid Kits 2020 — selected programme photograph 7",
+   "after": "White bags tied at the top with tags, lined up on a patterned carpet.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "4ba4f451-a5a2-e72f-a15f-e0fb5a5461fc",
+   "path": "/media/2026/4ba4f451-a5a2-e72f-a15f-e0fb5a5461fc.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 13",
+   "after": "Meat portions in clear containers with white lids, laid out in rows.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "4bfc512f-d46b-0619-39ba-5af6765bd4f9",
+   "path": "/media/2026/4bfc512f-d46b-0619-39ba-5af6765bd4f9.jpg",
+   "status": "corrected",
+   "pages": [
+    "/appeals",
+    "/our-work/jewellery-loan-intervention",
+    "/programmes/medical-financial-relief"
+   ],
+   "before": "jewellery loan intervention — selected programme photograph 1",
+   "after": "Two small clear bags holding jewellery, on a red mat.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "4f83a6a6-afa7-d286-2dd5-07cc071105e4",
+   "path": "/media/2026/4f83a6a6-afa7-d286-2dd5-07cc071105e4.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution",
+    "/our-work/qurbani-meat-distribution-2026",
+    "/programmes/ramadan-eid"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 1",
+   "after": "Sheep and goats crowded together beneath a Meat Distribution Drive banner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "51e3ead3-1ae3-22e6-07c6-edda87a1ea90",
+   "path": "/media/2026/51e3ead3-1ae3-22e6-07c6-edda87a1ea90.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 6",
+   "after": "Cut meat portions packed in clear containers.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "52062d81-170e-a889-4886-597b0e918da0",
+   "path": "/media/2026/52062d81-170e-a889-4886-597b0e918da0.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 8",
+   "after": "A man with a blurred face passes a small box to a person in white, with boxed items stacked beside them.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "59065447-df82-7141-8004-4e65a8d50d63",
+   "path": "/media/2026/59065447-df82-7141-8004-4e65a8d50d63.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 2",
+   "after": "A man with a blurred face hands a dark box to a boy in white clothing.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "5af783be-6dbe-c33b-fb98-dee42277e78d",
+   "path": "/media/2026/5af783be-6dbe-c33b-fb98-dee42277e78d.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 4",
+   "after": "A man with a blurred face hands a dark box to a boy in white clothing.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "5e795e94-180e-c98a-583e-5453b79de7e9",
+   "path": "/media/2026/5e795e94-180e-c98a-583e-5453b79de7e9.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 5",
+   "after": "A white bag tied with a blue ribbon and an Eid Mubarak card.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "60aa66e9-4254-4ef2-4ff0-500ec1ecc531",
+   "path": "/media/2026/60aa66e9-4254-4ef2-4ff0-500ec1ecc531.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 7",
+   "after": "A man hands a gift hamper to a child in a room with bookshelves while seated people look on; faces are blurred where visible.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "61d1b0de-16f5-9712-e3ea-ba17ca01adf1",
+   "path": "/media/2026/61d1b0de-16f5-9712-e3ea-ba17ca01adf1.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2020"
+   ],
+   "before": "Eid Kits 2020 — selected programme photograph 3",
+   "after": "Groceries laid out on a table: rice, flour, nuts, milk cartons, vermicelli and spices.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "637fc799-0055-031f-cb9b-f99d8626173b",
+   "path": "/media/2026/637fc799-0055-031f-cb9b-f99d8626173b.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2024"
+   ],
+   "before": "dates distribution 2024 — selected programme photograph 2",
+   "after": "Three children in white clothing seated on the floor behind boxes of Original Kimia Dates; faces are blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "648ab84d-c385-4f63-6ef2-0b2453760d83",
+   "path": "/media/2026/648ab84d-c385-4f63-6ef2-0b2453760d83.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 7",
+   "after": "A man with a blurred face takes a dark box from a youth in white clothing.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "66f9bd08-0792-b604-d22f-39c22bc73d40",
+   "path": "/media/2026/66f9bd08-0792-b604-d22f-39c22bc73d40.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 8",
+   "after": "Cartons and bags stacked on a truck at night.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "67095256-f7b3-cb82-bde9-b2e005079808",
+   "path": "/media/2026/67095256-f7b3-cb82-bde9-b2e005079808.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2021"
+   ],
+   "before": "Eid Kits 2021 — selected programme photograph 5",
+   "after": "Groceries laid out on a counter: flour, rice, cooking oil, dried fruit, spices and onions.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "674e24d0-f4ea-e4be-f18c-ee939118f136",
+   "path": "/media/2026/674e24d0-f4ea-e4be-f18c-ee939118f136.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 3",
+   "after": "Containers of meat packed in an insulated box, with a hand reaching in.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "682cd3bb-409f-104d-a3e5-8b75dc3fcd90",
+   "path": "/media/2026/682cd3bb-409f-104d-a3e5-8b75dc3fcd90.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 11",
+   "after": "Sheep and goats packed together in the back of a truck.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "69a4cb9c-a95e-6bb5-f4ac-9b07f14b600c",
+   "path": "/media/2026/69a4cb9c-a95e-6bb5-f4ac-9b07f14b600c.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 7",
+   "after": "Large white gift bags with green ribbons and Eid Gift Kit tags, lined up on a floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "69c732c1-3ee6-2480-7ca8-7f3223133fc3",
+   "path": "/media/2026/69c732c1-3ee6-2480-7ca8-7f3223133fc3.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 6",
+   "after": "A white bag with an Amaana Foundation Eid Gift Kits 2024 tag and card.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "69e2f9c6-a3c8-a894-e786-04cc234b1c7d",
+   "path": "/media/2026/69e2f9c6-a3c8-a894-e786-04cc234b1c7d.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 7",
+   "after": "A child with a blurred face receives a patterned carry bag from an adult, with more bags stacked beside them.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "6dc49977-0dca-6371-7dd2-bc0d7af03174",
+   "path": "/media/2026/6dc49977-0dca-6371-7dd2-bc0d7af03174.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 7",
+   "after": "A woven basket of groceries and spices, including milk cartons and chilli and turmeric powder, with rupee notes tucked in.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "6ef28aaa-f398-30c5-1f52-d65720c2b864",
+   "path": "/media/2026/6ef28aaa-f398-30c5-1f52-d65720c2b864.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief",
+    "/programmes/seasonal-relief"
+   ],
+   "before": "winter relief — selected programme photograph 1",
+   "after": "A boy in white clothing holds a patterned carry bag; faces are blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "719b5702-6a99-7b2c-1299-d51cb17cf9b9",
+   "path": "/media/2026/719b5702-6a99-7b2c-1299-d51cb17cf9b9.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 2",
+   "after": "A container of meat with a printed Meat Distribution Drive 2025 label.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "731c8025-9fa7-00d5-106a-eae2cfe933d4",
+   "path": "/media/2026/731c8025-9fa7-00d5-106a-eae2cfe933d4.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2020"
+   ],
+   "before": "Eid Kits 2020 — selected programme photograph 2",
+   "after": "A white bag with a tag reading Eid 2020 Gift Kits, among other tied bags.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "73e5a507-2dd2-8e69-6c33-18004a5ed2a5",
+   "path": "/media/2026/73e5a507-2dd2-8e69-6c33-18004a5ed2a5.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution",
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 1",
+   "after": "A small child with a blurred face stands beside stacked yellow boxes of Original Kimia Dates.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "75b06f3d-62bc-496a-f245-e045f57c55ac",
+   "path": "/media/2026/75b06f3d-62bc-496a-f245-e045f57c55ac.jpg",
+   "status": "corrected",
+   "pages": [
+    "/appeals",
+    "/our-work/auto-rickshaw-livelihood-support",
+    "/programmes/medical-financial-relief"
+   ],
+   "before": "auto rickshaw livelihood support — selected programme photograph 1",
+   "after": "A new yellow auto rickshaw parked outside a house, with cartons on top and a blue bag on the seat.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "75c49607-1c8f-dbcd-a439-d7016fef6e39",
+   "path": "/media/2026/75c49607-1c8f-dbcd-a439-d7016fef6e39.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 10",
+   "after": "A person in a long white garment receives a patterned carry bag; the face is blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "76f05953-3d4d-3b2d-c70a-110fe0e77ab3",
+   "path": "/media/2026/76f05953-3d4d-3b2d-c70a-110fe0e77ab3.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2025"
+   ],
+   "before": "dates distribution 2025 — selected programme photograph 3",
+   "after": "A stack of yellow boxes of Original Kimia Dates on a floral carpet, with a tub of dates on top.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "775c7d26-66e8-79cb-4761-f9af70998e5d",
+   "path": "/media/2026/775c7d26-66e8-79cb-4761-f9af70998e5d.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 6",
+   "after": "A man hands a gift to a boy in a room with bookshelves while seated people look on; faces are blurred where visible.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "78514063-c9ea-9e77-ddff-07a8a8cdc020",
+   "path": "/media/2026/78514063-c9ea-9e77-ddff-07a8a8cdc020.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 4",
+   "after": "White bags tied with black ribbon, with an Eid Mubarak tag in front.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "7a47acb6-7f4b-0ebb-a724-70da75516cbe",
+   "path": "/media/2026/7a47acb6-7f4b-0ebb-a724-70da75516cbe.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2021"
+   ],
+   "before": "Eid Kits 2021 — selected programme photograph 1",
+   "after": "A white bag tied with a blue ribbon and a green Eid Mubarak tag.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "7cc64ae4-cbea-2005-06cf-a83c83633bc9",
+   "path": "/media/2026/7cc64ae4-cbea-2005-06cf-a83c83633bc9.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 6",
+   "after": "A man with a blurred face gives a box to a boy in white clothing, with boxes of dates on the floor between them.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "7d531554-d74e-befd-badc-f27b003bfef7",
+   "path": "/media/2026/7d531554-d74e-befd-badc-f27b003bfef7.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 7",
+   "after": "Large white bags tied with blue and gold ribbons, loaded in the back of a car.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "7d7c5d8d-8934-202b-50b2-0bcfb79830a9",
+   "path": "/media/2026/7d7c5d8d-8934-202b-50b2-0bcfb79830a9.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 10",
+   "after": "Many clear bags of groceries stacked on the floor of a room, with cartons against the wall.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "7dc7f866-42a7-0f70-3168-9f53a9384dc1",
+   "path": "/media/2026/7dc7f866-42a7-0f70-3168-9f53a9384dc1.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 2",
+   "after": "White bags printed with the Amaana Foundation logo and tied with black ribbon.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "7e8451fe-c3d4-f82a-189f-ac8e49f11407",
+   "path": "/media/2026/7e8451fe-c3d4-f82a-189f-ac8e49f11407.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 4",
+   "after": "Rows of clear containers with printed Amaana distribution-drive labels.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "7f314cb4-1192-08d0-ca6e-e9aedaf4b34f",
+   "path": "/media/2026/7f314cb4-1192-08d0-ca6e-e9aedaf4b34f.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 1",
+   "after": "Many white bags tied with black ribbons, some printed with the Amaana Foundation logo.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "82343814-ddd0-92ff-71fb-44721e5d5644",
+   "path": "/media/2026/82343814-ddd0-92ff-71fb-44721e5d5644.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2020"
+   ],
+   "before": "Eid Kits 2020 — selected programme photograph 6",
+   "after": "White bags tied at the top, arranged in rows on a patterned carpet.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "844d2596-485c-78dc-03e2-04d3377ac8e1",
+   "path": "/media/2026/844d2596-485c-78dc-03e2-04d3377ac8e1.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2021"
+   ],
+   "before": "Eid Kits 2021 — selected programme photograph 3",
+   "after": "Close view of white bags tied with coloured ribbons and small tags.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "86bb8d2e-bfa4-43b8-d782-4d6eb4271dfb",
+   "path": "/media/2026/86bb8d2e-bfa4-43b8-d782-4d6eb4271dfb.png",
+   "status": "retained",
+   "pages": [
+    "/appeals",
+    "/our-work/emergency-neonatal-medical-aid",
+    "/programmes/medical-financial-relief"
+   ],
+   "before": "Cash handed over to the family.",
+   "after": "Cash handed over to the family.",
+   "reason": "Owner-written alt text is accurate for the image; kept. Rendered as empty alt where the visible caption repeats it (render-time rule).",
+   "renderedAs": "empty alt: the visible caption repeats it"
+  },
+  {
+   "assetKey": "86c6a02f-63bf-ab26-3c1a-3cec85065f6b",
+   "path": "/media/2026/86c6a02f-63bf-ab26-3c1a-3cec85065f6b.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 5",
+   "after": "A white bag tied with a gold and white card attached.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "8c9dbce7-aea7-8c5e-9774-a085c2f1f9d2",
+   "path": "/media/2026/8c9dbce7-aea7-8c5e-9774-a085c2f1f9d2.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 9",
+   "after": "Neat rows of white bags tied with pale yellow ribbons.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "8cd611d1-cc1b-81e5-497a-cd7c4e6e5bcc",
+   "path": "/media/2026/8cd611d1-cc1b-81e5-497a-cd7c4e6e5bcc.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 8",
+   "after": "Raw meat portions packed in clear containers with white lids.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "8decd9ac-91f6-493b-364f-944f97acda81",
+   "path": "/media/2026/8decd9ac-91f6-493b-364f-944f97acda81.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 6",
+   "after": "A man with a blurred face hands a dark box to a youth in white clothing.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "9308a14c-05c4-fb6e-aa55-a2cf7a5aaf09",
+   "path": "/media/2026/9308a14c-05c4-fb6e-aa55-a2cf7a5aaf09.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 5",
+   "after": "Rows of patterned carry bags holding folded blankets.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "931f30e6-c66b-9961-943b-a00b37fd015b",
+   "path": "/media/2026/931f30e6-c66b-9961-943b-a00b37fd015b.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 8",
+   "after": "A man with a blurred face carries a sack across a hall with a wet floor while others stand behind him.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "9395f8b9-fdf2-8735-c4f8-0ccf6d015464",
+   "path": "/media/2026/9395f8b9-fdf2-8735-c4f8-0ccf6d015464.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 7",
+   "after": "A person in a hairnet and gloves weighs portions of meat on a scale beside a large vessel.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "93a10aff-cc20-6b07-2029-9d32b3b0d4e3",
+   "path": "/media/2026/93a10aff-cc20-6b07-2029-9d32b3b0d4e3.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 6",
+   "after": "A white bag with a gold ribbon label reading Eid Gift Kits 2022 and a small tag.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "96c68fc0-00f2-8088-5b24-2b39b0e09100",
+   "path": "/media/2026/96c68fc0-00f2-8088-5b24-2b39b0e09100.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2021"
+   ],
+   "before": "Eid Kits 2021 — selected programme photograph 7",
+   "after": "A white bag tied at the top with a tag reading Eid 2021 Gift Kits.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "993cfc27-4ef4-a3a4-b6f6-5b7f6f32df51",
+   "path": "/media/2026/993cfc27-4ef4-a3a4-b6f6-5b7f6f32df51.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2025"
+   ],
+   "before": "dates distribution 2025 — selected programme photograph 4",
+   "after": "A tub of dates with an Amaana Foundation Ramadan Mubarak label, on a table in front of a box of dates.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "99bc6c98-7ae2-bde3-4580-8916bec6d375",
+   "path": "/media/2026/99bc6c98-7ae2-bde3-4580-8916bec6d375.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 8",
+   "after": "A basket of groceries and spices resting among rows of white bags tied with green ribbon.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "99c3adb4-2254-c68f-fc64-9ff5fd85ce4f",
+   "path": "/media/2026/99c3adb4-2254-c68f-fc64-9ff5fd85ce4f.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 9",
+   "after": "Trays of dates with Amaana Foundation Ramadan Mubarak labels, beside a cardboard box.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "9ae5117e-a3f9-f4d4-e116-8462fb6e9375",
+   "path": "/media/2026/9ae5117e-a3f9-f4d4-e116-8462fb6e9375.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 3",
+   "after": "A man with a blurred face carries a sack through a hall with a wet floor while others stand behind him.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "9be31715-353d-1445-0825-6ff397cde1eb",
+   "path": "/media/2026/9be31715-353d-1445-0825-6ff397cde1eb.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 3",
+   "after": "A room filled with a large pile of clear bags of groceries, with a television on the wall.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "a064bb3b-4412-90d8-7945-cdad81ec3cac",
+   "path": "/media/2026/a064bb3b-4412-90d8-7945-cdad81ec3cac.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 5",
+   "after": "A man with a blurred face hands a dark box to a boy whose face is also blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "a1de8288-a366-79a2-e056-60da37f8a810",
+   "path": "/media/2026/a1de8288-a366-79a2-e056-60da37f8a810.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2026",
+    "/programmes/ramadan-eid"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 1",
+   "after": "A woven basket of groceries including milk cartons, rice, flour and onions, on a marble floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "a54f701e-9f46-0b09-fa9d-bed2e3510d77",
+   "path": "/media/2026/a54f701e-9f46-0b09-fa9d-bed2e3510d77.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 7",
+   "after": "A man with a blurred face carries a sack on his shoulder past piles of sacks and cartons in a hall.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "a5bad83d-7af2-317c-aac8-9fcff6653e8e",
+   "path": "/media/2026/a5bad83d-7af2-317c-aac8-9fcff6653e8e.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 4",
+   "after": "A blue plastic basket holding notebooks, stationery and a clipboard, in front of rows of wrapped stationery kits.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "a75aa468-760d-c9d0-f837-41edabc390e3",
+   "path": "/media/2026/a75aa468-760d-c9d0-f837-41edabc390e3.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 5",
+   "after": "A man in white with a blurred face sits on sacks in a hall with a wet floor while others carry bags behind him.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "a91d0f07-05e8-e82c-8b91-cd02f57ed88b",
+   "path": "/media/2026/a91d0f07-05e8-e82c-8b91-cd02f57ed88b.jpg",
+   "status": "corrected",
+   "pages": [
+    "/about",
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2020"
+   ],
+   "before": "Eid Kits 2020 — selected programme photograph 1",
+   "after": "A white bag tied with a red and white ribbon, with Eid 2020 Gift Kits and Eid Mubarak tags.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "aa5bb3e3-f8f8-d74a-864d-16dbe46d8e5e",
+   "path": "/media/2026/aa5bb3e3-f8f8-d74a-864d-16dbe46d8e5e.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 2",
+   "after": "A man with a blurred face hands a small box to a child whose face is also blurred, with cartons stacked beside them.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "aba99820-5384-02ee-64b2-9c70369f53f5",
+   "path": "/media/2026/aba99820-5384-02ee-64b2-9c70369f53f5.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2024"
+   ],
+   "before": "Eid Kits 2024 — selected programme photograph 5",
+   "after": "A white bag printed with the Amaana Foundation logo and tied with black ribbon.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "af2a62ad-478d-7f03-1c83-4bf5ca657351",
+   "path": "/media/2026/af2a62ad-478d-7f03-1c83-4bf5ca657351.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 10",
+   "after": "Containers of meat arranged in front of a Meat Distribution Drive 2025 banner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "af7ae43b-81a7-713e-50b8-4afa18dc9ff6",
+   "path": "/media/2026/af7ae43b-81a7-713e-50b8-4afa18dc9ff6.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/jewellery-loan-intervention"
+   ],
+   "before": "jewellery loan intervention — selected programme photograph 4",
+   "after": "People at a glass-topped counter handle banknotes and pink and yellow paper slips.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "afaf50b5-0283-ae8a-b0cc-46abe4212a2c",
+   "path": "/media/2026/afaf50b5-0283-ae8a-b0cc-46abe4212a2c.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2023"
+   ],
+   "before": "Eid Kits 2023 — selected programme photograph 1",
+   "after": "Dozens of white bags tied with yellow ribbons, arranged in rows on a floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "b1265f4d-3f66-360b-a044-bd106e0d3e65",
+   "path": "/media/2026/b1265f4d-3f66-360b-a044-bd106e0d3e65.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 4",
+   "after": "A white bag with an Eid Gift Kits 2025 tag in front of an Eid Kits Distribution banner and many more bags.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "b248813a-eb72-4c47-332e-34f944a82559",
+   "path": "/media/2026/b248813a-eb72-4c47-332e-34f944a82559.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution",
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 1",
+   "after": "Containers of meat arranged in front of a Meat Distribution Drive 2025 banner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "b4d76caf-f717-2e56-6e05-9e7020d5437a",
+   "path": "/media/2026/b4d76caf-f717-2e56-6e05-9e7020d5437a.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits",
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 1",
+   "after": "A pile of packed grocery bags in front of an Amaana Eid Kits Distribution banner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "b6c52263-1ff1-f6c7-c672-bdf610fe03d3",
+   "path": "/media/2026/b6c52263-1ff1-f6c7-c672-bdf610fe03d3.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 2",
+   "after": "A container of meat with a printed Meat Distribution Drive 2026 label.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "ba9166f9-a202-239d-63d6-3828df82caf9",
+   "path": "/media/2026/ba9166f9-a202-239d-63d6-3828df82caf9.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 8",
+   "after": "A child in a white garment, seen from the side with a blurred face, holds a patterned carry bag while others stand behind.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "bcbe4353-0c69-6a47-eba3-4f38cfc3cf90",
+   "path": "/media/2026/bcbe4353-0c69-6a47-eba3-4f38cfc3cf90.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2026"
+   ],
+   "before": "dates distribution 2026 — selected programme photograph 3",
+   "after": "Two men in white clothing exchange a dark box in a room; one face is blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "be0f55bf-abd1-8029-b4c5-7c7c1f1ad9c4",
+   "path": "/media/2026/be0f55bf-abd1-8029-b4c5-7c7c1f1ad9c4.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 5",
+   "after": "Two men stand beside a hung animal carcass in a room with a red carpet and green netting.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "be2db7e9-573e-547a-4694-e34f071fa312",
+   "path": "/media/2026/be2db7e9-573e-547a-4694-e34f071fa312.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 3",
+   "after": "White sacks and bags piled on a truck with a blue tarpaulin.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "c26da9c8-5913-f86e-8317-eacfa49a6227",
+   "path": "/media/2026/c26da9c8-5913-f86e-8317-eacfa49a6227.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/auto-rickshaw-livelihood-support"
+   ],
+   "before": "auto rickshaw livelihood support — selected programme photograph 3",
+   "after": "A yellow auto rickshaw with cartons on its roof, parked outside a house with an Amaana sign.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "c44cc899-7312-f7a0-bf43-fcff4ea8d91d",
+   "path": "/media/2026/c44cc899-7312-f7a0-bf43-fcff4ea8d91d.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 5",
+   "after": "A white bag printed with the Amaana Foundation logo, tied with a blue ribbon and tag.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "c866cb2d-ba50-ca0b-7eb1-b888aecb50e3",
+   "path": "/media/2026/c866cb2d-ba50-ca0b-7eb1-b888aecb50e3.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 3",
+   "after": "A white bag printed with the Amaana Foundation logo on a pile of bags, in front of an Eid Kits Distribution banner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "c8d4650e-33b8-43ce-6dbd-bbcda57a46a5",
+   "path": "/media/2026/c8d4650e-33b8-43ce-6dbd-bbcda57a46a5.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 2",
+   "after": "Rows of exercise books and stationery sets lined up on a floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "c934d1a0-f258-9200-a6ac-746252b8fc11",
+   "path": "/media/2026/c934d1a0-f258-9200-a6ac-746252b8fc11.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 12",
+   "after": "A boy in white clothing with a blurred face holds a patterned carry bag while two men stand beside him.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "c9b41f4f-49e1-9a1e-bb7a-a4e18a999ec8",
+   "path": "/media/2026/c9b41f4f-49e1-9a1e-bb7a-a4e18a999ec8.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 10",
+   "after": "A small truck loaded with white sacks, parked on a street with a charity sign on its side.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "cee61339-e255-f163-5bd7-f4e2aa2cf2ef",
+   "path": "/media/2026/cee61339-e255-f163-5bd7-f4e2aa2cf2ef.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 5",
+   "after": "Two men with blurred faces exchange a small box, with folded blankets on the floor beside them.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "d1fc91dc-fcdf-8d45-1a72-4080954d6432",
+   "path": "/media/2026/d1fc91dc-fcdf-8d45-1a72-4080954d6432.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/auto-rickshaw-livelihood-support"
+   ],
+   "before": "auto rickshaw livelihood support — selected programme photograph 2",
+   "after": "A man in a face mask stands beside a yellow auto rickshaw outside a house.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "d393bffa-bc6c-978d-2897-a5840f37cb53",
+   "path": "/media/2026/d393bffa-bc6c-978d-2897-a5840f37cb53.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2020"
+   ],
+   "before": "Eid Kits 2020 — selected programme photograph 4",
+   "after": "A white bag with Eid 2020 Gift Kits and Eid Mubarak tags.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "d444c9ac-d662-82e5-f6fb-703d38875c45",
+   "path": "/media/2026/d444c9ac-d662-82e5-f6fb-703d38875c45.jpg",
+   "status": "retained",
+   "pages": [
+    "/appeals",
+    "/our-work/severe-burn-treatment-support",
+    "/programmes/medical-financial-relief"
+   ],
+   "before": "Cash handed over to the family.",
+   "after": "Cash handed over to the family.",
+   "reason": "Owner-written alt text is accurate for the image; kept. Rendered as empty alt where the visible caption repeats it (render-time rule).",
+   "renderedAs": "empty alt: the visible caption repeats it"
+  },
+  {
+   "assetKey": "d9c311cf-8319-8c74-d8a2-a0a8d67da7fe",
+   "path": "/media/2026/d9c311cf-8319-8c74-d8a2-a0a8d67da7fe.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 2",
+   "after": "A man holds a patterned carry bag beside a woman in black clothing, with more bags on the floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "dad9574d-0517-7403-3f49-737df447f419",
+   "path": "/media/2026/dad9574d-0517-7403-3f49-737df447f419.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 5",
+   "after": "Gloved hands weigh a container of meat on a digital scale.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "db5d337c-30b5-a005-ebe9-6dc5a12439a6",
+   "path": "/media/2026/db5d337c-30b5-a005-ebe9-6dc5a12439a6.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2025"
+   ],
+   "before": "dates distribution 2025 — selected programme photograph 2",
+   "after": "Four tubs of dates with Amaana Foundation Ramadan Mubarak labels, packed in a cardboard box.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "dbab27ea-5a0d-f6eb-2f92-43b9baef2a9c",
+   "path": "/media/2026/dbab27ea-5a0d-f6eb-2f92-43b9baef2a9c.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 11",
+   "after": "Many clear bags of groceries on the floor of a room, with cartons in the corner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "dcd3141b-56b8-7b0c-7d7c-6afeb4374b27",
+   "path": "/media/2026/dcd3141b-56b8-7b0c-7d7c-6afeb4374b27.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 9",
+   "after": "A man with a blurred face hands boxes to a child in a white garment, with cartons stacked beside them.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "de1ade06-1956-4cd2-ba4a-ce42a1668347",
+   "path": "/media/2026/de1ade06-1956-4cd2-ba4a-ce42a1668347.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2026"
+   ],
+   "before": "qurbani meat distribution 2026 — selected programme photograph 6",
+   "after": "Pieces of meat in a large steel vessel and a clear container, with a hand at the edge of the frame.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "de90f795-fd7e-997b-d046-28b10b975d3d",
+   "path": "/media/2026/de90f795-fd7e-997b-d046-28b10b975d3d.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 6",
+   "after": "A wooden crate of groceries including milk, rice, flour, oil, salt, tea and spices, with an Amaana Eid Mubarak card.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "decff651-9c5b-7fda-f549-6069e8aeb135",
+   "path": "/media/2026/decff651-9c5b-7fda-f549-6069e8aeb135.png",
+   "status": "ambiguous",
+   "pages": [
+    "/appeals",
+    "/our-work/aliza-critical-care-support",
+    "/programmes/medical-financial-relief"
+   ],
+   "before": "Cheque handed over to the family.",
+   "after": "Cheque handed over to the family.",
+   "reason": "Image shows a hospital payment screen and a cheque with a rupee amount and bank details. Owner wording kept; owner to confirm the figure is verified and publishable.",
+   "renderedAs": "empty alt: the visible caption repeats it"
+  },
+  {
+   "assetKey": "df0a8d2e-986f-cab8-d3e3-97c81c4a2e17",
+   "path": "/media/2026/df0a8d2e-986f-cab8-d3e3-97c81c4a2e17.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 8",
+   "after": "A man hands a gift hamper to a woman in black while seated people look on, in a room with bookshelves; faces are blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "dfce4270-4872-befa-3bc9-0ba4cb385882",
+   "path": "/media/2026/dfce4270-4872-befa-3bc9-0ba4cb385882.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 4",
+   "after": "A Meat Distribution Drive banner above a table of packed meat containers, beside an air cooler.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "e229fbd6-a895-e53b-f153-6efc81e73725",
+   "path": "/media/2026/e229fbd6-a895-e53b-f153-6efc81e73725.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2021"
+   ],
+   "before": "Eid Kits 2021 — selected programme photograph 6",
+   "after": "A white bag with a green and gold tag reading Eid 2021 Gift Kits and Eid Mubarak.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "e262684d-be6c-c43b-c3be-3c9a4ce7dba8",
+   "path": "/media/2026/e262684d-be6c-c43b-c3be-3c9a4ce7dba8.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 7",
+   "after": "Rows of white packed bags in front of an Eid Kits Distribution banner.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "e2b5a053-356b-f8d4-85fc-41a3a82a29fb",
+   "path": "/media/2026/e2b5a053-356b-f8d4-85fc-41a3a82a29fb.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 13",
+   "after": "Groceries and household items laid out on a patterned rug, including flour, rice, oil, soap, toothbrushes and steel plates.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "e4f5ef52-b097-e40c-a2c2-6a0b24177e4e",
+   "path": "/media/2026/e4f5ef52-b097-e40c-a2c2-6a0b24177e4e.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 3",
+   "after": "A person in dark clothing with a blurred face holds a patterned carry bag while others sit on the floor behind.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "e50acd62-ca77-8c18-8c67-c067b4fc5538",
+   "path": "/media/2026/e50acd62-ca77-8c18-8c67-c067b4fc5538.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2022"
+   ],
+   "before": "Eid Kits 2022 — selected programme photograph 9",
+   "after": "A hamper of flour, oil, spices and vegetables beside a plate of food and a small gift card.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "ece606ef-a951-e8a5-5318-9c7d60b08542",
+   "path": "/media/2026/ece606ef-a951-e8a5-5318-9c7d60b08542.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 6",
+   "after": "People in a hall with a wet floor carry sacks; faces are blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "ef5d7dd1-21c2-8d0c-8007-0e72fcc4c8ce",
+   "path": "/media/2026/ef5d7dd1-21c2-8d0c-8007-0e72fcc4c8ce.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 4",
+   "after": "White bags printed with the Amaana Foundation logo and an Eid Gift Kits 2026 label, on a floor.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "f21b7aa5-688e-e5e2-2b61-ceec08b853d8",
+   "path": "/media/2026/f21b7aa5-688e-e5e2-2b61-ceec08b853d8.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/qurbani-meat-distribution-2025"
+   ],
+   "before": "qurbani meat distribution 2025 — selected programme photograph 9",
+   "after": "A container of meat with a printed Meat Distribution Drive 2025 label.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "f40970e0-b780-1b9e-72fe-8ba53a47d686",
+   "path": "/media/2026/f40970e0-b780-1b9e-72fe-8ba53a47d686.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2021"
+   ],
+   "before": "Eid Kits 2021 — selected programme photograph 2",
+   "after": "Groceries, dried fruit and snacks laid out on white bags, with a small greeting card.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "f8919e71-3565-fbaa-b596-538fcd25afb5",
+   "path": "/media/2026/f8919e71-3565-fbaa-b596-538fcd25afb5.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2024"
+   ],
+   "before": "dates distribution 2024 — selected programme photograph 4",
+   "after": "Hands holding a white box labelled Kimia Dates over a floral-patterned cloth.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "f8b9f5e3-8be4-b8e7-91c3-c2b4aa03ba33",
+   "path": "/media/2026/f8b9f5e3-8be4-b8e7-91c3-c2b4aa03ba33.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2025"
+   ],
+   "before": "Eid Kits 2025 — selected programme photograph 8",
+   "after": "White bags tied with blue ribbons, loaded in the back of a pickup truck.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "f9221333-dcaa-02a8-7931-bbdebfbfea92",
+   "path": "/media/2026/f9221333-dcaa-02a8-7931-bbdebfbfea92.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/winter-relief"
+   ],
+   "before": "winter relief — selected programme photograph 11",
+   "after": "A boy in white clothing holds a patterned carry bag; his face is blurred.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "fb209d3e-dbfb-242d-cfc6-475b14b0225a",
+   "path": "/media/2026/fb209d3e-dbfb-242d-cfc6-475b14b0225a.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/taleem-initiative-2025"
+   ],
+   "before": "taleem initiative 2025 — selected programme photograph 3",
+   "after": "Rows of wrapped stationery and school-supply kits tied with blue and gold ribbons.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "fdae65d8-2bc5-355f-c93a-185381b2db14",
+   "path": "/media/2026/fdae65d8-2bc5-355f-c93a-185381b2db14.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/hyderabad-flood-relief-2020"
+   ],
+   "before": "hyderabad flood relief 2020 — selected programme photograph 2",
+   "after": "A man with a blurred face carries a sack across a hall with a wet floor while others stand behind him.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "feed3659-4599-3406-bbe8-2149e0e27bca",
+   "path": "/media/2026/feed3659-4599-3406-bbe8-2149e0e27bca.jpg",
+   "status": "corrected",
+   "pages": [
+    "/our-work/eid-gift-kits-2026"
+   ],
+   "before": "Eid Kits 2026 — selected programme photograph 6",
+   "after": "A white bag tied with a gold ribbon and an Eid Mubarak card.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "ff4b526a-ab72-1afa-4435-235701693f89",
+   "path": "/media/2026/ff4b526a-ab72-1afa-4435-235701693f89.png",
+   "status": "corrected",
+   "pages": [
+    "/our-work/dates-distribution-2023"
+   ],
+   "before": "dates distribution 2023 — selected programme photograph 4",
+   "after": "A man with a blurred face hands a small box to a boy in white clothing, with other children beside them.",
+   "reason": "Replaced templated alt text with a description of what is visible; faces are blurred in the source, no names or circumstances inferred."
+  },
+  {
+   "assetKey": "/programme-artwork/dates-diagonal-v3.webp",
+   "path": "/programme-artwork/dates-diagonal-v3.webp",
+   "status": "reviewed",
+   "pages": [
+    "/our-work/dates-distribution"
+   ],
+   "before": "Photo collage showing Amaana Ramadan dates packages.",
+   "after": "Photo collage showing Amaana Ramadan dates packages.",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/programme-artwork/eid-diagonal-v3.webp",
+   "path": "/programme-artwork/eid-diagonal-v3.webp",
+   "status": "reviewed",
+   "pages": [
+    "/",
+    "/our-work/eid-gift-kits",
+    "/programmes/ramadan-eid"
+   ],
+   "before": "Photo collage of Amaana Eid Gift Kits prepared and packed for distribution.",
+   "after": "Photo collage of Amaana Eid Gift Kits prepared and packed for distribution.",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/programme-artwork/flood-diagonal-v3.webp",
+   "path": "/programme-artwork/flood-diagonal-v3.webp",
+   "status": "reviewed",
+   "pages": [
+    "/",
+    "/programmes/emergency-relief"
+   ],
+   "before": "Photo collage of the 2020 Hyderabad flood-relief response; original face blur retained.",
+   "after": "Photo collage of the 2020 Hyderabad flood-relief response; original face blur retained.",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/programme-artwork/qurbani-diagonal-v3.webp",
+   "path": "/programme-artwork/qurbani-diagonal-v3.webp",
+   "status": "reviewed",
+   "pages": [
+    "/our-work/qurbani-meat-distribution"
+   ],
+   "before": "Photo collage of labelled Qurbani meat boxes prepared for distribution.",
+   "after": "Photo collage of labelled Qurbani meat boxes prepared for distribution.",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/programme-artwork/taleem-diagonal-v3.webp",
+   "path": "/programme-artwork/taleem-diagonal-v3.webp",
+   "status": "reviewed",
+   "pages": [
+    "/",
+    "/our-work/taleem"
+   ],
+   "before": "Photo collage of learning materials and packaged education kits from Amaana Taleem.",
+   "after": "Photo collage of learning materials and packaged education kits from Amaana Taleem.",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  },
+  {
+   "assetKey": "/programme-artwork/winter-diagonal-v3.webp",
+   "path": "/programme-artwork/winter-diagonal-v3.webp",
+   "status": "reviewed",
+   "pages": [
+    "/",
+    "/programmes/seasonal-relief"
+   ],
+   "before": "Photo collage of winter essentials packed for Amaana's seasonal relief programme.",
+   "after": "Photo collage of winter essentials packed for Amaana's seasonal relief programme.",
+   "reason": "Repository artwork with a descriptive alt; the home programme-card instances now render empty alt because the card link carries the text."
+  }
+ ],
+ "notes": [
+  "status: corrected = templated alt replaced; retained = owner-written alt kept; ambiguous = needs owner review of the image content; blocked = privacy decision needed on the image itself; reviewed = repository artwork, no database change.",
+  "Only corrected and blocked records are applied by scripts/apply-media-alt-text.mjs (dry run by default; each update runs only while the stored alt text still equals `before`).",
+  "Decorative handling is render-time: PublicMedia emits alt=\"\" when the caption repeats the alt text; the database value must stay non-empty because public queries filter altText <> ''.",
+  "Images were viewed from the public site on the reviewer machine; nothing was uploaded to an external service."
+ ]
+}
