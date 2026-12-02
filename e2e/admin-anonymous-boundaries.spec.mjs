@@ -15,6 +15,7 @@ const protectedAdminSurfaces = [
   "/admin/media",
   "/admin/team",
   "/admin/notifications",
+  "/admin/performance",
   "/admin/requests",
   "/admin/requests/not-a-real-id",
   "/admin/retention",
