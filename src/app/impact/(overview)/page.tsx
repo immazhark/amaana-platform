@@ -100,7 +100,7 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
               {thumbnail ? <div className="v2-impact-tile-media" aria-hidden="true"><PublicMedia asset={thumbnail} /></div> : null}
               <div className="v2-impact-tile-shade" aria-hidden="true" />
               <span className="v2-impact-tile-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <div className="v2-impact-tile-copy"><small>{item.cause.title}</small>{outcome ? <strong>{outcome.value}</strong> : null}<span>{outcome?.label ?? item.title}</span><h3>{item.title}</h3></div>
+              <div className="v2-impact-tile-copy"><small>{item.cause.title}</small>{" "}{outcome ? <strong>{outcome.value}</strong> : null}{" "}<span>{outcome?.label ?? item.title}</span>{" "}<h3>{item.title}</h3></div>
               <span className="v2-impact-tile-action" aria-hidden="true">Explore impact ↗</span>
             </Link>;
           })}</div> : <div className="v2-reminder v2-light-reminder"><span className="v2-reminder-label">Impact updates</span><h3>{filtered.active ? "No published initiative outcomes match these filters." : "No initiative outcomes are published here yet."}</h3><p>{filtered.active ? "Choose a published programme or clear the filter to explore all documented outcomes." : "Outcomes will appear here when they are ready to share."}</p></div>}
