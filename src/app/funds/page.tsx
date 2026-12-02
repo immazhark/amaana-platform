@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: "Our Funds",
   description,
   alternates: { canonical: "/funds" },
-  openGraph: { type: "website", url: "/funds", title: "Our Funds | Amaana Foundation", description },
+  openGraph: { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }], type: "website", url: "/funds", title: "Our Funds | Amaana Foundation", description },
 };
 
 // Figures and the activation switch are rechecked on every request.

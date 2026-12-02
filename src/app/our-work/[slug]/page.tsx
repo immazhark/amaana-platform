@@ -23,6 +23,7 @@ import { isAppealOpenForDonations } from "@/lib/appeals";
 import { openGraphShareImages, twitterShareImages } from "@/lib/social-share-media";
 import { canExposePublicAppeal } from "@/lib/public-environment";
 import { legacyOurWorkRoute } from "@/lib/our-work-routing";
+import { seoTitle } from "@/lib/seo-title";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     if (!category) return { title: "Initiative not found" };
     const canonical = legacyRoute.destination;
     return {
-      title: category.title,
+      title: seoTitle(category.title),
       description: metaDescription(category.summary),
       alternates: { canonical },
       openGraph: {
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
     const canonical = legacyRoute.destination;
     return {
-      title: programme.title,
+      title: seoTitle(programme.title),
       description: metaDescription(programme.summary),
       alternates: { canonical },
       openGraph: {
@@ -94,7 +95,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonical = `/our-work/${initiative.slug}`;
   const identity = selectIdentityPublicImage(initiative.mediaAssets);
   const leadImage = identity ? resolvePublicMediaUrl(identity) ?? undefined : undefined;
-  return { title: initiative.title, description: metaDescription(initiative.summary), alternates: { canonical }, openGraph: { type: "article", url: canonical, title: `${initiative.title} | Amaana Foundation`, description: metaDescription(initiative.summary), images: openGraphShareImages(leadImage, identity?.altText ?? initiative.title) }, twitter: { card: "summary_large_image", title: `${initiative.title} | Amaana Foundation`, description: metaDescription(initiative.summary), images: twitterShareImages(leadImage) } };
+  return { title: seoTitle(initiative.title), description: metaDescription(initiative.summary), alternates: { canonical }, openGraph: { type: "article", url: canonical, title: `${initiative.title} | Amaana Foundation`, description: metaDescription(initiative.summary), images: openGraphShareImages(leadImage, identity?.altText ?? initiative.title) }, twitter: { card: "summary_large_image", title: `${initiative.title} | Amaana Foundation`, description: metaDescription(initiative.summary), images: twitterShareImages(leadImage) } };
 }
 
 export default async function InitiativePage({ params }: { params: Promise<{ slug: string }> }) {

@@ -4,7 +4,7 @@ import { verificationCopy } from '@/lib/organization-copy';
 import { VerificationFaq } from "@/components/verification-faq";
 
 export const metadata = {
-  title: verificationCopy.title,
+  title: "How We Verify",
   description: metaDescription(verificationCopy.intro),
   alternates: { canonical: '/how-we-verify' },
   openGraph: { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Amaana Foundation" }], type: 'website', url: '/how-we-verify', title: `${verificationCopy.title} | Amaana Foundation`, description: metaDescription(verificationCopy.intro) },

@@ -47,4 +47,13 @@ describe("per-payment confirmation allowance", () => {
     expect(await enforceConfirmationRateLimit("order_A")).toBe(true);
     expect(mocks.log).toHaveBeenCalledWith("donation.confirmation_ratelimit_unavailable");
   });
+
+  it("fails open, logged and without throwing, when only the slot write fails after a successful count", async () => {
+    mocks.count.mockResolvedValue(0);
+    mocks.create.mockRejectedValue(new Error("ledger write failed"));
+    await expect(enforceConfirmationRateLimit("order_A")).resolves.toBe(true);
+    expect(mocks.log).toHaveBeenCalledWith("donation.confirmation_ratelimit_unavailable");
+    // The log carries a fixed event name only: no order id, key or error text.
+    expect(JSON.stringify(mocks.log.mock.calls)).not.toMatch(/order_A|ledger write failed/);
+  });
 });

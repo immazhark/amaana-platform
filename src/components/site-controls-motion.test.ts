@@ -7,7 +7,6 @@ const selectors = [
   ".mobile-menu-secondary a:hover",
   ".af-support-cta:is(:hover,:focus-visible)",
   ".site-header .nav-donate:is(:hover,:focus-visible)",
-  ".amaana-live-cta:hover",
   ".amaana-companion-dock>button:hover",
   '.amaana-companion-dock>button[aria-expanded="true"]',
 ];

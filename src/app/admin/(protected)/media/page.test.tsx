@@ -30,7 +30,6 @@ vi.mock("@/lib/storage", () => ({
     baseUrlSecure: false,
   }),
 }));
-vi.mock("@/components/curated-gallery-importer", () => ({ CuratedGalleryImporter: () => null }));
 vi.mock("./actions", () => ({
   createMediaAsset: vi.fn(),
   deleteMediaAsset: vi.fn(),
