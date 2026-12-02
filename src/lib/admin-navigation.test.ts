@@ -42,9 +42,12 @@ describe("admin navigation visibility", () => {
       .toEqual([]);
   });
 
-  it("shows audit history only to the RBAC manager", () => {
+  it("shows audit history and visitor performance only to the RBAC manager", () => {
     expect(adminNavigationForPermissions(["rbac.manage"]))
-      .toEqual([{ permission: "rbac.manage", path: "/admin/audit", label: "Audit history" }]);
+      .toEqual([
+        { permission: "rbac.manage", path: "/admin/performance", label: "Visitor performance" },
+        { permission: "rbac.manage", path: "/admin/audit", label: "Audit history" },
+      ]);
   });
 
   it("keeps the canonical operations order for a full administrator", () => {
@@ -65,6 +68,7 @@ describe("admin navigation visibility", () => {
       "Donations",
       "Funds ledger",
       "Notification delivery",
+      "Visitor performance",
       "Audit history",
     ]);
   });
