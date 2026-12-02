@@ -6,7 +6,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Standing locks (unchanged):** domestic INR only, no FCRA claims; 12A/12AB provisional and 80G unresolved, so no tax-certificate language; verified figures only; donor and beneficiary privacy, synthetic test data only; official cream, blue and gold identity; never push to main; SHA-guarded merges after exact-head CI and the separate promotion check; finance-held PRs #684 and #845 untouched. Auth, payment, webhook, schema, secret, CSP, cron, recipient messaging and production changes need scoped owner approval; on 2 Dec 2026 the owner approved these generally, and each is still built design-first, additive and switched off until its prerequisites exist.
 
-**Register state (2 Dec 2026):** 63 Completed, 56 Partial, 14 Not started, 8 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
+**Register state (2 Dec 2026):** 65 Completed, 57 Partial, 13 Not started, 6 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
 ## Running issues (not register rows)
 
@@ -44,7 +44,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | AF-R019 | Governance/muted/gold text contrast outside corrected surfaces; Policy | Partial | Measured clean (418 solid-background text elements pass; settled /funds clean). Close with evidence. |
 | AF-R025 | Overly tight multiline heading line heights | Partial | Fixed in #1290. Re-measure live, then close. |
 | AF-R043 | Homepage always-dynamic rendering / avoidable TTFB | Completed (closed) | Measured: homepage TTFB about 160 ms. Close; no change. |
-| AF-R044 | Footer cumulative layout shift | Implemented | Implemented; collect one real-visitor sample, then close. |
+| AF-R044 | Footer cumulative layout shift | Completed (closed) | Implemented; collect one real-visitor sample, then close. |
 | AF-R046 | Seed/master-content/category import N+1 operations | Implemented | Implemented; batch confirmed. Close after one DB-count check in CI. |
 | AF-R051 | Outdated browser/polyfill target | Implemented | Implemented; close with the build-output check. |
 | AF-R053 | Oversized WebP assets/mobile variants | Completed (closed) | Measured: phone hero about 12 KB. Close. |
@@ -142,7 +142,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | AF-R059 | Missing governed cascade layers | Not started | Cascade layers: one family done; continue only when touching those files. |
 | AF-R060 | Stacked duplicate donation stylesheet revisions; Appended reconciliati | Partial | Duplicate donation selectors; remove only with visual-parity proof, in a checkout-touching change. |
 | AF-R061 | Hard-coded colors outside canonical tokens | Partial | Hard-coded colours: migrate with each file touched. |
-| AF-R062 | Excessive important declarations | Not started | !important reduction: opportunistic. |
+| AF-R062 | Excessive important declarations | Partial | !important reduction: opportunistic. |
 | AF-R063 | Competing button/card/section/media systems | Partial | Competing component systems: opportunistic. |
 | AF-R065 | Missing Prettier formatting and check gate | Partial | Prettier gate: low value. |
 | AF-R066 | Incomplete Stylelint design-token/duplicate-selector governance | Partial | Extend Stylelint scope one module at a time as files are touched. |
