@@ -22,6 +22,7 @@ import { assignRequest, convertToAppeal, updateRequestWithFeedback } from "./act
 import { approveRequestAction, approveRequestWithFeedback, saveReviewProgressWithFeedback } from "./approval-actions";
 import { rejectRequestAction } from "./rejection-actions";
 import { AdminActionFeedbackForm } from "@/components/admin-action-feedback-form";
+import { reissueTrackingTokenAction } from "./tracking-actions";
 import { ApprovalSummary } from "./approval-summary";
 import { ApprovalCheckAnswers } from "@/components/approval-check-answers";
 import { RejectRequestForm } from "@/components/reject-request-form";
@@ -188,6 +189,15 @@ export default async function RequestDetailPage({ params, searchParams }: Props)
           <h2 id="private-documents-heading">Private documents</h2>
           {request.documents.length ? <ul className="document-list">{request.documents.map(document => <li key={document.id}><a href={`/admin/documents/${document.id}`} target="_blank" rel="noreferrer">{document.originalName}<span className="sr-only"> (opens in a new tab)</span></a><small>{document.mimeType} · {(document.sizeBytes / 1048576).toFixed(2)} MB</small></li>)}</ul> : <p className="muted">No documents were submitted.</p>}
         </section>
+
+        {canReject && <section className="card" aria-labelledby="tracking-token-heading">
+          <AdminActionFeedbackForm action={reissueTrackingTokenAction} className="form-grid">
+            <input type="hidden" name="requestId" value={request.id} />
+            <div className="field full"><h2 id="tracking-token-heading">Applicant tracking token</h2><p className="muted">If the applicant&apos;s tracking details were shared or lost, issue a new token. The old token stops working immediately. Share the new one only through a channel you have verified for this applicant, never in an unprotected message.</p></div>
+            <div className="field full"><label htmlFor="tracking-reason">Reason (kept in the audit trail)</label><textarea id="tracking-reason" name="reason" minLength={3} maxLength={300} required /></div>
+            <div className="field full"><button className="button" type="submit">Issue new tracking token</button></div>
+          </AdminActionFeedbackForm>
+        </section>}
 
         {rejection !== "unknown" && <section className="card" aria-labelledby="reject-heading">
           <h2 id="reject-heading">{rejection === "already_rejected" ? "Request rejected" : "Reject request"}</h2>
