@@ -30,6 +30,7 @@ export function StructuredData() {
           "https://www.instagram.com/amaanafoundation/",
           "https://www.facebook.com/amaanafoundation24/",
           "https://www.youtube.com/@amaanafoundation",
+          "https://www.google.com/maps?cid=10747041317484712790",
         ],
       },
       {
