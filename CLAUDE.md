@@ -17,6 +17,7 @@ Repository: `immazhark/amaana-platform`. `AGENTS.md` is the binding working agre
 ## Where state lives (plain references, not imports)
 - Active writer and current task: `docs/AI_ACTIVE_WORK.md` (canonical). Handoffs: `docs/AI_HANDOFF_LEDGER.md`. Compact startup context: `docs/07_CURRENT_STATE.md`.
 - Only one implementation writer. If another agent is `ACTIVE`, do not write to the repo without an explicit owner handoff. If the file and Git/PR state disagree, Git is the truth; fix the file.
+- Canonical facts (programme figures, Google/Bing/DARPAN/trust identifiers, tax-status wording and its open items): `docs/AMAANA_CANONICAL_FACTS.md`. Read it before asking the owner for any figure, profile or registration; do not re-ask what it records.
 - Read the AGENTS.md takeover list once at a real takeover, not per task.
 
 ## Verified commands (run from repo root; CI uses Node 22)
