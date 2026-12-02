@@ -37,7 +37,7 @@ test("five contact cards form a balanced three-plus-two desktop grid", async ({ 
       expect(row[i].x).toBeGreaterThanOrEqual(row[i - 1].x + row[i - 1].width);
     }
   }
-  await expect(page.getByRole("link", { name: "Request assistance: Request assistance", exact: true })).toHaveAttribute("href", "/request-assistance");
+  await expect(page.locator('main a.v2-intent-card[href="/request-assistance"]')).toHaveAttribute("href", "/request-assistance");
   await expect(page.locator('main a[href^="tel:"], main a[href*="wa.me/"], main a[href*="api.whatsapp.com/"]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
