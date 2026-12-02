@@ -7,6 +7,9 @@ import { reviewDocumentRetention } from "./actions";
 import { loadRetentionPageEvidence } from "@/lib/retention-page-evidence";
 import { logServerError } from "@/lib/server-log";
 import { loadRetentionDryRun } from "@/lib/retention-dry-run";
+import { AdminActionFeedbackForm } from "@/components/admin-action-feedback-form";
+import { DATA_RIGHTS_KINDS, DATA_RIGHTS_NOTE_MAX, DATA_RIGHTS_TARGET_DAYS, isOverdue, nextDataRightsStatuses, type DataRightsStatusValue } from "@/lib/data-rights-request";
+import { advanceDataRightsRequestAction, createDataRightsRequestAction } from "./data-requests-actions";
 import { classifyRetentionSchedule, indiaCalendarDay, loadRetentionScheduleSummary, type RetentionSchedule } from "@/lib/retention-review";
 
 const scheduleLabels: Record<RetentionSchedule, string> = {
@@ -32,6 +35,7 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
       ? { NOT: terminalWhere }
       : undefined;
   const today = indiaCalendarDay(new Date());
+  const dataRequests = await prisma.dataRightsRequest.findMany({ orderBy: [{ status: "asc" }, { dueAt: "asc" }], take: 100, select: { id: true, reference: true, kind: true, status: true, receivedAt: true, dueAt: true, relatedReference: true, note: true } }).catch(error => { logServerError("retention.data_requests_unavailable", { errorName: error instanceof Error ? error.name : "unknown" }); return null; });
   const dryRun = await loadRetentionDryRun(prisma, new Date()).catch(error => { logServerError("retention.dry_run_unavailable", { errorName: error instanceof Error ? error.name : "unknown" }); return null; });
   const [totalItems, totalDocuments, eligibleDocuments, schedule] = await Promise.all([
     prisma.assistanceDocument.count({ where }),
@@ -88,6 +92,40 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
         <div><strong>Holds override deletion</strong><small>Legal, audit, investigation or safeguarding holds must be released before a file can be deleted.</small></div>
         <div><strong>No invented timetable</strong><small>Review dates may be scheduled internally, but this screen does not claim a statutory retention period that has not been professionally confirmed.</small></div>
       </div>
+    </section>
+
+    <section className="admin-card" aria-labelledby="data-requests-heading" style={{ marginBottom: "2rem" }}>
+      <h2 id="data-requests-heading">Data requests and grievances</h2>
+      <p className="muted">A staff-only register of requests to see, correct or erase personal data, and data-protection grievances. It stores no requester name, email or phone: log a reference and a short note only. The {DATA_RIGHTS_TARGET_DAYS}-day date is an internal response target, not a legal deadline. Always check the requester&apos;s identity before acting.</p>
+      <AdminActionFeedbackForm action={createDataRightsRequestAction} className="form-grid">
+        <div className="field"><label htmlFor="dr-kind">Kind</label><select id="dr-kind" name="kind" required defaultValue="">
+          <option value="" disabled>Choose…</option>
+          {DATA_RIGHTS_KINDS.map(kind => <option key={kind} value={kind}>{kind.toLowerCase()}</option>)}
+        </select></div>
+        <div className="field"><label htmlFor="dr-ref">Related reference (optional)</label><input id="dr-ref" name="relatedReference" maxLength={60} placeholder="AFD-2026-12345678" /></div>
+        <div className="field full"><label htmlFor="dr-note">Note (no email or phone)</label><textarea id="dr-note" name="note" maxLength={DATA_RIGHTS_NOTE_MAX} /></div>
+        <div className="field full"><button className="button" type="submit">Log request</button></div>
+      </AdminActionFeedbackForm>
+      {dataRequests === null ? <p className="empty-state">The register is unavailable right now. Nothing was changed.</p> : dataRequests.length === 0 ? <p className="empty-state">No requests logged.</p> : <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Data requests">
+        <table>
+          <thead><tr><th>Reference</th><th>Kind</th><th>Status</th><th>Received</th><th>Target date</th><th>Related</th><th>Move to</th></tr></thead>
+          <tbody>{dataRequests.map(request => {
+            const next = nextDataRightsStatuses(request.status as DataRightsStatusValue);
+            const overdue = isOverdue({ status: request.status as DataRightsStatusValue, dueAt: request.dueAt }, new Date());
+            return <tr key={request.id}>
+              <td>{request.reference}</td><td>{request.kind.toLowerCase()}</td>
+              <td>{request.status.replaceAll("_", " ").toLowerCase()}{overdue ? " (past target)" : ""}</td>
+              <td>{indiaCalendarDay(request.receivedAt)}</td><td>{indiaCalendarDay(request.dueAt)}</td><td>{request.relatedReference ?? "-"}</td>
+              <td>{next.length === 0 ? "Closed" : <AdminActionFeedbackForm action={advanceDataRightsRequestAction} className="field">
+                <input type="hidden" name="id" value={request.id} />
+                <label htmlFor={`dr-${request.id}`} className="sr-only">Move {request.reference} to</label>
+                <select id={`dr-${request.id}`} name="status" required defaultValue={next[0]}>{next.map(status => <option key={status} value={status}>{status.replaceAll("_", " ").toLowerCase()}</option>)}</select>
+                <button className="button" type="submit">Update</button>
+              </AdminActionFeedbackForm>}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>}
     </section>
 
     <section className="admin-card" aria-labelledby="retention-dry-run-heading" style={{ marginBottom: "2rem" }}>

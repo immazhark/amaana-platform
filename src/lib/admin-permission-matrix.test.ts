@@ -40,6 +40,7 @@ const expectedMatrix: Record<string, string[]> = {
   "admin/(protected)/intake-actions.ts": ["assistance.approve"],
   "admin/(protected)/retention/actions.ts": ["assistance.approve"],
   "admin/(protected)/retention/page.tsx": ["assistance.approve"],
+  "admin/(protected)/retention/data-requests-actions.ts": ["assistance.approve"],
   "admin/(protected)/taleem/actions.ts": ["assistance.approve"],
   "admin/(protected)/taleem/page.tsx": ["assistance.approve"],
   "admin/(protected)/team/actions.ts": ["content.update"],

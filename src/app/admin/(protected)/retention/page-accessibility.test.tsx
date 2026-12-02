@@ -10,6 +10,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {
   assistanceDocument: { count: mocks.count, findMany: mocks.documents },
   auditEvent: { findMany: mocks.events },
   $queryRaw: mocks.schedule,
+  dataRightsRequest: { findMany: async () => [] },
 } }));
 vi.mock("./actions", () => ({ reviewDocumentRetention: vi.fn() }));
 vi.mock("@/lib/retention-dry-run", () => ({ loadRetentionDryRun: async () => [] }));
@@ -65,7 +66,7 @@ beforeEach(() => {
 describe("private retention form accessible names", () => {
   it("gives all four controls a unique programmatically associated visible label in every row", async () => {
     const html = renderToStaticMarkup(await RetentionReviewPage({ searchParams: Promise.resolve({}) }));
-    const forms = [...html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].map(match => match[1] ?? "");
+    const forms = [...html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].map(match => match[1] ?? "").filter(form => form.includes('name="documentId"'));
     expect(forms).toHaveLength(2);
     const allIds = new Set<string>();
     for (const form of forms) {
@@ -238,7 +239,9 @@ it("withholds the conflicting document form and never displays another case's ev
   expect(html).toContain("REVIEW BLOCKED");
   expect(html).not.toContain("foreign-case-marker");
   expect(html).not.toContain("Foreign reviewer");
-  expect([...html.matchAll(/<form\b/g)]).toHaveLength(1);
+  // The data-request register adds its own form; this assertion is about the document-retention forms only.
+  const documentForms = [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].filter(match => match[0].includes('name="documentId"'));
+  expect(documentForms).toHaveLength(1);
 });
 
 
