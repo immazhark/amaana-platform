@@ -50,3 +50,20 @@ describe("bounded revocable image renditions", () => {
     expect(max).toBe(2);
   });
 });
+
+describe("rendition memo", () => {
+  it("returns a stored rendition until it expires and evicts the oldest past the byte cap", async () => {
+    const { cachedRendition, rememberRendition, clearRenditionCache } = await import("./managed-image-render");
+    clearRenditionCache();
+    const now = 1_000_000;
+    rememberRendition("2026/a.jpg", 640, Buffer.from("aa"), now);
+    expect(cachedRendition("2026/a.jpg", 640, now + 1000)?.toString()).toBe("aa");
+    expect(cachedRendition("2026/a.jpg", 384, now + 1000)).toBeNull();
+    expect(cachedRendition("2026/a.jpg", 640, now + 11 * 60_000)).toBeNull();
+    clearRenditionCache();
+    const big = Buffer.alloc(1024 * 1024 - 1);
+    for (let i = 0; i < 40; i++) rememberRendition(`2026/${i}.jpg`, 640, big, now);
+    expect(cachedRendition("2026/0.jpg", 640, now)).toBeNull();
+    expect(cachedRendition("2026/39.jpg", 640, now)).not.toBeNull();
+  });
+});

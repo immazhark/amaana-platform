@@ -38,6 +38,7 @@ vi.mock("@/lib/appeal-update-publication", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 
+import { revalidatePath } from "next/cache";
 import { addAppealUpdate, publishAppealUpdate, transitionAppeal, transitionAppealWithFeedback, unpublishAppealUpdate, updateAppeal, updateAppealWithFeedback, updateFeaturing } from "./actions";
 
 function form(values: Record<string, string>) {
@@ -184,6 +185,17 @@ describe("appeal update publication recovery", () => {
     expect(mocks.updateManyUpdate).toHaveBeenCalledWith({ where: { id: "update-1", appealId: "appeal-1", isPublic: true }, data: { isPublic: false, publishedAt: null } });
     expect(mocks.auditCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ action: "appeal.update_unpublished", entityId: "appeal-1" }) });
     expect(mocks.updateManyUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it("withdraws a public update from the public appeal page at once by revalidating that route", async () => {
+    mocks.appealFind.mockResolvedValue({ slug: "appeal-slug" });
+    mocks.updateFind.mockResolvedValue({ appealId: "appeal-1", isPublic: true });
+    vi.mocked(revalidatePath).mockClear();
+
+    await unpublishAppealUpdate(form({ appealId: "appeal-1", updateId: "update-1" }));
+
+    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/appeals/appeal-slug");
+    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/appeals");
   });
 
   it("rejects repeat unpublication of an internal update", async () => {

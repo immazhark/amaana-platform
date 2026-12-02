@@ -253,6 +253,55 @@ describe("private follow-up note before requesting missing information", () => {
     expect(notification?.data.payload).toEqual({ referenceNumber: "AF-SYNTH-04", status: "DOCUMENTS_REQUESTED" });
     expect(JSON.stringify(notification)).not.toContain("hospital");
   });
+
+  describe("message to the applicant", () => {
+    const base = { id: "synthetic-request", status: AssistanceStatus.UNDER_VERIFICATION, appealId: null, email: "synthetic@example.test", referenceNumber: "AF-SYNTH-09", updatedAt: new Date("2026-12-02T08:00:00.000Z"), verification: null };
+    const save = (extra: Record<string, string>) => updateRequestWithFeedback({ kind: "idle", message: "" }, form({ id: "synthetic-request", expectedUpdatedAt: "2026-12-02T08:00:00.000Z", status: "UNDER_VERIFICATION", internalNotes: "", ...extra }));
+
+    it("stores a new message, stamps it, audits only that it was set, and emails a pointer without the text", async () => {
+      mocks.requestFind.mockResolvedValue({ ...base, applicantMessage: null });
+      const text = "We can support up to ₹25,000. Please keep the hospital bill ready.";
+      expect(await save({ applicantMessage: text })).toEqual({ kind: "success", message: "Request changes saved." });
+      const data = mocks.requestUpdateMany.mock.calls[0]![0].data;
+      expect(data).toMatchObject({ applicantMessage: text });
+      expect(data.applicantMessageAt).toBeInstanceOf(Date);
+      expect(JSON.stringify(mocks.auditCreate.mock.calls)).toContain("\"applicantMessage\":\"set\"");
+      expect(JSON.stringify(mocks.auditCreate.mock.calls)).not.toContain("25,000");
+      const note = mocks.notificationCreate.mock.calls[0]![0].data;
+      expect(note.templateKey).toBe("assistance-message-available");
+      expect(note.payload).toEqual({ referenceNumber: "AF-SYNTH-09" });
+      expect(JSON.stringify(note)).not.toContain("25,000");
+    });
+
+    it("does nothing and sends nothing when the message is unchanged", async () => {
+      mocks.requestFind.mockResolvedValue({ ...base, applicantMessage: "Same note." });
+      await save({ applicantMessage: "Same note." });
+      expect(mocks.requestUpdateMany.mock.calls[0]![0].data).not.toHaveProperty("applicantMessage");
+      expect(mocks.notificationCreate).not.toHaveBeenCalled();
+    });
+
+    it("clears the message without emailing anyone", async () => {
+      mocks.requestFind.mockResolvedValue({ ...base, applicantMessage: "Old note." });
+      await save({ applicantMessage: "  " });
+      expect(mocks.requestUpdateMany.mock.calls[0]![0].data).toMatchObject({ applicantMessage: null, applicantMessageAt: null });
+      expect(JSON.stringify(mocks.auditCreate.mock.calls)).toContain("\"applicantMessage\":\"cleared\"");
+      expect(mocks.notificationCreate).not.toHaveBeenCalled();
+    });
+
+    it("leaves an existing message alone when the posting form does not carry the field", async () => {
+      mocks.requestFind.mockResolvedValue({ ...base, applicantMessage: "Keep me." });
+      await save({});
+      expect(mocks.requestUpdateMany.mock.calls[0]![0].data).not.toHaveProperty("applicantMessage");
+    });
+
+    it("refuses a message containing a link as recoverable feedback and writes nothing", async () => {
+      mocks.requestFind.mockResolvedValue({ ...base, applicantMessage: null });
+      const result = await save({ applicantMessage: "Pay at https://example.org/now" });
+      expect(result.kind).toBe("error");
+      expect(mocks.requestUpdateMany).not.toHaveBeenCalled();
+      expect(mocks.notificationCreate).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe("reviewer-facing validation feedback (AF-ADMIN-500)", () => {

@@ -26,6 +26,7 @@ vi.mock("@/lib/storage", () => ({
 }));
 
 import { GET } from "./route";
+import { clearRenditionCache } from "@/lib/managed-image-render";
 
 const year = "2026";
 const filename = "123e4567-e89b-12d3-a456-426614174000.webp";
@@ -50,6 +51,7 @@ function approvedAsset() {
 
 describe("approved public media delivery", () => {
   beforeEach(() => {
+    clearRenditionCache();
     vi.clearAllMocks();
   });
 
@@ -134,6 +136,19 @@ describe("approved public media delivery", () => {
     expect(revoked.headers.get("cache-control")).toBe("no-store");
     expect(await revoked.text()).toBe("");
     expect(mocks.getPublicMediaObject).toHaveBeenCalledTimes(1);
+  });
+
+  it("serves a repeat rendition from memory without rereading storage, and still re-checks approval each time", async () => {
+    const original = await sharp({ create: { width: 1600, height: 1000, channels: 3, background: "#466faa" } }).webp().toBuffer();
+    mocks.findFirst.mockResolvedValue(approvedAsset());
+    mocks.getPublicMediaObject.mockResolvedValue({ bytes: original, contentType: "image/webp" });
+    const first = Buffer.from(await (await GET(request("?w=640"), context())).arrayBuffer());
+    const second = await GET(request("?w=640"), context());
+    expect(second.status).toBe(200);
+    expect(second.headers.get("cache-control")).toBe("private, no-store, max-age=0");
+    expect(Buffer.from(await second.arrayBuffer()).equals(first)).toBe(true);
+    expect(mocks.getPublicMediaObject).toHaveBeenCalledTimes(1);
+    expect(mocks.findFirst).toHaveBeenCalledTimes(2);
   });
 
   it("refuses invalid rendition parameters and PDF variants before looking up records", async () => {
