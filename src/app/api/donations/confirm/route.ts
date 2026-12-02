@@ -5,7 +5,7 @@ import { hashReceiptToken } from "@/lib/donations";
 import { captureDonation } from "@/lib/payment-processing";
 import { prisma } from "@/lib/prisma";
 import { fetchRazorpayPayment, verifyCheckoutSignature } from "@/lib/razorpay";
-import { isSameOrigin } from "@/lib/request-security";
+import { enforceConfirmationRateLimit, isSameOrigin } from "@/lib/request-security";
 import { validateProductionEnvironment } from "@/lib/env";
 import { logServerError } from "@/lib/server-log";
 import { donationChargePaise } from "@/lib/donation-charge";
@@ -56,6 +56,15 @@ export async function POST(request: Request) {
     const input = parsed.data;
     if (!verifyCheckoutSignature(input.razorpay_order_id, input.razorpay_payment_id, input.razorpay_signature)) {
       return NextResponse.json({ error: "Payment signature verification failed." }, { status: 400, headers: privateHeaders });
+    }
+
+    // After the cheap signature check, before any database or provider call. A rejection
+    // changes no payment state; the webhook still reconciles the donation.
+    if (!(await enforceConfirmationRateLimit(input.razorpay_order_id))) {
+      return NextResponse.json(
+        { error: "Too many confirmation attempts for this payment. Your payment is not affected and will be reconciled automatically. Please retain your payment confirmation and do not pay again." },
+        { status: 429, headers: { ...privateHeaders, "Retry-After": "600" } },
+      );
     }
 
     const donation = await prisma.donation.findUnique({
