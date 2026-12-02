@@ -18,9 +18,9 @@ Never put personal data, tokens, secrets or screenshots of private records into 
 |---|---|---|
 | A donor's private acknowledgement link was shared or leaked | Staff reissue on the donation page (`donation.reconcile`). The old link stops working at once | Send the new link only through a channel verified for that donor. The donor can also use `/donations/recover` |
 | Suspected exposure of `DONATION_TOKEN_PEPPER` | Rotate it (see `OPERATIONS.md`) | Every existing acknowledgement link and pending recovery code stops working, and donation rate-limit counters reset. Donors recover links through `/donations/recover`. Plan for the support load |
-| An applicant's tracking link was shared or leaked | **No per-request control exists.** The tracking hash is set once at submission. For one request, the owner can overwrite that request's `trackingTokenHash` with a random value in the database, which ends the link. For a wide exposure, rotate `ASSISTANCE_TOKEN_PEPPER` | Rotating the pepper invalidates **every** applicant tracking link. Whoever holds a leaked link can see the status and the reviewer message until it is ended |
+| An applicant's tracking details were shared or leaked | On the request page, **Issue new tracking token** (`assistance.approve` and `assistance.update`). The old token stops working at once and the reason is audited. For a wide exposure, rotate `ASSISTANCE_TOKEN_PEPPER` | The new token is shown once and not stored: relay it only through a channel verified for that applicant. Rotating the pepper invalidates **every** applicant token |
 | Private documents (IDs, medical papers) exposed | Rotate the storage credentials in Railway; confirm the bucket is private; review access history | Never make the bucket public as a shortcut. Place holds on affected documents |
-| A staff account is compromised | Remove the person's access in Cloudflare Access, then end their app access: there is **no staff-management screen**, so set the user's `status` away from `ACTIVE` in the database and delete their `Session` rows. App access stops because sessions are honoured only for ACTIVE users | Review `/admin/audit` for everything that account did. The owner needs Railway database access for this step |
+| A staff account is compromised | Remove the person's access in Cloudflare Access, then at `/admin/staff` (`rbac.manage`) **Suspend** the account: it is signed out at once and cannot sign in until reactivated. You cannot change your own access, and the last active administrator cannot be suspended | Review `/admin/audit` for everything that account did, including the suspension and its reason |
 | An email went to the wrong person | Cancel pending sends from `/admin/notifications`; do not requeue the message | Email bodies carry a reference and status only, never the applicant message text, but confirm the template involved |
 | A code change exposed data | Roll back to the last known-good deployment (`docs/LAUNCH_REHEARSAL_RUNBOOK.md`); confirm with `node scripts/verify-rollback-target.mjs` | Check that no migration blocks the rollback before acting |
 | A public page shows a withdrawn or unreviewed record | Withdraw the appeal update in the admin area; withdrawal revalidates the public page immediately | Check the cached page and any search-engine snippet afterwards |
@@ -46,6 +46,4 @@ Use `docs/PERSONAL_DATA_INVENTORY.md` for the field list. Highest sensitivity fi
 
 ## Known gaps (recorded once)
 
-- No staff-management screen to disable an account.
-- No staff-facing control to end one applicant's tracking link (a database change today). Worth adding as a small admin action.
 - The notification and statutory timelines above are intentionally undefined until the adviser supplies them.
