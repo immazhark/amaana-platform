@@ -939,3 +939,39 @@ model AssistanceIntakeSetting {
   updatedBy   User?    @relation("AssistanceIntakeUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
   updatedAt   DateTime @updatedAt
 }
+
+// Staff-only register of requests to see, correct or erase personal data, and data-protection grievances (AF-CONSENT).
+// Stores no requester name, email or phone: a case reference and a short staff note only.
+enum DataRightsKind {
+  ACCESS
+  CORRECTION
+  ERASURE
+  GRIEVANCE
+  OTHER
+}
+
+enum DataRightsStatus {
+  RECEIVED
+  IDENTITY_CHECKED
+  IN_PROGRESS
+  COMPLETED
+  REFUSED
+}
+
+model DataRightsRequest {
+  id                String           @id @default(cuid())
+  reference         String           @unique
+  kind              DataRightsKind
+  status            DataRightsStatus @default(RECEIVED)
+  receivedAt        DateTime         @default(now())
+  dueAt             DateTime
+  identityCheckedAt DateTime?
+  closedAt          DateTime?
+  relatedReference  String?
+  note              String?
+  createdById       String
+  updatedById       String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  @@index([status, dueAt])
+}
