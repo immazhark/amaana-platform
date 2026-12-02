@@ -42,11 +42,12 @@ export function ParticipationCards({ paths }: { paths: readonly ParticipationPat
   return <div className={`v2-intent-grid ${styles.grid}`}>{reviewed.map(path => {
     const content = <><span className={styles.marker} aria-hidden="true">{path.icon ? <ActionIcon kind={path.icon} /> : path.marker}</span><div className={styles.copy}><h3>{path.title}</h3><p>{path.copy}</p></div><span className={styles.action}>{path.action}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round"/></svg></span></>;
     const className = `v2-intent-card ${styles.card}`;
-    const ariaLabel = `${path.action}: ${path.title}${/^https:\/\//i.test(path.href) ? " (opens in a new tab)" : ""}`;
+    // No custom aria-label: a label that differed from the visible title, description and action failed WCAG 2.5.3
+    // (axe label-content-name-mismatch, 11 cards). The name now comes from the visible content; only the new-tab note is added.
     const external = /^https:\/\//i.test(path.href);
     const protocolAction = /^(?:mailto:|tel:)/i.test(path.href);
-    if (external) return <a className={className} data-contact-kind={path.marker} href={path.href} key={path.marker} aria-label={ariaLabel} target="_blank" rel="noopener noreferrer">{content}</a>;
-    if (protocolAction) return <a className={className} data-contact-kind={path.marker} href={path.href} key={path.marker} aria-label={ariaLabel}>{content}</a>;
-    return <Link className={className} data-contact-kind={path.marker} href={path.href} key={path.marker} aria-label={ariaLabel}>{content}</Link>;
+    if (external) return <a className={className} data-contact-kind={path.marker} href={path.href} key={path.marker} target="_blank" rel="noopener noreferrer">{content}<span className="sr-only"> (opens in a new tab)</span></a>;
+    if (protocolAction) return <a className={className} data-contact-kind={path.marker} href={path.href} key={path.marker}>{content}</a>;
+    return <Link className={className} data-contact-kind={path.marker} href={path.href} key={path.marker}>{content}</Link>;
   })}</div>;
 }
