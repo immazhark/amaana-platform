@@ -83,7 +83,7 @@ for(const [device,width,height] of [['mobile',390,844],['desktop',1440,1000]])fo
  if (route.startsWith('/admin/requests/') && route.split('/').length===4) {
   // The synthetic authenticated request must keep checkbox titles and helper
   // text on separate lines with usable control geometry at both breakpoints.
-  const formLayout = await page.locator('.admin-detail-grid form').first().evaluate(form => {
+  const formLayout = await page.locator('.admin-detail-grid form:has(label.checkbox)').first().evaluate(form => {
     const checkbox = form.querySelector('label.checkbox');
     const span = checkbox?.querySelector('span');
     const title = span?.querySelector('strong');
