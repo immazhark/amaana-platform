@@ -1,0 +1,291 @@
+{
+  "nodes": [
+    {
+      "id": "docs_mission_control_2026_11_09_giving_foundation_scope_giving_foundation_scope",
+      "label": "Giving Foundation Scope",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-09-giving-foundation-scope.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_09_giving_policy_window_scope_policy_window_scope",
+      "label": "Giving Policy Window Scope",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-09-giving-policy-window-scope.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_12_reconciliation_reconciliation",
+      "label": "Source Finance and Backlog Reconciliation (12 Nov 2026)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_12_reconciliation_af_r004",
+      "label": "AF-R004 Missing Server-Only Marker Closure",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_12_reconciliation_af_n17",
+      "label": "AF-N17 Error Handler Closure",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_12_reconciliation_af_r009",
+      "label": "AF-R009 JSON-LD Serializer Escaping Defect",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_12_reconciliation_af_n08",
+      "label": "AF-N08 Multibyte Cron Credential Timing Safe Equal Fix",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_12_reconciliation_pr_684",
+      "label": "PR #684 Domestic UPI QR Hold",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_15_implemented_acceptance_implemented_acceptance",
+      "label": "Implemented Backlog Acceptance Plan (15 Nov 2026)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-implemented-acceptance.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_15_itemwise_reconciliation_itemwise_reconciliation",
+      "label": "Itemwise Backlog Reconciliation (15 Nov 2026)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-itemwise-reconciliation.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_15_not_started_action_plan_not_started_action_plan",
+      "label": "Not Started Backlog Action Plan (15 Nov 2026)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-not-started-action-plan.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_mission_control_2026_11_15_partial_blockers_partial_blockers",
+      "label": "Partial Backlog Blockers (15 Nov 2026)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-partial-blockers.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "ops_notification_cron_readme_notification_cron",
+      "label": "Notification Cron Service",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\ops\\notification-cron\\README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "public_llms_txt_llms_txt",
+      "label": "Public LLMs Index (llms.txt)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\llms.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "public_well_known_security_txt_security_txt",
+      "label": "Security Policy (security.txt)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\.well-known\\security.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "docs_mission_control_2026_11_09_giving_policy_window_scope_policy_window_scope",
+      "target": "docs_mission_control_2026_11_09_giving_foundation_scope_giving_foundation_scope",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-09-giving-policy-window-scope.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_15_implemented_acceptance_implemented_acceptance",
+      "target": "docs_mission_control_2026_11_15_itemwise_reconciliation_itemwise_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-implemented-acceptance.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_15_partial_blockers_partial_blockers",
+      "target": "docs_mission_control_2026_11_15_itemwise_reconciliation_itemwise_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-partial-blockers.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_15_not_started_action_plan_not_started_action_plan",
+      "target": "docs_mission_control_2026_11_15_itemwise_reconciliation_itemwise_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-not-started-action-plan.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_12_reconciliation_af_r004",
+      "target": "docs_mission_control_2026_11_12_reconciliation_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_12_reconciliation_af_n17",
+      "target": "docs_mission_control_2026_11_12_reconciliation_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_12_reconciliation_af_r009",
+      "target": "docs_mission_control_2026_11_12_reconciliation_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_12_reconciliation_af_n08",
+      "target": "docs_mission_control_2026_11_12_reconciliation_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docs_mission_control_2026_11_12_reconciliation_pr_684",
+      "target": "docs_mission_control_2026_11_12_reconciliation_reconciliation",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "backlog_reconciliation_149_docs",
+      "label": "149-Item Backlog Reconciliation Documents",
+      "nodes": [
+        "docs_mission_control_2026_11_15_itemwise_reconciliation_itemwise_reconciliation",
+        "docs_mission_control_2026_11_15_implemented_acceptance_implemented_acceptance",
+        "docs_mission_control_2026_11_15_partial_blockers_partial_blockers",
+        "docs_mission_control_2026_11_15_not_started_action_plan_not_started_action_plan"
+      ],
+      "relation": "form",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-itemwise-reconciliation.md"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "coverage": {
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-09-giving-foundation-scope.md": 10,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-09-giving-policy-window-scope.md": 8,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-12-reconciliation.md": 99,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-implemented-acceptance.md": 32,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-itemwise-reconciliation.md": 259,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-not-started-action-plan.md": 27,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\docs\\mission-control\\2026-11-15-partial-blockers.md": 83,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\ops\\notification-cron\\README.md": 36,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\llms.txt": 32,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\.well-known\\security.txt": 5
+  }
+}

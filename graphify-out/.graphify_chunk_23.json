@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {
+      "id": "public_programme_artwork_flood_diagonal_v2",
+      "label": "Flood Diagonal V2 Image",
+      "file_type": "image",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\programme-artwork\\flood-diagonal-v2.webp",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "",
+  "hyperedges": [],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "coverage": {
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\programme-artwork\\flood-diagonal-v2.webp": 0
+  }
+}
