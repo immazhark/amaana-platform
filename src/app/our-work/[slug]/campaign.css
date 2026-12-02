@@ -127,3 +127,6 @@
   .campaign-pathway-carousel.body-carousel--timeline-impact .campaign-pathway-card>:not(:first-child){margin-inline:min(1.25rem,5cqw)}
 }
 .campaign-pathway-carousel .canonical-pathway-metric strong{white-space:normal;overflow-wrap:anywhere}
+/* Breadcrumb links meet the 44px touch target; the band's own padding shrinks so the page rhythm is unchanged. */
+.campaign-breadcrumb{padding-block:.5rem}
+.campaign-breadcrumb a{display:inline-flex;align-items:center;min-height:2.75rem}

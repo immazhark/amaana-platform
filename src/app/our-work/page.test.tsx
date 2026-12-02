@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ getWork: vi.fn() }));
 vi.mock("@/lib/public-page-data", () => ({ getOurWorkIndexData: mocks.getWork }));
 vi.mock("@/components/page-hero", () => ({ PageHero: ({ visual }: { visual: ReactNode }) => <aside>{visual}</aside> }));
-vi.mock("@/components/verified-impact-strip", () => ({ VerifiedImpactStrip: () => null }));
 vi.mock("@/components/public-media", () => ({ PublicMedia: () => null }));
 
 import OurWorkPage from "./(overview)/page";

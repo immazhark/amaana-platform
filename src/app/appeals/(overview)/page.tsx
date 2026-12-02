@@ -5,13 +5,12 @@ import Link from "next/link";
 import { programmes } from "@/lib/master-copy";
 import { AppealCard } from "@/components/appeal-card";
 import { AppealSearchForm } from "@/components/appeal-search-form";
-import { VerifiedImpactStrip } from "@/components/verified-impact-strip";
 import { PageHero } from "@/components/page-hero";
 import { PublicMedia } from "@/components/public-media";
 import { BodyCarousel, BodyCard } from "@/components/body-carousel";
 import { WorkVisualPlaceholder } from "@/components/work-visual-placeholder";
 import { isAppealOpenForDonations } from "@/lib/appeals";
-import { getAppealsIndexData, getCompletedAidShowcaseData, getDonationImpactHighlights } from "@/lib/public-page-data";
+import { getAppealsIndexData, getCompletedAidShowcaseData } from "@/lib/public-page-data";
 import styles from "../appeals-audit.module.css";
 import { canExposeSyntheticStagingContent, isSyntheticStagingAppeal } from "@/lib/public-environment";
 import { selectGalleryPublicImage } from "@/lib/public-media";
@@ -31,10 +30,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AppealsPage({ searchParams }: { searchParams: Promise<AppealSearch> }) {
-  const [appealRecords, completedAid, publishedOutcomes] = await Promise.all([
+  const [appealRecords, completedAid] = await Promise.all([
     getAppealsIndexData(),
     getCompletedAidShowcaseData(),
-    getDonationImpactHighlights().catch(() => []),
   ]);
   const isStaging = canExposeSyntheticStagingContent();
   const appeals = appealRecords.filter(appeal => isAppealOpenForDonations(appeal) && (isStaging || !isSyntheticStagingAppeal(appeal)));
@@ -64,9 +62,6 @@ export default async function AppealsPage({ searchParams }: { searchParams: Prom
 
       <section className={`v2-appeals-trustline ${styles.lifecycle}`} aria-label="Appeal review journey"><div className={`v2-shell ${styles.lifecycleTrack}`}><span>Need received</span><b aria-hidden="true">→</b><span>Information reviewed</span><b aria-hidden="true">→</b><span>Decision made</span><b aria-hidden="true">→</b><span>Public-safe appeal</span><b aria-hidden="true">→</b><span>Known outcome recorded</span></div></section>
 
-      <div className="v2-shell"><VerifiedImpactStrip headingId="appeals-published-outcomes" items={publishedOutcomes.flatMap(item =>
-        item.primaryMetric && item.primaryMetricLabel ? [{ slug: item.slug, title: item.title, value: item.primaryMetric, label: item.primaryMetricLabel }] : [],
-      )} /></div>
       <section className="v2-section paper" id="current-appeals" aria-labelledby="current-appeals-title"><div className="v2-shell"><SectionHeading eyebrow={<>Current appeals</>} title={<>Give where a reviewed need is active.</>} subtitle={<>Donations are currently limited to India. Amaana does not accept foreign contributions because the Foundation is not FCRA-registered.</>} id="current-appeals-title" />
         <AppealSearchForm query={selection.q} invalid={selection.invalid} active={selection.active} />
         {selection.active && <p>{selection.count} active {selection.count === 1 ? "appeal" : "appeals"} match this search.</p>}

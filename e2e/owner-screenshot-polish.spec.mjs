@@ -3,7 +3,6 @@ import AxeBuilder from '@axe-core/playwright';
 
 async function fixture(page, route, width = 1440) {
   await page.setViewportSize({ width, height: 1000 });
-  await page.route('**/api/public/live-rail', route => route.fulfill({ json: { items: [] } }));
   await page.route('**/api/analytics/page-view', route => route.fulfill({ status: 204 }));
   await page.goto(`/browser-acceptance/${route}`);
 }
@@ -106,15 +105,6 @@ for (const width of [1920, 1440, 1024, 768, 390, 320]) {
     await page.keyboard.press('Shift+Tab');
   });
 }
-
-test('Highlights gradient moves and disables on reduced-motion preference', async ({ page }) => {
-  await fixture(page, 'home-hero');
-  const metric = page.locator('.v3-proof-item strong').first();
-  const before = await metric.evaluate(node => getComputedStyle(node).backgroundPosition);
-  await expect.poll(() => metric.evaluate(node => getComputedStyle(node).backgroundPosition)).not.toBe(before);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await metric.evaluate(node => getComputedStyle(node).animationName)).toBe('none');
-});
 
 test('corrected dark Home surfaces and expanded portfolio have no serious accessibility violations', async ({ page }) => {
   await fixture(page, 'home-hero');

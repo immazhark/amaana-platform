@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CanonicalArticle } from "@/components/canonical-article";
 import { AppealLandingCheckout, type ReviewedAppealChoice } from "@/components/donation-methods";
-import type { ReactNode } from "react";
 import type { DonationPaymentDetails } from "@/lib/donation-payment-details";
 import { complianceCopy } from "@/lib/master-copy";
 import styles from "./donate-audit.module.css";
@@ -59,13 +58,12 @@ export function donateHeroPanel(openAppealCount: number, fundGivingEnabled = fal
 export type DonatePageViewProps = {
   choices: readonly ReviewedAppealChoice[];
   appealsUnavailable?: boolean;
-  impactEvidence: ReactNode;
   paymentDetails: DonationPaymentDetails;
   fundGivingEnabled: boolean;
 };
 
 /** Pure presentation of the donate page. Data loading stays in `page.tsx`. */
-export function DonatePageView({ choices: reviewedChoices, appealsUnavailable = false, impactEvidence, paymentDetails, fundGivingEnabled }: DonatePageViewProps) {
+export function DonatePageView({ choices: reviewedChoices, appealsUnavailable = false, paymentDetails, fundGivingEnabled }: DonatePageViewProps) {
   // An unavailable eligibility lookup must never surface a checkout or an open-appeal count.
   const choices = appealsUnavailable ? [] : reviewedChoices;
   const hasOpenAppeals = choices.length > 0;
@@ -100,7 +98,6 @@ export function DonatePageView({ choices: reviewedChoices, appealsUnavailable = 
         <article className={styles.route}><span>Route 02</span><h3>Support education or another approved programme</h3><p>Programme availability and terms are shown on the Taleem page. School and college support starts with an enquiry and verification, not an automatic learner assignment. Choose the appropriate path before contributing.</p><Link className="v2-button v2-button--paper-secondary" href={TALEEM_ROUTE}>Explore Taleem sponsorship</Link><Link className="v2-text-link" href="/contact">Ask about programme giving →</Link></article>
       </div>
       {hasOpenAppeals && <AppealLandingCheckout appeals={choices} paymentDetails={paymentDetails} />}
-      {impactEvidence}
     </CanonicalArticle>
   );
 }

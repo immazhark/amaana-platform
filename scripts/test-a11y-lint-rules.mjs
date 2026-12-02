@@ -20,6 +20,7 @@ const fixtures = {
   "no-interactive-element-to-noninteractive-role": '<button role="article">x</button>',
   "no-noninteractive-element-to-interactive-role": '<h2 role="button">x</h2>',
   "anchor-ambiguous-text": '<a href="/x">click here</a>',
+  lang: '<html lang="zz" />',
 };
 
 const eslint = new ESLint({ cwd: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") });

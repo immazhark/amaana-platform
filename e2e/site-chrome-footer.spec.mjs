@@ -32,29 +32,12 @@ test('mobile menu preserves browser shortcuts and composing or handled Escape', 
 
 async function openFixture(page, width = 1440) {
   await page.setViewportSize({ width, height: 900 });
-  await page.route('**/api/public/live-rail', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      items: [{
-        id: 'appeal-fixture',
-        kind: 'appeal',
-        eyebrow: 'Live appeal',
-        title: 'Verified medical support',
-        subtitle: 'Synthetic browser acceptance item.',
-        detailsHref: '/appeals',
-        supportHref: '/donate',
-        detailsCta: 'View',
-        supportCta: 'Donate',
-      }],
-    }),
-  }));
   await page.route('**/api/analytics/page-view', route => route.fulfill({ status: 204, body: '' }));
   const response = await page.goto('/browser-acceptance/gallery', { waitUntil: 'domcontentloaded' });
   expect(response?.ok()).toBeTruthy();
 }
 
-test('shared header, reminder/live rail and footer use one deliberate desktop system', async ({ page }) => {
+test('shared header, reminder rail and footer use one deliberate desktop system', async ({ page }) => {
   await openFixture(page);
 
   const chrome = await page.evaluate(() => {
@@ -77,9 +60,6 @@ test('shared header, reminder/live rail and footer use one deliberate desktop sy
 
   await expect(page.getByText('Reminder', { exact: true })).toBeVisible();
   await expect(page.locator('.amaana-reminder-lane')).toHaveAttribute('role', 'group');
-  await expect(page.locator('.amaana-live-lane')).toHaveAttribute('role', 'group');
-  await expect(page.getByText('AMAANA LIVE', { exact: true })).toBeVisible();
-  await expect(page.getByText('Verified medical support', { exact: true })).toBeVisible();
 
   const ourWork = page.locator('.site-header .nav-link', { hasText: 'Our Work' });
   await ourWork.hover();
@@ -111,12 +91,10 @@ test('shared header, reminder/live rail and footer use one deliberate desktop sy
   await expect.poll(() => footerLink.evaluate(element => getComputedStyle(element).color)).not.toBe(before);
 });
 
-test('320px reminder and live-update rails place labels, full copy and links on separate readable rows', async ({ page }) => {
+test('320px reminder rail places label, full copy and link on separate readable rows', async ({ page }) => {
   await openFixture(page, 320);
-  // The reminder citation and live item are client-hydrated, not SSR content.
-  // Observe the real synthetic item before measuring the fully populated rail.
+  // The reminder citation is client-hydrated, not SSR content; wait for it before measuring.
   await expect(page.locator('.amaana-reminder-source')).toBeVisible();
-  await expect(page.locator('.amaana-live-content strong')).toContainText('Verified medical support');
   const geometry = await page.evaluate(() => {
     const bounds = selector => {
       const node = document.querySelector(selector);
@@ -130,23 +108,14 @@ test('320px reminder and live-update rails place labels, full copy and links on 
       reminderLabel: bounds('.amaana-reminder-lane .amaana-rail-label'),
       reminderTitle: bounds('.amaana-reminder-content strong'),
       reminderSource: bounds('.amaana-reminder-source'),
-      liveBadge: bounds('.amaana-live-lane .amaana-live-badge'),
-      liveTitle: bounds('.amaana-live-content strong'),
-      liveAction: bounds('.amaana-live-cta'),
     };
   });
 
   expect(geometry.reminderLabel).not.toBeNull();
   expect(geometry.reminderTitle).not.toBeNull();
   expect(geometry.reminderSource).not.toBeNull();
-  expect(geometry.liveBadge).not.toBeNull();
-  expect(geometry.liveTitle).not.toBeNull();
-  expect(geometry.liveAction).not.toBeNull();
   expect(geometry.reminderTitle.top).toBeGreaterThanOrEqual(geometry.reminderLabel.bottom - 1);
   expect(geometry.reminderSource.top).toBeGreaterThanOrEqual(geometry.reminderTitle.bottom - 1);
-  expect(geometry.liveTitle.top).toBeGreaterThanOrEqual(geometry.liveBadge.bottom - 1);
-  expect(geometry.liveAction.top).toBeGreaterThanOrEqual(geometry.liveTitle.bottom - 1);
-  expect(geometry.liveAction.height).toBeGreaterThanOrEqual(44);
   expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewport + 1);
 });
 
@@ -162,8 +131,7 @@ test('shared chrome and footer remain overflow-free on 390px mobile', async ({ p
   expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.viewport + 1);
   expect(geometry.railHeight).toBeLessThanOrEqual(110);
   await expect(page.getByText('Reminder', { exact: true })).toBeVisible();
-  await expect(page.getByText('AMAANA LIVE', { exact: true })).toBeVisible();
-  const railText = await page.locator('.amaana-reminder-content strong, .amaana-live-content strong').evaluateAll(nodes =>
+  const railText = await page.locator('.amaana-reminder-content strong').evaluateAll(nodes =>
     nodes.map(node => ({ textOverflow: getComputedStyle(node).textOverflow, whiteSpace: getComputedStyle(node).whiteSpace })),
   );
   for (const item of railText) {
@@ -214,7 +182,6 @@ for (const width of [1440, 1280, 1024, 768, 390, 320]) {
   test(`shared chrome, real home carousel and five Highlights at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.route('**/api/public/live-rail', route => route.fulfill({ json: { items: [] } }));
     await page.goto('/browser-acceptance/home-hero', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.v3-proof-item')).toHaveCount(5);
     await expect(page.locator('.v3-timeline')).toHaveAttribute('role', 'group');
@@ -278,86 +245,6 @@ test('footer current route stays gold and matches Home typography', async ({ pag
   expect(await page.locator('.footer-lead h2').evaluate(node => getComputedStyle(node).fontSize)).toBe(home);
 });
 
-test('Amaana Live rotates independently and pauses for hover, focus and reduced motion', async ({ page }) => {
-  await page.clock.install();
-  const items = ['First verified need', 'Second verified need'].map((title, index) => ({
-    id: `fixture-${index}`, kind: 'appeal', eyebrow: 'Live appeal', title,
-    detailsHref: '/appeals', supportHref: '/donate', detailsCta: 'View', supportCta: 'Donate',
-  }));
-  await page.route('**/api/public/live-rail', route => route.fulfill({ json: { items } }));
-  await page.goto('/browser-acceptance/home-hero');
-  const title = page.locator('.amaana-live-content strong');
-  await expect(title).toHaveText(items[0].title);
-  const reminder = await page.locator('.amaana-reminder-content strong').textContent();
-  await page.clock.runFor(12_100);
-  await expect(title).toHaveText(items[1].title);
-  await expect(page.locator('.amaana-reminder-content strong')).toHaveText(reminder);
-  await page.locator('.amaana-live-lane').hover();
-  await page.clock.runFor(24_100);
-  await expect(title).toHaveText(items[1].title);
-  await page.mouse.move(1, 500);
-  await page.locator('.amaana-live-link').focus();
-  await page.clock.runFor(24_100);
-  await expect(title).toHaveText(items[1].title);
-  await page.locator('.amaana-live-link').evaluate(node => node.blur());
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.runFor(24_100);
-  await expect(title).toHaveText(items[1].title);
-});
-
-for (const width of [320, 1440]) {
-  test(`live updates stay paused while the visitor uses the page at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.clock.install();
-    const items = ['First verified need', 'Second verified need'].map((title, index) => ({
-      id: `pause-fixture-${index}`, kind: 'appeal', eyebrow: 'Live appeal', title,
-      detailsHref: '/appeals', supportHref: '/donate', detailsCta: 'View', supportCta: 'Donate',
-    }));
-    await page.route('**/api/public/live-rail', route => route.fulfill({ json: { items } }));
-    await page.goto('/browser-acceptance/home-hero');
-    const title = page.locator('.amaana-live-content strong');
-    await expect(title).toHaveText(items[0].title);
-    await expect(page.locator('.amaana-live-content')).toHaveAttribute('aria-live', 'off');
-    const pause = page.getByRole('button', { name: 'AMAANA LIVE: Pause updates', exact: true });
-    await expect(pause).toBeVisible();
-    const bounds = await pause.boundingBox();
-    expect(bounds.width).toBeGreaterThanOrEqual(44);
-    expect(bounds.height).toBeGreaterThanOrEqual(44);
-    expect(bounds.x).toBeGreaterThanOrEqual(0);
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
-    await pause.focus();
-    const resume = page.getByRole('button', { name: 'AMAANA LIVE: Resume updates', exact: true });
-    await expect(resume).toBeFocused();
-    await expect(page.locator('.amaana-live-content')).toHaveAttribute('aria-live', 'polite');
-    const leaveRail = async () => {
-      await page.mouse.move(1, 500);
-      await page.locator('main h1').evaluate(node => { node.tabIndex = -1; node.focus(); });
-    };
-    await leaveRail();
-    await page.clock.runFor(36_100);
-    await expect(title).toHaveText(items[0].title);
-    await resume.focus();
-    await page.keyboard.press('Enter');
-    await leaveRail();
-    await page.clock.runFor(12_100);
-    await expect(title).toHaveText(items[1].title);
-    await expect(page.locator('.amaana-live-content')).toHaveAttribute('aria-live', 'off');
-    // A pointer click must still mean Pause even though focusing the button
-    // pauses first and changes its accessible action to Resume.
-    await pause.click();
-    await expect(resume).toBeFocused();
-    await leaveRail();
-    await page.clock.runFor(24_100);
-    await expect(title).toHaveText(items[1].title);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(pause).toHaveCount(0);
-    await page.clock.runFor(24_100);
-    await expect(title).toHaveText(items[1].title);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  });
-}
-
 for (const backwards of [false, true]) {
   test(`mobile menu recovers external focus on ${backwards ? 'Shift+Tab' : 'Tab'}`, async ({ page }) => {
     await openFixture(page, 390);
@@ -420,23 +307,18 @@ test('Mobile menu stays closed after a history return to its previous open route
   await expect(toggle).toBeFocused();
 });
 
-// The desktop reminder and live rail must show its text, not an ellipsis that
-// can cut a citation (a verse range read as a different verse) or hide the live
-// headline entirely. Text may wrap to two lines inside the existing rail height.
+// The desktop reminder rail must show its text, not an ellipsis that can cut a citation (a verse range read as a
+// different verse). Text may wrap to two lines inside the existing rail height.
 for (const width of [1024, 1280, 1440, 1920]) {
-  for (const [name, live] of [
-    ['fallback headline', { id: 'f', kind: 'foundation', eyebrow: 'Foundation updates', title: "Explore Amaana's public work.", subtitle: 's', detailsHref: '/our-work', detailsCta: 'Explore our work' }],
-    ['appeal with two actions', { id: 'a', kind: 'appeal', eyebrow: 'Live appeal', title: 'Verified medical support', subtitle: 's', detailsHref: '/appeals', supportHref: '/donate', detailsCta: 'View', supportCta: 'Donate' }],
-  ]) {
-    test(`desktop rail text is not clipped at ${width}px: ${name}`, async ({ page }) => {
+  {
+    test(`desktop rail text is not clipped at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.clock.setFixedTime(new Date('2026-11-17T09:00:00+05:30'));
-      await page.route('**/api/public/live-rail', route => route.fulfill({ json: { items: [live] } }));
       await page.goto('/browser-acceptance/home-hero', { waitUntil: 'load' });
-      await expect(page.locator('.amaana-live-content strong')).toContainText(live.title);
+      await expect(page.locator('.amaana-reminder-source')).toBeVisible();
       const rail = await page.evaluate(() => {
-        const sel = '.amaana-reminder-content strong, .amaana-reminder-content p, .amaana-live-content strong';
+        const sel = '.amaana-reminder-content strong, .amaana-reminder-content p';
         const texts = [...document.querySelectorAll(sel)]
           .filter(node => node.getClientRects().length > 0)
           .map(node => ({
@@ -447,7 +329,7 @@ for (const width of [1024, 1280, 1440, 1920]) {
           }));
         return { texts, height: document.querySelector('.amaana-reminders').getBoundingClientRect().height };
       });
-      expect(rail.texts.length, 'rail exposes visible reminder and live text').toBeGreaterThanOrEqual(2);
+      expect(rail.texts.length, 'rail exposes visible reminder text').toBeGreaterThanOrEqual(1);
       for (const item of rail.texts) {
         expect(item.width, `${item.text} keeps a readable column`).toBeGreaterThan(60);
         expect(item.clippedX, `${item.text} is not clipped horizontally`).toBe(false);
