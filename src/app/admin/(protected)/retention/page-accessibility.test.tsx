@@ -12,6 +12,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {
   $queryRaw: mocks.schedule,
 } }));
 vi.mock("./actions", () => ({ reviewDocumentRetention: vi.fn() }));
+vi.mock("@/lib/retention-dry-run", () => ({ loadRetentionDryRun: async () => [] }));
 
 vi.mock("@/lib/retention-page-evidence", () => ({
   loadRetentionPageEvidence: async (_client: unknown, documents: { id: string; assistanceRequestId: string }[]) => {

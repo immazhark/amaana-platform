@@ -40,5 +40,6 @@ Scope reminder: Amaana accepts domestic INR contributions only; no public donor 
 1. Trustees and counsel fill the **To decide** column. Nothing below needs code until then.
 2. Add a staff-only request register (received, identity checked, action, closed) with a response deadline and an audit event that never copies the data. Additive schema; no public form at first.
 3. Implement the agreed retention periods as a dry-run report first (counts only), then as a reviewed deletion job, keeping a legal hold override.
+   *Status: the counts-only dry run exists on `/admin/retention` (`src/lib/retention-dry-run.ts`) for the proposed 12-month, 36-month and 12-month periods. It deletes nothing. The deletion job waits for an adopted resolution.*
 4. Write the incident runbook and link it from `docs/`.
 5. Only then review the public privacy page wording against the above.
