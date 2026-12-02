@@ -50,3 +50,36 @@ export async function renderManagedImage(bytes: Uint8Array, contentType: string,
   if (!output.length || output.length > MAX_OUTPUT_BYTES) throw new Error("Managed image rendition exceeds byte limit");
   return output;
 }
+
+// Rendered-bytes memo, per process. It holds only the output of an already-approved render: the route still checks
+// publication and privacy approval in the database on every request before it reads this, so a withdrawn image is
+// refused immediately. Objects are uuid-named and immutable; the TTL bounds any staleness anyway.
+const RENDITION_TTL_MS = 10 * 60_000;
+const RENDITION_MAX_BYTES = 32 * 1024 * 1024;
+const renditions = new Map<string, { bytes: Buffer; expires: number }>();
+let renditionBytes = 0;
+
+export function cachedRendition(objectKey: string, width: number, now = Date.now()): Buffer | null {
+  const key = `${width}:${objectKey}`;
+  const entry = renditions.get(key);
+  if (!entry) return null;
+  renditions.delete(key);
+  if (entry.expires <= now) { renditionBytes -= entry.bytes.byteLength; return null; }
+  renditions.set(key, entry); // most recently used goes last
+  return entry.bytes;
+}
+
+export function rememberRendition(objectKey: string, width: number, bytes: Buffer, now = Date.now()) {
+  if (bytes.byteLength > MAX_OUTPUT_BYTES) return;
+  const key = `${width}:${objectKey}`;
+  const previous = renditions.get(key);
+  if (previous) { renditionBytes -= previous.bytes.byteLength; renditions.delete(key); }
+  renditions.set(key, { bytes, expires: now + RENDITION_TTL_MS });
+  renditionBytes += bytes.byteLength;
+  for (const [oldest, entry] of renditions) {
+    if (renditionBytes <= RENDITION_MAX_BYTES) break;
+    renditions.delete(oldest); renditionBytes -= entry.bytes.byteLength;
+  }
+}
+
+export function clearRenditionCache() { renditions.clear(); renditionBytes = 0; }

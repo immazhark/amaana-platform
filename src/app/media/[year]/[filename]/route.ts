@@ -3,7 +3,7 @@ import { canRenderPublicMedia } from "@/lib/public-media";
 import { getPublicMediaObject, isManagedPublicMediaKey } from "@/lib/storage";
 import { logServerError } from "@/lib/server-log";
 import { parseManagedImageWidth } from "@/lib/managed-image-variants";
-import { renderManagedImage, withManagedImageSlot } from "@/lib/managed-image-render";
+import { cachedRendition, rememberRendition, renderManagedImage, withManagedImageSlot } from "@/lib/managed-image-render";
 
 const notFoundHeaders = {
   "Cache-Control": "no-store",
@@ -57,6 +57,8 @@ async function serveApprovedMedia(objectKey: string, width?: number) {
   });
 
   if (!asset || !canRenderPublicMedia(asset) || (width !== undefined && asset.kind !== "IMAGE")) return notFound();
+  const memo = width === undefined ? null : cachedRendition(objectKey, width);
+  if (memo) return mediaResponse(memo, "image/webp");
   const object = await getPublicMediaObject(objectKey);
   const expectedContentType = contentTypeForKey(objectKey);
   if (object.contentType.toLowerCase() !== expectedContentType) {
@@ -75,16 +77,21 @@ async function serveApprovedMedia(objectKey: string, width?: number) {
   }
 
   const bytes = width === undefined ? object.bytes : await renderManagedImage(object.bytes, expectedContentType, width);
+  if (width !== undefined) rememberRendition(objectKey, width, Buffer.from(bytes));
+  return mediaResponse(bytes, width === undefined ? expectedContentType : "image/webp", width === undefined ? object : undefined);
+}
+
+function mediaResponse(bytes: Uint8Array, contentType: string, original?: { etag?: string | null; lastModified?: Date | null }) {
   const headers = new Headers({
     "Cache-Control": "private, no-store, max-age=0",
     "Content-Disposition": "inline",
     "Content-Length": String(bytes.byteLength),
-    "Content-Type": width === undefined ? expectedContentType : "image/webp",
+    "Content-Type": contentType,
     "X-Content-Type-Options": "nosniff",
   });
   // Original-object validators cannot describe transformed bytes.
-  if (width === undefined && object.etag) headers.set("ETag", object.etag);
-  if (width === undefined && object.lastModified) headers.set("Last-Modified", object.lastModified.toUTCString());
+  if (original?.etag) headers.set("ETag", original.etag);
+  if (original?.lastModified) headers.set("Last-Modified", original.lastModified.toUTCString());
 
   const body = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(body).set(bytes);
