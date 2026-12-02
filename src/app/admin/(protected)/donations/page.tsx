@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DonationIntent, DonationPaymentMethod, DonationStatus, Prisma } from "@prisma/client";
 import { AdminDonationFunnel } from "@/components/admin-donation-funnel";
 import { summariseDonationFunnel } from "@/lib/donation-funnel";
+import { loadFunnelPageViews } from "@/lib/funnel-page-views";
 import { requirePermission } from "@/lib/auth";
 import { getAdminPagination, parseAdminPage } from "@/lib/admin-pagination";
 import { donationIntentLabel } from "@/lib/donation-intent";
@@ -49,7 +50,7 @@ export default async function DonationsPage({ searchParams }: Props) {
     ...(selectedIntent ? { givingIntent: selectedIntent } : {}),
   };
 
-  const [reconciliation, unmatchedCriticalEventCount, unmatchedCriticalEvents, verifiedEvidence, refundedWithoutCompletionTime, queueGroups, funnel, pendingReview] = await Promise.all([
+  const [reconciliation, unmatchedCriticalEventCount, unmatchedCriticalEvents, verifiedEvidence, refundedWithoutCompletionTime, queueGroups, funnel, pendingReview, pageViews] = await Promise.all([
     readDonationReport(() => loadDonationReconciliationReport(prisma), () => logServerError("donation.reconciliation_report_unavailable")),
     prisma.paymentEvent.count({
       where: {
@@ -88,6 +89,7 @@ export default async function DonationsPage({ searchParams }: Props) {
       return summariseDonationFunnel(groups);
     }, () => logServerError("donation.outcomes_report_unavailable")),
     readDonationReport(() => loadPendingTransferReview(prisma), () => logServerError("donation.pending_transfer_report_unavailable")),
+    readDonationReport(() => loadFunnelPageViews(prisma, funnelSince()), () => logServerError("donation.page_views_unavailable")),
   ]);
   const { statusCounts, intentCounts, totalItems } = summariseDonationQueueCounts(queueGroups, selected, selectedIntent);
   const pagination = getAdminPagination(totalItems, parseAdminPage(pageParam));
@@ -222,7 +224,7 @@ export default async function DonationsPage({ searchParams }: Props) {
         </table>
       </div>}
     </section>
-    {funnel === null ? <section className="card" aria-labelledby="donation-funnel-unavailable-heading"><h2 id="donation-funnel-unavailable-heading">Donation outcomes, last {FUNNEL_WINDOW_DAYS} days</h2><p role="status">Donation outcomes report temporarily unavailable. This does not mean no donations were started.</p></section> : <AdminDonationFunnel rows={funnel} windowDays={FUNNEL_WINDOW_DAYS} />}
+    {funnel === null ? <section className="card" aria-labelledby="donation-funnel-unavailable-heading"><h2 id="donation-funnel-unavailable-heading">Donation outcomes, last {FUNNEL_WINDOW_DAYS} days</h2><p role="status">Donation outcomes report temporarily unavailable. This does not mean no donations were started.</p></section> : <AdminDonationFunnel rows={funnel} windowDays={FUNNEL_WINDOW_DAYS} pageViews={pageViews} />}
     {unmatchedCriticalEvents.length > 0 && <section className="admin-card" id="unmatched-payment-events" aria-labelledby="unmatched-payment-events-heading" style={{ marginBottom: "1.25rem" }}>
       <div className="admin-heading">
         <div>

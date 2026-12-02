@@ -74,3 +74,12 @@ describe("AdminDonationFunnel", () => {
     expect(render([])).toContain("No donations were started in this period.");
   });
 });
+
+describe("donation page visits line", () => {
+  it("shows anonymous page counts when supplied and nothing when absent", () => {
+    const withViews = renderToStaticMarkup(<AdminDonationFunnel rows={[]} windowDays={90} pageViews={[{ path: "/donate", views: 412 }, { path: "/give", views: 0 }]} />);
+    expect(withViews).toContain("/donate 412, /give 0");
+    expect(withViews).toContain("not people");
+    expect(renderToStaticMarkup(<AdminDonationFunnel rows={[]} windowDays={90} pageViews={null} />)).not.toContain("funnel-page-views");
+  });
+});

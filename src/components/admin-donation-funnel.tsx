@@ -23,7 +23,7 @@ function Cell({ value }: { value: ReportableCount }) {
 /** Server-confirmed donation outcomes as aggregate counts, by payment method. Counts from recorded payment status only,
  * with small cells hidden (see donation-funnel.ts). It never shows who gave, and it says nothing about where donors came
  * from: that would need a consented event store. */
-export function AdminDonationFunnel({ rows, windowDays }: { rows: readonly FunnelRow[]; windowDays: number }) {
+export function AdminDonationFunnel({ rows, windowDays, pageViews }: { rows: readonly FunnelRow[]; windowDays: number; pageViews?: readonly { path: string; views: number }[] | null }) {
   return (
     <section className="card" aria-labelledby="donation-funnel-heading" style={{ marginBottom: "1.25rem" }}>
       <p className="eyebrow">Outcomes</p>
@@ -32,6 +32,7 @@ export function AdminDonationFunnel({ rows, windowDays }: { rows: readonly Funne
         Counted from recorded payment status, not from browser activity. Counts under {MIN_REPORTABLE_CELL} are withheld so no individual can be picked out; a neighbouring count in the same row is withheld too when showing it would let a hidden one be worked out, so a cell marked withheld is not necessarily small, and a total is left out when it would reveal one.
         This does not show where donors came from.
       </p>
+      {pageViews ? <p className="muted" data-testid="funnel-page-views">Visits to the donation pages in the same period (anonymous daily page counts, not people, and not linked to any donation): {pageViews.map(item => `${item.path} ${item.views}`).join(", ")}.</p> : null}
       {rows.length === 0 ? <p className="muted">No donations were started in this period.</p> : <div className="admin-table-wrap" tabIndex={0} role="region" aria-label={`Donation outcomes by payment method, last ${windowDays} days`}>
         <table>
           <caption className="sr-only">Donation outcomes by payment method, last {windowDays} days</caption>
