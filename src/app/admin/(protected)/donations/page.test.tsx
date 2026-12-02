@@ -25,6 +25,7 @@ vi.mock("@/lib/prisma", () => ({
       groupBy: mocks.donationGroups,
     },
     paymentEvent: { count: mocks.paymentCount, findMany: mocks.paymentFind },
+    dailyPageView: { groupBy: async () => [] },
   },
 }));
 
