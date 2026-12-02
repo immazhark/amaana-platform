@@ -67,7 +67,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-CONSENT | Purpose/channel consent, subject requests, retention and incident gove | Partial | DPDP Act 2023 duties without a lawyer: adopt the proposed retention defaults by trustee resolution, then build the counts-only retention report, request register and reviewed deletion job. |
 | AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Partial | Donors ask for receipts. Staff reissue exists; add expiring self-service recovery. Acknowledgement only, never a 10BE or 80G certificate. |
 | AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Partial | Server-confirmed outcomes are already built and shown on /admin/donations (#1107 and the admin component, small cells hidden). Remaining, optional: show /donate and /give page views beside them; visit-to-gift attribution stays out because it needs a consented event store. |
-| AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Profile exists. Needs the profile link so the site can reference it; confirm the home address is hidden (service-area business). |
+| AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Owner supplied the profile link (share redirect). Needs the stable Maps profile URL for site markup; confirm name, address, phone match the site and the home address is hidden. |
 | AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Mobile still misses the target (LCP 2.2-3.0 s, blocking 360-980 ms on a throttled phone). Real-device traces, then one targeted fix. |
 | AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | Part of the same mobile investigation: record render tasks before touching animation or the companion. |
 
@@ -90,7 +90,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-R074 | Missing verified registry link/entity enrichment | Partial | Verified registry link and entity schema. Depends on AF-DARPAN. |
 | AF-R080 | Rich-results and entity-schema live acceptance | Partial | Rich-results acceptance with official validators and Search Console. |
 | AF-R082 | Preview noindex/redirect and current search-index acceptance | Partial | Preview noindex and search-index acceptance; quick owner check in Search Console. |
-| AF-BING | Bing/IndexNow ownership and publish/update/removal discovery | Partial | Bing Webmaster account exists. Needs the verification meta code (if not verified by DNS), then an IndexNow key file. |
+| AF-BING | Bing/IndexNow ownership and publish/update/removal discovery | Partial | Bing Places listing exists (link supplied). Still to do: Bing Webmaster Tools site verification and an IndexNow key file. |
 | AF-EDITORIAL | Source-reviewed local SEO pillars and partner/internal link strategy | Partial | Source-reviewed Hyderabad education and relief pillars for local search. |
 
 ## Tier C - Good to have, schedule after Tiers A and B
