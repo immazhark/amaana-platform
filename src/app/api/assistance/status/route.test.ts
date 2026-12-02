@@ -176,8 +176,14 @@ describe("applicant tracking never carries a rejection reason or any internal re
     mocks.findUnique.mockResolvedValue(rejectedRecord);
     await POST(new Request("https://amaana.example/api/assistance/status", { method: "POST", body: "{}" }));
     const query = mocks.findUnique.mock.calls[0]![0];
-    expect(Object.keys(query.select).sort()).toEqual(["createdAt", "status", "trackingTokenHash", "updatedAt"]);
+    expect(Object.keys(query.select).sort()).toEqual(["applicantMessage", "applicantMessageAt", "createdAt", "status", "trackingTokenHash", "updatedAt"]);
     expect(query.include).toBeUndefined();
+  });
+
+  it("adds the reviewer message and its time only when one has been written", async () => {
+    mocks.findUnique.mockResolvedValue({ ...rejectedRecord, applicantMessage: "Please keep the bill ready.", applicantMessageAt: new Date("2026-11-23T05:00:00.000Z") });
+    const body = await (await POST(new Request("https://amaana.example/api/assistance/status", { method: "POST", body: "{}" }))).json();
+    expect(body).toMatchObject({ found: true, message: "Please keep the bill ready.", messageAt: "2026-11-23T05:00:00.000Z" });
   });
 
   it("tells a rejected applicant the status and the timestamps and nothing else", async () => {

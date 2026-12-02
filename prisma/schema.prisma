@@ -681,6 +681,9 @@ model AssistanceRequest {
   capacityExceptionNote String?
   status            AssistanceStatus        @default(SUBMITTED)
   internalNotes     String?
+  // Plain-text note for the applicant, shown only on their private tracking page (never sent by email). Null when none.
+  applicantMessage  String?
+  applicantMessageAt DateTime?
   assignedToId      String?
   appealId          String?                 @unique
   assignedTo        User?                   @relation("AssistanceAssignee", fields: [assignedToId], references: [id])

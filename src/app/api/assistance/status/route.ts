@@ -69,6 +69,8 @@ export async function POST(request: Request) {
         status: true,
         createdAt: true,
         updatedAt: true,
+        applicantMessage: true,
+        applicantMessageAt: true,
       },
     });
 
@@ -86,6 +88,8 @@ export async function POST(request: Request) {
         status: candidate.status,
         createdAt: candidate.createdAt.toISOString(),
         updatedAt: candidate.updatedAt.toISOString(),
+        // Present only when a reviewer has written one; it is shown on the private page and never emailed.
+        ...(candidate.applicantMessage && candidate.applicantMessageAt ? { message: candidate.applicantMessage, messageAt: candidate.applicantMessageAt.toISOString() } : {}),
       },
       { headers: privateHeaders },
     );
