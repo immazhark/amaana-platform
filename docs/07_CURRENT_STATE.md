@@ -162,7 +162,7 @@
 | Production | Railway a421addb-fe00-4a9c-a0a4-8cb00601d27e BUILDING at observation. Last independently verified runtime 6cf0687086b84c96c1d1c2e30a9775607aa37ecd. |
 | #1175 | Original `5521dbf2bc94923ff024daf44a7400f34f611d5f` run 45704184707 all seven green; 1717 Chromium, 24 cross-browser; synthetic home blocking 103 ms. Exact compatible source/test/CI blobs reconciled to current main. Fresh full checks and separate promotion required. |
 | #1174 | Original 45703555611 attempt1 browser 1718/24 passed; database 129/130 failed assistance capacity concurrency assertion, error code not logged. One controlled failed-job repeat active; no waiver or root cause claim. |
-| Canonical 149 | 59 Completed / 7 Implemented / 64 Partial / 16 Not started / 1 Superseded / 2 Not applicable. No promotions. |
+| Canonical 149 | 59 Completed / 9 Implemented / 61 Partial / 16 Not started / 2 Superseded / 2 Not applicable (verified by scripts/check-backlog-queue.mjs on 2 Dec 2026; AF-N22 now Implemented). No promotions. |
 | Blocker | #446 authenticated Railway configuration plan unavailable; no apply. Production image-cache headers still unverified. |
 | Next | Verify new runtime; investigate #1174 repeat; full current-base acceptance and separate promotion of #1175. |
 
