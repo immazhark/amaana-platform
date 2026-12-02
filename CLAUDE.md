@@ -15,6 +15,7 @@ Repository: `immazhark/amaana-platform`. `AGENTS.md` is the binding working agre
 - PR numbers, SHAs and backlog totals in docs are historical; verify against live Git/PR state before using them.
 
 ## Where state lives (plain references, not imports)
+- Priority and scope of what to build next: `docs/mission-control/IMPLEMENTATION-PLAN.md` (owner-requested source of truth, 2 Dec 2026; tiers A to E over the 149-item register).
 - Active writer and current task: `docs/AI_ACTIVE_WORK.md` (canonical). Handoffs: `docs/AI_HANDOFF_LEDGER.md`. Compact startup context: `docs/07_CURRENT_STATE.md`.
 - Only one implementation writer. If another agent is `ACTIVE`, do not write to the repo without an explicit owner handoff. If the file and Git/PR state disagree, Git is the truth; fix the file.
 - Read the AGENTS.md takeover list once at a real takeover, not per task.
