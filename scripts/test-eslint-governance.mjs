@@ -41,7 +41,8 @@ test("AF-R066 lints three existing token-safe public component styles", async ()
   const config = JSON.parse(await readFile("package.json", "utf8"));
   assert.match(config.scripts.lint, /npm run stylelint:governed/);
   const lintCommand = config.scripts["stylelint:governed"];
-  assert.ok(lintCommand.startsWith("npx --yes stylelint@17.16.0 "));
+  assert.ok(lintCommand.startsWith("stylelint "));
+  assert.equal(config.devDependencies.stylelint, "17.16.0");
   for (const file of [
     "src/components/policy-toc.module.css",
     "src/components/section-heading.module.css",

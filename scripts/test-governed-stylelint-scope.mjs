@@ -9,7 +9,8 @@ test("AF-R066 includes the public evidence-pathway stylesheet in pinned Stylelin
   const manifest = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
   const command = manifest.scripts?.["stylelint:governed"];
   assert.equal(typeof command, "string");
-  assert.match(command, /stylelint@17\.16\.0/);
+  assert.match(command, /^stylelint /);
+  assert.equal(manifest.devDependencies?.stylelint, "17.16.0");
   const targets = command.trim().split(/\s+/u);
   assert.ok(targets.includes(modulePath), `Stylelint scope omits ${modulePath}`);
 });
@@ -44,7 +45,7 @@ for (const target of [
     const manifest = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
     const command = manifest.scripts?.["stylelint:governed"];
     assert.equal(typeof command, "string");
-    assert.match(command, /stylelint@17\.16\.0/u);
+    assert.match(command, /^stylelint /u);
     assert.ok(command.trim().split(/\s+/u).includes(target), `Stylelint scope omits ${target}`);
   });
 
