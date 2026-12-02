@@ -14,6 +14,7 @@ const expectedMatrix: Record<string, string[]> = {
   "admin/(protected)/appeals/page.tsx": ["appeal.view"],
   "admin/(protected)/appeals/[id]/page.tsx": ["appeal.approve", "appeal.update", "appeal.view", "assistance.view"],
   "admin/(protected)/audit/page.tsx": ["rbac.manage"],
+  "admin/(protected)/performance/page.tsx": ["rbac.manage"],
   "admin/(protected)/documents/[id]/route.ts": ["assistance.view"],
   "admin/(protected)/donations/actions.ts": ["donation.reconcile"],
   "admin/(protected)/donations/page.tsx": ["donation.view"],
