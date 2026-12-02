@@ -38,6 +38,7 @@ const expectedMatrix: Record<string, string[]> = {
   "admin/(protected)/requests/[id]/actions.ts": ["appeal.create", "assistance.approve", "assistance.assign", "assistance.update", "assistance.view"],
   "admin/(protected)/requests/[id]/page.tsx": ["appeal.create", "appeal.view", "assistance.approve", "assistance.assign", "assistance.update", "assistance.view"],
   "admin/(protected)/requests/[id]/rejection-actions.ts": ["assistance.approve", "assistance.update"],
+  "admin/(protected)/requests/[id]/tracking-actions.ts": ["assistance.approve", "assistance.update"],
   "admin/(protected)/requests/[id]/approval-actions.ts": ["assistance.approve", "assistance.update"],
   "admin/(protected)/intake-actions.ts": ["assistance.approve"],
   "admin/(protected)/retention/actions.ts": ["assistance.approve"],
