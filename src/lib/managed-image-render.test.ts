@@ -33,7 +33,7 @@ describe("bounded revocable image renditions", () => {
     let active = 0;
     let max = 0;
     const releases: Array<() => void> = [];
-    const jobs = Array.from({ length: 10 }, () => withManagedImageSlot(async () => {
+    const jobs = Array.from({ length: 34 }, () => withManagedImageSlot(async () => {
       active++;
       max = Math.max(max, active);
       await new Promise<void>(resolve => releases.push(resolve));
@@ -41,12 +41,12 @@ describe("bounded revocable image renditions", () => {
       return true;
     }));
     await expect(withManagedImageSlot(async () => { throw new Error("must not execute"); })).rejects.toThrow("busy");
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < 34; index++) {
       while (!releases.length) await new Promise<void>(resolve => setImmediate(resolve));
       releases.shift()!();
       await new Promise<void>(resolve => setImmediate(resolve));
     }
-    expect(await Promise.all(jobs)).toHaveLength(10);
+    expect(await Promise.all(jobs)).toHaveLength(34);
     expect(max).toBe(2);
   });
 });

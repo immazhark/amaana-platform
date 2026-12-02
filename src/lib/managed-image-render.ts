@@ -5,8 +5,10 @@ import { MANAGED_IMAGE_PIXEL_LIMIT, MANAGED_IMAGE_WIDTHS } from "./managed-image
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 const MAX_ACTIVE = 2;
-const MAX_WAITING = 8;
-const WAIT_MS = 5000;
+// A gallery page asks for a dozen or more thumbnails at once and a cold render takes 0.7 to 3 s, so a shallow queue with a
+// 5 s wait returned 503s the browser does not retry. Only MAX_ACTIVE renders hold image bytes; waiters are bare closures.
+const MAX_WAITING = 32;
+const WAIT_MS = 20_000;
 let active = 0;
 const waiting: Array<() => void> = [];
 
