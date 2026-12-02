@@ -22,8 +22,8 @@ export function EidGrowthExplorer() {
         {milestones.map((item, index) => (
           <details className="v3-year v3-year--explorer" key={item.year}>
             <summary aria-label={`${item.year} ${readableNumber(item.familiesReached)} families reached that year, Eid Gift Kit annual details`}>
-              <strong>{item.year}</strong>
-              <span>{readableNumber(item.familiesReached)}</span>
+              <strong>{item.year}</strong>{" "}
+              <span>{readableNumber(item.familiesReached)}</span>{" "}
               <small>families reached that year</small>
               <span className="v3-eid-year-bar" aria-hidden="true">
                 <i style={{ width: `${item.barPercent.toFixed(2)}%` }} />

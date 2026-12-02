@@ -28,7 +28,8 @@ describe("AF accessible-name parity (label in name)", () => {
     const summaries = [...html.matchAll(/<summary aria-label="([^"]+)">([\s\S]*?)<\/summary>/g)];
     expect(summaries).toHaveLength(7);
     for (const [, label, inner] of summaries) {
-      const visible = norm(inner!.replace(/<(strong|span|small|b|i)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, " ").replace(/<\/(strong|span|small)>/g, "</$1> "));
+      // Element text exactly as the DOM concatenates it (no spaces added between elements), minus aria-hidden parts.
+      const visible = norm(inner!.replace(/<(strong|span|small|b|i)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, ""));
       expect(norm(label!)).toContain(visible);
     }
   });
