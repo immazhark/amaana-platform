@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { reviewDocumentRetention } from "./actions";
 import { loadRetentionPageEvidence } from "@/lib/retention-page-evidence";
 import { logServerError } from "@/lib/server-log";
+import { loadRetentionDryRun } from "@/lib/retention-dry-run";
 import { classifyRetentionSchedule, indiaCalendarDay, loadRetentionScheduleSummary, type RetentionSchedule } from "@/lib/retention-review";
 
 const scheduleLabels: Record<RetentionSchedule, string> = {
@@ -31,6 +32,7 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
       ? { NOT: terminalWhere }
       : undefined;
   const today = indiaCalendarDay(new Date());
+  const dryRun = await loadRetentionDryRun(prisma, new Date()).catch(error => { logServerError("retention.dry_run_unavailable", { errorName: error instanceof Error ? error.name : "unknown" }); return null; });
   const [totalItems, totalDocuments, eligibleDocuments, schedule] = await Promise.all([
     prisma.assistanceDocument.count({ where }),
     prisma.assistanceDocument.count(),
@@ -86,6 +88,17 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
         <div><strong>Holds override deletion</strong><small>Legal, audit, investigation or safeguarding holds must be released before a file can be deleted.</small></div>
         <div><strong>No invented timetable</strong><small>Review dates may be scheduled internally, but this screen does not claim a statutory retention period that has not been professionally confirmed.</small></div>
       </div>
+    </section>
+
+    <section className="admin-card" aria-labelledby="retention-dry-run-heading" style={{ marginBottom: "2rem" }}>
+      <h2 id="retention-dry-run-heading">Proposed retention periods: dry run</h2>
+      <p className="muted">Counts only. These periods are proposals for a trustee resolution, not adopted policy and not legal advice. Nothing is deleted or changed by this screen. Legal holds and statutory duties override any period.</p>
+      {dryRun === null ? <p className="empty-state">The dry-run counts are unavailable right now. Nothing was changed.</p> : <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Proposed retention dry run">
+        <table>
+          <thead><tr><th>Record class</th><th>Proposed rule</th><th>Older than</th><th>Records past the period</th></tr></thead>
+          <tbody>{dryRun.map(row => <tr key={row.key}><td>{row.label}</td><td>{row.rule}</td><td>{row.cutoff}</td><td>{row.count}</td></tr>)}</tbody>
+        </table>
+      </div>}
     </section>
 
     <section className="admin-card" aria-labelledby="retention-schedule-heading" style={{ marginBottom: "2rem" }}>

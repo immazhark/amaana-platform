@@ -1,0 +1,144 @@
+{
+  "nodes": [
+    {
+      "id": "public_backgrounds_amaana_lattice_tile_amaana_lattice_tile",
+      "label": "Amaana Lattice Tile Background Pattern",
+      "file_type": "image",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "public_backgrounds_amaana_lattice_tile_lattice_pattern",
+      "label": "Lattice Pattern (SVG Pattern Definition)",
+      "file_type": "image",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "public_backgrounds_amaana_lattice_tile_brand_gold",
+      "label": "Brand Gold Color #B99B65",
+      "file_type": "image",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "public_backgrounds_amaana_lattice_tile_tile_dimensions",
+      "label": "Tile Dimensions 104x104px",
+      "file_type": "image",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "public_backgrounds_amaana_lattice_tile_low_opacity",
+      "label": "Low Opacity Overlay (10%)",
+      "file_type": "image",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "public_backgrounds_amaana_lattice_tile_center_diamond",
+      "label": "Center Diamond Accent",
+      "file_type": "image",
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "public_backgrounds_amaana_lattice_tile_amaana_lattice_tile",
+      "target": "public_backgrounds_amaana_lattice_tile_lattice_pattern",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_backgrounds_amaana_lattice_tile_lattice_pattern",
+      "target": "public_backgrounds_amaana_lattice_tile_brand_gold",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_backgrounds_amaana_lattice_tile_lattice_pattern",
+      "target": "public_backgrounds_amaana_lattice_tile_tile_dimensions",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_backgrounds_amaana_lattice_tile_amaana_lattice_tile",
+      "target": "public_backgrounds_amaana_lattice_tile_low_opacity",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_backgrounds_amaana_lattice_tile_lattice_pattern",
+      "target": "public_backgrounds_amaana_lattice_tile_center_diamond",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "public_backgrounds_amaana_lattice_tile_brand_background_system",
+      "label": "Amaana Brand Background System",
+      "nodes": [
+        "public_backgrounds_amaana_lattice_tile_amaana_lattice_tile",
+        "public_backgrounds_amaana_lattice_tile_lattice_pattern",
+        "public_backgrounds_amaana_lattice_tile_brand_gold",
+        "public_backgrounds_amaana_lattice_tile_low_opacity"
+      ],
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "coverage": {
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\brand\\amaana-lattice-tile.svg": 0,
+    "C:\\Users\\khana\\OneDrive\\Desktop\\Mazhar\\webprojects\\amaana-platform\\public\\backgrounds\\amaana-lattice-tile.svg": 2
+  }
+}
