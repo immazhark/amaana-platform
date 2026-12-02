@@ -25,7 +25,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 1. Land the in-flight PRs (#1301, #1302, #1303 and this plan), confirm the Railway runtime, re-run the live accessibility and metadata sweeps.
 2. **AF-CONSENT** (data-protection duties): data inventory, purpose and retention map, access and erasure request workflow, incident register. India's Digital Personal Data Protection Act, 2023 applies to the personal data we hold (applicants, donors); confirm exact commencement dates with counsel.
 3. **AF-RECEIPTS** (approved 2 Dec 2026): expiring self-service receipt recovery on top of the existing acknowledgement PDF and staff reissue.
-4. **AF-FUNNEL** (approved 2 Dec 2026): aggregate-only, server-confirmed donation funnel.
+4. **AF-FUNNEL**: already live on /admin/donations; optionally add page-view counts beside it.
 5. **AF-R048 and AF-R049**: mobile performance, from traces.
 6. Tier B items as each owner or external input arrives; Tier C only after A and B; Tier D and E are not scheduled.
 
@@ -66,7 +66,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 |---|---|---|---|
 | AF-CONSENT | Purpose/channel consent, subject requests, retention and incident gove | Partial | DPDP Act 2023 duties without a lawyer: adopt the proposed retention defaults by trustee resolution, then build the counts-only retention report, request register and reviewed deletion job. |
 | AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Partial | Donors ask for receipts. Staff reissue exists; add expiring self-service recovery. Acknowledgement only, never a 10BE or 80G certificate. |
-| AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Partial | Privacy-safe, server-confirmed donation funnel (aggregate only). Shows where donors drop off; stores no personal data. |
+| AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Partial | Server-confirmed outcomes are already built and shown on /admin/donations (#1107 and the admin component, small cells hidden). Remaining, optional: show /donate and /give page views beside them; visit-to-gift attribution stays out because it needs a consented event store. |
 | AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Profile exists. Needs the profile link so the site can reference it; confirm the home address is hidden (service-area business). |
 | AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Mobile still misses the target (LCP 2.2-3.0 s, blocking 360-980 ms on a throttled phone). Real-device traces, then one targeted fix. |
 | AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | Part of the same mobile investigation: record render tasks before touching animation or the companion. |
