@@ -6,7 +6,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Standing locks (unchanged):** domestic INR only, no FCRA claims; 12A/12AB provisional and 80G unresolved, so no tax-certificate language; verified figures only; donor and beneficiary privacy, synthetic test data only; official cream, blue and gold identity; never push to main; SHA-guarded merges after exact-head CI and the separate promotion check; finance-held PRs #684 and #845 untouched. Auth, payment, webhook, schema, secret, CSP, cron, recipient messaging and production changes need scoped owner approval; on 2 Dec 2026 the owner approved these generally, and each is still built design-first, additive and switched off until its prerequisites exist.
 
-**Register state (2 Dec 2026):** 59 Completed, 60 Partial, 15 Not started, 9 Implemented, 4 Superseded, 2 Not applicable; 149 rows in total.
+**Register state (2 Dec 2026):** 59 Completed, 59 Partial, 14 Not started, 9 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
 ## Running issues (not register rows)
 
@@ -24,15 +24,14 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 1. Land the in-flight PRs (#1301, #1302, #1303 and this plan), confirm the Railway runtime, re-run the live accessibility and metadata sweeps.
 2. **AF-CONSENT** (data-protection duties): data inventory, purpose and retention map, access and erasure request workflow, incident register. India's Digital Personal Data Protection Act, 2023 applies to the personal data we hold (applicants, donors); confirm exact commencement dates with counsel.
-3. **AF-RECEIPTS**: expiring self-service receipt recovery on top of the existing acknowledgement PDF and staff reissue.
-4. **AF-FUNNEL**: aggregate-only, server-confirmed donation funnel.
-5. **AF-R084**: giving-intentions matrix with the new flows disabled in the UI until reviewed.
-6. **AF-R048 and AF-R049**: mobile performance, from traces.
-7. Tier B items as each owner or external input arrives; Tier C only after A and B; Tier D and E are not scheduled.
+3. **AF-RECEIPTS** (approved 2 Dec 2026): expiring self-service receipt recovery on top of the existing acknowledgement PDF and staff reissue.
+4. **AF-FUNNEL** (approved 2 Dec 2026): aggregate-only, server-confirmed donation funnel.
+5. **AF-R048 and AF-R049**: mobile performance, from traces.
+6. Tier B items as each owner or external input arrives; Tier C only after A and B; Tier D and E are not scheduled.
 
 ## Inputs only the owner can supply
 
-Cloudflare dashboard changes (beacon, Access identities and recovery); signed exact-year figures (AF-FACTS); the CA's position on 12A/12AB and 80G and the 10BD/10BE workflow (AF-TAX, AF-CSR, AF-FAQ); qualified religious review for Zakat, Fidya, Kaffarah, Aqiqah and Waqf; Google Business Profile, Bing, NGO Darpan and Google for Nonprofits accounts; the human screen-reader and 200% zoom sign-off; any wish to revisit recurring mandates or stored reminders, which conflict with the current public promise.
+Cloudflare dashboard changes (beacon, Access identities and recovery); signed exact-year figures (AF-FACTS); the CA's position on 12A/12AB and 80G and the 10BD/10BE workflow (AF-TAX, AF-CSR, AF-FAQ); the Google Business Profile link and the Bing verification code; confirmation that the published Eid and Qurbani figures are final; the trustees' resolution adopting retention periods; optionally the screen-reader check; any wish to revisit recurring mandates or stored reminders, which conflict with the current public promise.
 
 ## Tier 0 - Close out: defects fixed or measured, awaiting final verification or one owner input
 
@@ -65,11 +64,10 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 
 | ID | Row | Register status | Why and next step |
 |---|---|---|---|
-| AF-CONSENT | Purpose/channel consent, subject requests, retention and incident gove | Partial | DPDP Act 2023 compliance: purpose-limited consent, access and erasure requests, retention and an incident register. A legal duty, so first. |
+| AF-CONSENT | Purpose/channel consent, subject requests, retention and incident gove | Partial | DPDP Act 2023 duties without a lawyer: adopt the proposed retention defaults by trustee resolution, then build the counts-only retention report, request register and reviewed deletion job. |
 | AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Partial | Donors ask for receipts. Staff reissue exists; add expiring self-service recovery. Acknowledgement only, never a 10BE or 80G certificate. |
 | AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Partial | Privacy-safe, server-confirmed donation funnel (aggregate only). Shows where donors drop off; stores no personal data. |
-| AF-R084 | Expanded donation intentions beyond current supported set | Partial | Core giving intentions (Zakat, Sadaqah, Fidya, Qurbani and so on) per the owner's giving-streams model; disabled-UI matrix first. |
-| AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Google Business Profile for local discovery; avoid exposing any residential address. Owner-side listing. |
+| AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Profile exists. Needs the profile link so the site can reference it; confirm the home address is hidden (service-area business). |
 | AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Mobile still misses the target (LCP 2.2-3.0 s, blocking 360-980 ms on a throttled phone). Real-device traces, then one targeted fix. |
 | AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | Part of the same mobile investigation: record render tasks before touching animation or the companion. |
 
@@ -78,23 +76,21 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | ID | Row | Register status | Why and next step |
 |---|---|---|---|
 | AF-TAX | Separate reviewed finance export and statutory 10BD/10BE workflow | Not started | Statutory 10BD/10BE workflow. Needs the CA and settled 12A/80G status. Critical but external. |
-| AF-FACTS | Conflicting Eid2025 totals and Qurbani2025/2026 year/quantity claims | Partial | Conflicting Eid 2025 totals and Qurbani 2025/2026 figures. Needs signed exact-year figures from the owner; nothing contested is published. |
+| AF-FACTS | Conflicting Eid2025 totals and Qurbani2025/2026 year/quantity claims | Partial | Published figures are internally consistent (Eid 2025: 650 families; Eid 2026: 710; Qurbani 2025: 15 animals, 150+ families; Qurbani 2026: 28 sheep, 350+ families). Owner confirms them as final; no conflict is visible on the live site. |
 | AF-SETTLEMENT | Provider-bank settlement and direct-transfer exception reconciliation | Partial | Provider-bank and direct-transfer reconciliation. Needs finance and provider data. |
 | AF-ALLOCATION | Purpose-restricted disbursement/allocation ledger and maker-checker ap | Partial | Purpose-restricted disbursement ledger with maker-checker. Strong accountability; needs the finance process agreed. |
 | AF-R095 | Live transparency/financial breakdown dashboard | Partial | Live financial breakdown. Publish only accountant-reviewed figures. |
 | AF-R090 | Qurbani live sponsorship tiers/counter | Not started | Qurbani tiers and live counter for Eid al-Adha. Needs reviewed tier prices and quantities. |
-| AF-R088 | Zakat calculator with reviewed rules/data | Partial | Zakat calculator. Needs scholar-reviewed rules before any public enablement. |
-| AF-FIDYA | Reviewed Fidya/Kaffarah/Aqiqah/Waqf giving policies and destinations | Not started | Fidya, Kaffarah, Aqiqah and Waqf policies. Needs qualified religious review. |
+| AF-R088 | Zakat calculator with reviewed rules/data | Partial | Zakat calculator. Rules reviewed internally by the owner before any public enablement. |
 | AF-SPONSOR | Anonymous Taleem and aid-unit inventory/reservation sponsorship | Partial | Taleem and aid-unit sponsorship reservations (core programme); test expiry with synthetic inventory. |
 | AF-R014 | CSP unsafe-inline script allowance | Partial | Remove unsafe-inline scripts via nonces. Real security gain; needs a staging checkout proof. |
 | AF-R017 | CSP report-only rollout and enforced-payment acceptance | Partial | CSP report-only rollout then enforcement; do together with R014. |
-| AF-R042 | Real screen-reader/keyboard/200%-zoom acceptance | Partial | Human screen-reader and 200% zoom sign-off using the checklist script (#1292). |
-| AF-DARPAN | Current NGO Darpan record/entity/registry link consistency | Partial | NGO Darpan record consistency. Verify the government record first. |
+| AF-R042 | Real screen-reader/keyboard/200%-zoom acceptance | Partial | Optional human check: someone follows the 8-journey script with a screen reader (about an hour). Not blocking. |
+| AF-DARPAN | Current NGO Darpan record/entity/registry link consistency | Partial | Darpan ID TS/2024/0403215 is on record. Check the live Darpan record matches the site, then link it. |
 | AF-R074 | Missing verified registry link/entity enrichment | Partial | Verified registry link and entity schema. Depends on AF-DARPAN. |
 | AF-R080 | Rich-results and entity-schema live acceptance | Partial | Rich-results acceptance with official validators and Search Console. |
 | AF-R082 | Preview noindex/redirect and current search-index acceptance | Partial | Preview noindex and search-index acceptance; quick owner check in Search Console. |
-| AF-BING | Bing/IndexNow ownership and publish/update/removal discovery | Partial | Bing and IndexNow ownership. Quick win once the owner verifies. |
-| AF-NONPROFITS | Google for Nonprofits/Ad Grants eligibility and validator verification | Not started | Google for Nonprofits and Ad Grants: free search ads for an NGO. Worth the owner's time if eligible. |
+| AF-BING | Bing/IndexNow ownership and publish/update/removal discovery | Partial | Bing Webmaster account exists. Needs the verification meta code (if not verified by DNS), then an IndexNow key file. |
 | AF-EDITORIAL | Source-reviewed local SEO pillars and partner/internal link strategy | Partial | Source-reviewed Hyderabad education and relief pillars for local search. |
 
 ## Tier C - Good to have, schedule after Tiers A and B
@@ -116,6 +112,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-R092 | Seasonal campaign goal/progress features | Partial | Seasonal campaign goals; only after verified goals exist. |
 | AF-R079 | Excess remote branches / branch hygiene | Partial | Branch hygiene; needs per-branch owner approval. |
 | AF-R085 | Monthly recurring donations | Partial | Recurring mandates. Conflicts with the public no-subscription promise; build only on an explicit trustee decision. |
+| AF-NONPROFITS | Google for Nonprofits/Ad Grants eligibility and validator verification | Not started | Optional. Google Ad Grants gives eligible nonprofits free Google Search ads; skip unless you want search advertising. |
 
 ## Tier D - Not pursuing: low relevance, over-engineered, or conflicts with Amaana's privacy or public promises
 
@@ -132,6 +129,8 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 | AF-R093 | Wasiyyah/legacy-giving page | Partial | Wasiyyah and legacy page. Needs religious and legal review; low demand. |
 | AF-R094 | Islamic charity education content pipeline | Partial | Islamic education content pipeline. A content programme, not a website feature. |
 | AF-LOCALES | Reviewed Urdu/Telugu critical journeys; optional Hindi; RTL/hreflang p | Superseded (closed) | Urdu and Telugu translation. Closed by the owner on 2 Dec 2026: not of much use. |
+| AF-R084 | Expanded donation intentions beyond current supported set | Superseded (closed) | Closed by owner scope on 2 Dec 2026: only Zakat, non-Zakat and normal Sadaqah are offered, and that model already exists and is enforced (per-fund zakatPolicy, allowedIntentsForFund, Zakat refused on appeals not marked eligible). |
+| AF-FIDYA | Reviewed Fidya/Kaffarah/Aqiqah/Waqf giving policies and destinations | Superseded (closed) | Closed by owner scope on 2 Dec 2026: Fidya, Kaffarah, Aqiqah and Waqf are not offered. Zakat and non-Zakat only; the owner reviews Zakat eligibility internally. |
 
 ## Tier E - Engineering hygiene: opportunistic only, no dedicated programme
 
@@ -152,4 +151,4 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); signed ex
 
 ## Not listed here
 
-Rows already Completed or Not applicable are done. Superseded rows (AF-R087 trust bar, AF-R091 donor wall, AF-LOCALES translation and one earlier row) are closed by owner decision.
+Rows already Completed or Not applicable are done. Superseded rows (AF-R087 trust bar, AF-R091 donor wall, AF-LOCALES translation, AF-R084 and AF-FIDYA by the owner's Zakat and non-Zakat scope, and one earlier row) are closed by owner decision.
