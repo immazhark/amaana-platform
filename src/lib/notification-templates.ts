@@ -1,4 +1,9 @@
 import { donationIntentLabel } from "@/lib/donation-intent";
+import { recoveryCode, recoveryEmailLink } from "@/lib/receipt-recovery";
+
+function appOrigin() {
+  try { return new URL(process.env.NEXT_PUBLIC_APP_URL || "https://amaanafoundation.org").origin; } catch { return "https://amaanafoundation.org"; }
+}
 type TemplatePayload = Record<string, unknown>;
 
 export type RenderedEmail = { subject: string; text: string; html: string };
@@ -50,6 +55,25 @@ Amaana Foundation`, html: wrap(`<p>There is an update on assistance request <str
     const status = value(payload, "status").replaceAll("_", " ").toLowerCase();
     const subject = configuredSubject || "Your Amaana request status was updated";
     return { subject, text: `Assalamu alaikum,\n\nThe status of assistance request ${reference} is now: ${status}.\n\nJazakAllah khair,\nAmaana Foundation`, html: wrap(`<p>The status of assistance request <strong>${safeReference}</strong> is now <strong>${escapeHtml(status)}</strong>.</p>`) };
+  }
+
+  if (templateKey === "donation-receipt-recovery") {
+    // The code is derived here from the server secret; the queue row holds only a non-secret nonce.
+    const expiresAtMs = Number(value(payload, "expiresAtMs"));
+    const link = recoveryEmailLink(appOrigin(), reference, recoveryCode(reference, value(payload, "nonce"), expiresAtMs));
+    const subject = configuredSubject || "Your Amaana Foundation acknowledgement link";
+    return {
+      subject,
+      text: `Assalamu alaikum,
+
+You asked for a new link to your donation acknowledgement (reference ${reference}). Open it within 30 minutes; it works once: ${link}
+
+If you did not ask, ignore this message and nothing changes. This is an acknowledgement, not an 80G tax certificate.
+
+JazakAllah khair,
+Amaana Foundation`,
+      html: wrap(`<p>You asked for a new link to your donation acknowledgement (reference <strong>${safeReference}</strong>).</p><p><a href="${escapeHtml(link)}">Open my acknowledgement link</a> (valid for 30 minutes, works once).</p><p>If you did not ask, ignore this message and nothing changes. This is an acknowledgement, not an 80G tax certificate.</p>`),
+    };
   }
 
   if (templateKey === "donation-acknowledgement") {
