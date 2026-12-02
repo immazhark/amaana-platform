@@ -42,6 +42,7 @@ test("an unavailable link explains how to recover and never prints a token", asy
   const body = page.locator("main, body").first();
   await expect(body).toContainText(reference);
   await expect(body).toContainText(/lost your private link/i);
+  await expect(page.getByRole("link", { name: /request a new link by email/i })).toHaveAttribute("href", "/donations/recover");
   await expect(page.getByRole("link", { name: /Contact Amaana/ })).toHaveAttribute("href", "/contact");
   expect(await page.evaluate(() => document.body.innerText)).not.toContain(token);
   expect(page.url()).not.toContain(token);
