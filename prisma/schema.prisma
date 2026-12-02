@@ -135,6 +135,12 @@ enum DisbursementStatus {
   VOID
 }
 
+enum DistributionBatchStage {
+  ALLOCATED
+  DISTRIBUTION_REVIEWED
+  CLOSED
+}
+
 enum DonationIntent {
   GENERAL
   SADAQAH
@@ -188,6 +194,7 @@ model User {
   appealUpdates           AppealUpdate[]
   reconciledDonations     Donation[]                 @relation("DonationReconciler")
   fundDisbursements       FundDisbursement[]         @relation("DisbursementCreator")
+  distributionBatches     DistributionBatch[]        @relation("DistributionBatchCreator")
   fundCampaigns           FundCampaign[]             @relation("CampaignCreator")
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt
@@ -530,6 +537,7 @@ model Fund {
   sortOrder     Int                @default(0)
   donations     Donation[]
   disbursements FundDisbursement[]
+  distributionBatches DistributionBatch[]
   campaigns     FundCampaign[]
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
@@ -584,6 +592,25 @@ model FundDisbursement {
   updatedAt     DateTime           @updatedAt
   @@index([fundId, status, spentOn])
   @@index([financialYear, status])
+}
+
+// Donor-facing batch status (AF-BATCH-TRACK). A published batch covers one fund and a capture window; a donor sees only
+// the label and stage for a donation inside it. No beneficiary, case or distribution detail is stored here.
+model DistributionBatch {
+  id          String                     @id @default(cuid())
+  fundId      String
+  label       String                     @db.VarChar(400)
+  windowStart DateTime
+  windowEnd   DateTime
+  stage       DistributionBatchStage     @default(ALLOCATED)
+  publishedAt DateTime?
+  withdrawnAt DateTime?
+  createdById String
+  fund        Fund                       @relation(fields: [fundId], references: [id], onDelete: Restrict)
+  createdBy   User                       @relation("DistributionBatchCreator", fields: [createdById], references: [id])
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+  @@index([fundId, publishedAt, windowStart])
 }
 
 // Durable provider-object identity; never prune with notification/security logs.

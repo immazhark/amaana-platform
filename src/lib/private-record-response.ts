@@ -36,6 +36,8 @@ export type AcknowledgementRecord = {
     campaign?: { title: string; units: number; unitLabel: string; unitPrice: number } | null;
     // Taleem programme sponsorship as recorded on the donation: the programme name, units, months and per-unit monthly rate.
     sponsorship?: { programme: string; units: number; months: number; monthlyRate: number } | null;
+    // Published distribution batch covering this gift: public label and stage only.
+    batch?: { label: string; stage: string; stageLabel: string } | null;
   };
 };
 
@@ -126,7 +128,8 @@ export function isAcknowledgementResponse(value: unknown, expectedReference: str
     !validDestination(d.appeal, d.fund) ||
     (d.feeContributionAmount !== undefined && !money(d.feeContributionAmount)) ||
     (d.campaign !== undefined && d.campaign !== null && !validCampaign(d.campaign)) ||
-    (d.sponsorship !== undefined && d.sponsorship !== null && !validSponsorship(d.sponsorship))
+    (d.sponsorship !== undefined && d.sponsorship !== null && !validSponsorship(d.sponsorship)) ||
+    (d.batch !== undefined && d.batch !== null && !(object(d.batch) && text(d.batch.label) && text(d.batch.stage) && text(d.batch.stageLabel)))
   ) return false;
 
   if (p.tone === "refunded") return d.refundedAmount === d.amount;
