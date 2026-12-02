@@ -36,6 +36,16 @@ export function renderNotificationEmail(templateKey: string, payload: TemplatePa
     };
   }
 
+  if (templateKey === "assistance-message-available") {
+    const subject = configuredSubject || "There is an update on your Amaana request";
+    return { subject, text: `Assalamu alaikum,
+
+There is an update on assistance request ${reference}. Please open your private tracking link to read it. The message is not included in this email.
+
+JazakAllah khair,
+Amaana Foundation`, html: wrap(`<p>There is an update on assistance request <strong>${safeReference}</strong>.</p><p>Please open your private tracking link to read it. The message is not included in this email.</p>`) };
+  }
+
   if (templateKey === "assistance-status-updated") {
     const status = value(payload, "status").replaceAll("_", " ").toLowerCase();
     const subject = configuredSubject || "Your Amaana request status was updated";

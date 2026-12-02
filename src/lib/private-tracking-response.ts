@@ -6,6 +6,9 @@ export type TrackingRecord = {
     "APPROVED" | "REJECTED" | "CONVERTED_TO_APPEAL" | "CLOSED";
   createdAt: string;
   updatedAt: string;
+  /** A reviewer-written note for the applicant, with when it was written. Both or neither. */
+  message?: string;
+  messageAt?: string;
 };
 
 const statuses = new Set<TrackingRecord["status"]>([
@@ -26,5 +29,8 @@ export function isTrackingResponse(value: unknown): value is TrackingRecord | { 
   return data.found === true &&
     typeof data.status === "string" && statuses.has(data.status as TrackingRecord["status"]) &&
     isServerTimestamp(data.createdAt) && isServerTimestamp(data.updatedAt) &&
-    data.updatedAt >= data.createdAt;
+    data.updatedAt >= data.createdAt &&
+    (data.message === undefined
+      ? data.messageAt === undefined
+      : typeof data.message === "string" && data.message.length > 0 && data.message.length <= 600 && isServerTimestamp(data.messageAt));
 }

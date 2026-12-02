@@ -41,3 +41,17 @@ describe("private assistance tracking response boundary", () => {
     expect(isTrackingResponse({ ...valid, updatedAt: "2026-09-15T00:00:00.000Z" })).toBe(false);
   });
 });
+
+describe("reviewer message in the tracking response", () => {
+  const at = "2026-12-02T05:00:00.000Z";
+  it("accepts a message only together with its server timestamp", () => {
+    expect(isTrackingResponse({ ...valid, message: "Please keep the bill ready.", messageAt: at })).toBe(true);
+    expect(isTrackingResponse({ ...valid, message: "Please keep the bill ready." })).toBe(false);
+    expect(isTrackingResponse({ ...valid, messageAt: at })).toBe(false);
+  });
+  it("refuses an empty, over-long or non-text message", () => {
+    expect(isTrackingResponse({ ...valid, message: "", messageAt: at })).toBe(false);
+    expect(isTrackingResponse({ ...valid, message: "a".repeat(601), messageAt: at })).toBe(false);
+    expect(isTrackingResponse({ ...valid, message: 7, messageAt: at })).toBe(false);
+  });
+});

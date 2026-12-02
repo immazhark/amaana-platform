@@ -29,6 +29,7 @@ import {
 } from "@/lib/assistance";
 import { hasPermission, requirePermission } from "@/lib/auth";
 import { parsePositiveRupeeAmount } from "@/lib/amount-entry";
+import { ApplicantMessageError, normalizeApplicantMessage } from "@/lib/assistance-applicant-message";
 import { prisma } from "@/lib/prisma";
 import { withSerializableTransactionRetry } from "@/lib/prisma-transaction";
 
@@ -234,9 +235,12 @@ export async function updateRequest(formData: FormData) {
   const internalNotes = String(formData.get("internalNotes") ?? "").trim();
   if (!statuses.has(status)) throw new Error("Invalid status");
   if (internalNotes.length > ASSISTANCE_INTERNAL_NOTES_MAX_LENGTH) throw new Error("Internal notes are too long");
+  // Only the Review form carries this field; other forms that post here leave an existing message untouched.
+  const messageSubmitted = formData.has("applicantMessage");
+  const nextMessage = messageSubmitted ? normalizeApplicantMessage(formData.get("applicantMessage")) : null;
   const previous = await prisma.assistanceRequest.findUniqueOrThrow({
     where: { id },
-    select: { id: true, status: true, appealId: true, email: true, referenceNumber: true, updatedAt: true, verification: { select: { decision: true, completedAt: true } } },
+    select: { id: true, status: true, applicantMessage: true, appealId: true, email: true, referenceNumber: true, updatedAt: true, verification: { select: { decision: true, completedAt: true } } },
   });
   if (!isManualAssistanceStatusAllowed(previous.status, status, Boolean(previous.appealId))) throw new Error("This status can only be changed by the linked appeal workflow");
   // Rejection has one route: the dedicated Reject request form. A note-only save on an already rejected request is fine.
@@ -245,6 +249,7 @@ export async function updateRequest(formData: FormData) {
   if (status === AssistanceStatus.APPROVED && previous.status !== status && !hasPermission(user, "assistance.approve")) throw new Error("Approval permission is required");
   if (status === AssistanceStatus.APPROVED && previous.status !== status && !canApproveAssistanceRequest(previous.verification)) throw new Error("Complete verification with an approved decision before marking this request approved");
 
+  const messageChanged = messageSubmitted && nextMessage !== previous.applicantMessage;
   await withSerializableTransactionRetry(async tx => {
     const current = await tx.assistanceRequest.findUniqueOrThrow({
       where: { id },
@@ -280,12 +285,16 @@ export async function updateRequest(formData: FormData) {
         ...(previous.appealId ? { appealId: previous.appealId } : { appealId: null }),
         updatedAt: expectedUpdatedAt,
       },
-      data: { status, internalNotes: internalNotes || null, ...(accepting ? { acceptedAt: current.acceptedAt ?? new Date() } : {}) },
+      data: { status, internalNotes: internalNotes || null, ...(accepting ? { acceptedAt: current.acceptedAt ?? new Date() } : {}), ...(messageChanged ? { applicantMessage: nextMessage, applicantMessageAt: nextMessage ? new Date() : null } : {}) },
     });
     if (updated.count !== 1) {
       throw new Error("This request changed while you were reviewing it. Refresh before saving.");
     }
-    await tx.auditEvent.create({ data: { actorId: user.id, action: "assistance.updated", entityType: "AssistanceRequest", entityId: id, metadata: { previousStatus: previous.status, status } } });
+    await tx.auditEvent.create({ data: { actorId: user.id, action: "assistance.updated", entityType: "AssistanceRequest", entityId: id, metadata: { previousStatus: previous.status, status, ...(messageChanged ? { applicantMessage: nextMessage ? "set" : "cleared" } : {}) } } });
+    // The text is never copied into an audit row or an email; the email only points to the private tracking page.
+    if (messageChanged && nextMessage && previous.status === status && previous.email) {
+      await tx.notification.create({ data: { channel: NotificationChannel.EMAIL, recipient: previous.email, templateKey: "assistance-message-available", subject: "There is an update on your Amaana request", payload: { referenceNumber: previous.referenceNumber }, assistanceRequestId: id } });
+    }
     if (previous.status !== status && previous.email) {
       await tx.notification.create({ data: { channel: NotificationChannel.EMAIL, recipient: previous.email, templateKey: "assistance-status-updated", subject: "Your Amaana request status was updated", payload: { referenceNumber: previous.referenceNumber, status }, assistanceRequestId: id } });
     }
@@ -452,6 +461,8 @@ const safeReviewFeedbackPrefixes = [
   "Invalid Zakat review status",
   "Invalid status",
   "Internal notes are too long",
+  "The message to the applicant",
+  "Do not put links, email addresses or web addresses in the message to the applicant.",
   "List the specific missing items in internal notes before requesting more information.",
   "Verification summary is too long",
   "Other-funding notes are too long",
@@ -463,6 +474,7 @@ const safeReviewFeedbackPrefixes = [
 
 function recoverableReviewMessage(error: unknown): string | null {
   if (!(error instanceof Error)) return null;
+  if (error instanceof ApplicantMessageError) return error.message;
   const message = error.message;
   if (!message || message.length > 1_200 || /[<>\\\r\n]/.test(message)) return null;
   return safeReviewFeedbackPrefixes.some(prefix => message.startsWith(prefix)) ? message : null;

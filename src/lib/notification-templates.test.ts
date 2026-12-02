@@ -68,3 +68,16 @@ describe("notification email templates", () => {
     expect(() => renderNotificationEmail("unknown", {})).toThrow("Unsupported notification template");
   });
 });
+
+describe("assistance message pointer email", () => {
+  it("points to the private tracking page and carries only the reference, never message text", () => {
+    const email = renderNotificationEmail("assistance-message-available", { referenceNumber: "AF-SYNTH-09", applicantMessage: "SECRET-TEXT" });
+    expect(email.subject).toBe("There is an update on your Amaana request");
+    expect(email.text).toContain("AF-SYNTH-09");
+    expect(email.text).toContain("private tracking link");
+    expect(email.text + email.html).not.toContain("SECRET-TEXT");
+  });
+  it("escapes the reference", () => {
+    expect(renderNotificationEmail("assistance-message-available", { referenceNumber: "<script>x</script>" }).html).not.toContain("<script>");
+  });
+});

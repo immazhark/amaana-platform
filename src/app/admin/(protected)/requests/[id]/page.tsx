@@ -382,7 +382,7 @@ export default async function RequestDetailPage({ params, searchParams }: Props)
             <input type="hidden" name="status" value="DOCUMENTS_REQUESTED"/>
             <label htmlFor="followUpNotes">Specific missing items or questions (Required)</label>
             <textarea id="followUpNotes" name="internalNotes" minLength={10} maxLength={10000} required defaultValue={request.internalNotes ?? ""} aria-describedby="follow-up-instructions"/>
-            <small id="follow-up-instructions" className="muted">List the specific missing items in this private case note. Saving changes the status and may queue a standard status notification, but it does not send these questions to the applicant.</small>
+            <small id="follow-up-instructions" className="muted">List the specific missing items in this private case note. Saving changes the status and may queue a standard status notification, but it does not send these questions to the applicant. To tell the applicant what is needed, write it in Message to the applicant in the Review section below.</small>
             <button className="button secondary" disabled={!hasPermission(user, "assistance.update")}>{request.status === "DOCUMENTS_REQUESTED" ? "Save follow-up details" : "Mark awaiting information"}</button>
           </AdminActionFeedbackForm>
           <p className="muted">After saving, contact the applicant through a verified private channel using the request reference. No applicant upload or reply portal is available. Do not collect sensitive evidence through social media or unverified contact methods.</p>
@@ -399,6 +399,9 @@ export default async function RequestDetailPage({ params, searchParams }: Props)
             <label htmlFor="internalNotes">Internal notes</label>
             <small className="muted">Optional for ordinary review; retain specific missing items while awaiting information.</small>
             <textarea id="internalNotes" name="internalNotes" defaultValue={request.internalNotes ?? ""} maxLength={10000}/>
+            <label htmlFor="applicantMessage">Message to the applicant</label>
+            <small id="applicant-message-help" className="muted">Optional. Shown only on the applicant&apos;s private tracking page, never inside an email; saving a new message queues a short email saying there is an update. Plain text, up to 600 characters. No links, email addresses, phone numbers, bank or identity details, and nothing about other people. Clear it to remove the message.</small>
+            <textarea id="applicantMessage" name="applicantMessage" defaultValue={request.applicantMessage ?? ""} maxLength={600} aria-describedby="applicant-message-help"/>
             {converted && <small className="muted">The converted status is managed by the linked appeal workflow; internal notes can still be updated here.</small>}
             <button className="button" disabled={!hasPermission(user, "assistance.update")}>Save review</button>
           </AdminActionFeedbackForm>
