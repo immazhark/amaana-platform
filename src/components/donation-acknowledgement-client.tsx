@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AcknowledgementPdfButton } from "@/components/acknowledgement-pdf-button";
 import { CopyPrivateLinkButton } from "@/components/copy-private-link";
 import { PrintButton } from "@/components/print-button";
@@ -12,6 +12,11 @@ import { formatAcknowledgementINR, isAcknowledgementResponse, type Acknowledgeme
 
 
 const RATE_LIMITED = "rate-limited";
+
+function AcknowledgementState({ children }: { children: ReactNode }) {
+  return <div className="v2-home v2-state-page"><section className="v2-state-hero"><div className="v2-shell"><p className="v2-section-label">Donation acknowledgement</p>{children}</div></section></div>;
+}
+
 
 export function DonationAcknowledgementClient({ reference }: { reference: string }) {
   const [record, setRecord] = useState<AcknowledgementRecord | null | "error" | "busy" | undefined>(undefined);
@@ -68,17 +73,19 @@ export function DonationAcknowledgementClient({ reference }: { reference: string
     };
   }, [reference, attempt]);
 
+  const retryButton = <button className="v2-button" type="button" onClick={() => { setRecord(undefined); retry(value => value + 1); }}>Try again</button>;
+
   if (record === undefined) {
-    return <div className="v2-home v2-state-page"><section className="v2-state-hero"><div className="v2-shell"><p className="v2-section-label">Donation acknowledgement</p><h1>Opening your private transaction record…</h1><p>Checking your private record.</p></div></section></div>;
+    return <AcknowledgementState><h1>Opening your private transaction record…</h1><p>Checking your private record.</p></AcknowledgementState>;
   }
 
   if (record === "busy") {
-    return <div className="v2-home v2-state-page"><section className="v2-state-hero"><div className="v2-shell"><p className="v2-section-label">Donation acknowledgement</p><h1>Too many attempts.</h1><p>For privacy, a private record can only be opened a limited number of times each hour. Please wait a few minutes, then try again. You do not need to pay again.</p><div className="v2-hero-actions"><button className="v2-button" type="button" onClick={() => { setRecord(undefined); retry(value => value + 1); }}>Try again</button><Link className="v2-text-link" href="/contact">Contact Amaana →</Link></div></div></section></div>;
+    return <AcknowledgementState><h1>Too many attempts.</h1><p>For privacy, a private record can only be opened a limited number of times each hour. Please wait a few minutes, then try again. You do not need to pay again.</p><div className="v2-hero-actions">{retryButton}<Link className="v2-text-link" href="/contact">Contact Amaana →</Link></div></AcknowledgementState>;
   }
 
   if (!record || record === "error") {
     const failed = record === "error";
-    return <div className="v2-home v2-state-page"><section className="v2-state-hero"><div className="v2-shell"><p className="v2-section-label">Donation acknowledgement</p><h1>{failed ? "Unable to open your acknowledgement." : "Private acknowledgement unavailable."}</h1><p>{failed ? "Service temporarily unavailable. Retry without paying again." : "This link is incomplete, invalid or unavailable."} Your record stays private and requires a valid token.</p>{!failed && <p>If you have lost your private link, contact Amaana and quote your donation reference <strong>{reference.slice(0, 80)}</strong>. We can confirm your payment without the link, or you can <Link href="/donations/recover">request a new link by email</Link>. Never share the link, a card number, a UPI PIN or an OTP.</p>}<div className="v2-hero-actions">{failed ? <button className="v2-button" type="button" onClick={() => { setRecord(undefined); retry(value => value + 1); }}>Try again</button> : <Link className="v2-button" href="/appeals">View verified needs</Link>}<Link className="v2-text-link" href="/contact">Contact Amaana →</Link></div></div></section></div>;
+    return <AcknowledgementState><h1>{failed ? "Unable to open your acknowledgement." : "Private acknowledgement unavailable."}</h1><p>{failed ? "Service temporarily unavailable. Retry without paying again." : "This link is incomplete, invalid or unavailable."} Your record stays private and requires a valid token.</p>{!failed && <p>If you have lost your private link, contact Amaana and quote your donation reference <strong>{reference.slice(0, 80)}</strong>. We can confirm your payment without the link, or you can <Link href="/donations/recover">request a new link by email</Link>. Never share the link, a card number, a UPI PIN or an OTP.</p>}<div className="v2-hero-actions">{failed ? retryButton : <Link className="v2-button" href="/appeals">View verified needs</Link>}<Link className="v2-text-link" href="/contact">Contact Amaana →</Link></div></AcknowledgementState>;
   }
 
   const { donation, presentation } = record;
