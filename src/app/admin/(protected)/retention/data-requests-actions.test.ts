@@ -106,3 +106,15 @@ describe("committed data-rights feedback", () => {
     expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("private transaction detail");
   });
 });
+
+describe("data-rights multipart input", () => {
+  it("rejects a file in the note field before persistence", async () => {
+    const data = form({ kind: "ACCESS" });
+    data.append("note", new File(["synthetic"], "synthetic.txt"));
+    const result = await createDataRightsRequestAction(idle, data);
+    expect(result.kind).toBe("error");
+    expect(mocks.tx.dataRightsRequest.create).not.toHaveBeenCalled();
+    expect(mocks.tx.auditEvent.create).not.toHaveBeenCalled();
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+});
