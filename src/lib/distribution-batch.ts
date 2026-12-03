@@ -4,13 +4,8 @@ import { withSerializableTransactionRetry } from "@/lib/prisma-transaction";
 
 export class BatchError extends Error {}
 
-export const BATCH_STAGES = ["ALLOCATED", "DISTRIBUTION_REVIEWED", "CLOSED"] as const;
-export type BatchStage = (typeof BATCH_STAGES)[number];
-export const BATCH_STAGE_LABEL: Record<BatchStage, string> = {
-  ALLOCATED: "Allocated to the next distribution",
-  DISTRIBUTION_REVIEWED: "Distribution reviewed by the trustees",
-  CLOSED: "Closed",
-};
+import { BATCH_STAGES, BATCH_STAGE_LABEL, type BatchStage } from "./distribution-batch-contract";
+export { BATCH_STAGES, BATCH_STAGE_LABEL, type BatchStage } from "./distribution-batch-contract";
 // One step forward only; a stage is never skipped or reversed (withdraw the batch instead).
 export const nextStage = (stage: BatchStage): BatchStage | null => BATCH_STAGES[BATCH_STAGES.indexOf(stage) + 1] ?? null;
 

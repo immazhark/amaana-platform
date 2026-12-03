@@ -1,3 +1,4 @@
+import { BATCH_STAGE_LABEL } from "./distribution-batch-contract";
 import { DONATION_INTENTS } from "./donation-intent";
 /** Private financial records must preserve the ledger's paise precision. */
 export function formatAcknowledgementINR(amount: number): string {
@@ -129,7 +130,7 @@ export function isAcknowledgementResponse(value: unknown, expectedReference: str
     (d.feeContributionAmount !== undefined && !money(d.feeContributionAmount)) ||
     (d.campaign !== undefined && d.campaign !== null && !validCampaign(d.campaign)) ||
     (d.sponsorship !== undefined && d.sponsorship !== null && !validSponsorship(d.sponsorship)) ||
-    (d.batch !== undefined && d.batch !== null && !(object(d.batch) && text(d.batch.label) && text(d.batch.stage) && text(d.batch.stageLabel)))
+    (d.batch !== undefined && d.batch !== null && !(object(d.batch) && Reflect.ownKeys(d.batch).length === 3 && ownsFields(d.batch, ["label", "stage", "stageLabel"]) && text(d.batch.label) && typeof d.batch.stage === "string" && Object.hasOwn(BATCH_STAGE_LABEL, d.batch.stage) && d.batch.stageLabel === BATCH_STAGE_LABEL[d.batch.stage as keyof typeof BATCH_STAGE_LABEL]))
   ) return false;
 
   if (p.tone === "refunded") return d.refundedAmount === d.amount;
