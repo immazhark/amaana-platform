@@ -6,7 +6,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Standing locks (unchanged):** domestic INR only, no FCRA claims; 12A/12AB provisional and 80G unresolved, so no tax-certificate language; verified figures only; donor and beneficiary privacy, synthetic test data only; official cream, blue and gold identity; never push to main; SHA-guarded merges after exact-head CI and the separate promotion check; finance-held PRs #684 and #845 untouched. Auth, payment, webhook, schema, secret, CSP, cron, recipient messaging and production changes need scoped owner approval; on 2 Dec 2026 the owner approved these generally, and each is still built design-first, additive and switched off until its prerequisites exist.
 
-**Register state (2 Dec 2026):** 66 Completed, 57 Partial, 13 Not started, 5 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
+**Register state (2 Dec 2026):** 65 Completed, 57 Partial, 13 Not started, 6 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
 ## Running issues (not register rows)
 
