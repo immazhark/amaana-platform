@@ -31,6 +31,17 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("distribution batc
       expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z", "FAILED"))).toBeNull();
       await advanceBatch(id, checker.id);
       expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z"))).toMatchObject({ stage: "DISTRIBUTION_REVIEWED" });
+      // A nonexistent actor makes the audit FK fail after the update. The entire
+      // transaction must roll back rather than silently withdrawing the batch.
+      await expect(withdrawBatch(id, randomUUID())).rejects.toThrow();
+      expect(await prisma.distributionBatch.findUnique({ where: { id }, select: { withdrawnAt: true } })).toEqual({ withdrawnAt: null });
+      expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z"))).toMatchObject({ stage: "DISTRIBUTION_REVIEWED" });
+      await advanceBatch(id, checker.id);
+      expect(await batchStatusForDonation(gift(fund.id, "2026-03-01T00:00:00Z"))).toEqual({
+        label: "Synthetic relief batch for testing", stage: "CLOSED", stageLabel: "Closed",
+      });
+      await expect(advanceBatch(id, checker.id)).rejects.toThrow();
+      expect(await batchStatusForDonation(gift(fund.id, "2026-02-28T23:59:59.999Z"))).toBeNull();
       await withdrawBatch(id, checker.id);
       expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z"))).toBeNull();
       await expect(advanceBatch(id, checker.id)).rejects.toThrow();

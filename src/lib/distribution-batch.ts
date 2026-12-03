@@ -49,9 +49,11 @@ export async function advanceBatch(id: string, actorId: string) {
 }
 
 export async function withdrawBatch(id: string, actorId: string) {
-  const changed = await prisma.distributionBatch.updateMany({ where: { id, withdrawnAt: null }, data: { withdrawnAt: new Date() } });
-  if (changed.count !== 1) throw new BatchError("This batch is already withdrawn or does not exist.");
-  await prisma.auditEvent.create({ data: { actorId, action: "batch.withdraw", entityType: "DistributionBatch", entityId: id, metadata: {} } });
+  await withSerializableTransactionRetry(async tx => {
+    const changed = await tx.distributionBatch.updateMany({ where: { id, withdrawnAt: null }, data: { withdrawnAt: new Date() } });
+    if (changed.count !== 1) throw new BatchError("This batch is already withdrawn or does not exist.");
+    await tx.auditEvent.create({ data: { actorId, action: "batch.withdraw", entityType: "DistributionBatch", entityId: id, metadata: {} } });
+  });
 }
 
 // What a donor may see: label and stage of the published, un-withdrawn batch for the donation's own fund whose window holds
