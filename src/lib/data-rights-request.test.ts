@@ -50,7 +50,7 @@ describe("data rights text input boundary", () => {
 
   it.each([
     { ...valid, kind: ["ACCESS"] },
-    { ...valid, kind: { toString: () => "ACCESS" } },
+    { ...valid, kind: { toString: (): string => "ACCESS" } },
     { ...valid, relatedReference: ["AFD-2026-12345678"] },
     { ...valid, relatedReference: 12345678 },
     { ...valid, note: false },
