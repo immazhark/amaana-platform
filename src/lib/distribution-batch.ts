@@ -55,10 +55,12 @@ export async function withdrawBatch(id: string, actorId: string) {
 // its capture time. Nothing else about the batch or anyone it reaches.
 export async function batchStatusForDonation(donation: { status: string; fundId: string | null; capturedAt: Date | null }) {
   if (donation.status !== "CAPTURED" || !donation.fundId || !donation.capturedAt) return null;
-  const batch = await prisma.distributionBatch.findFirst({
+  const batches = await prisma.distributionBatch.findMany({
     where: { fundId: donation.fundId, publishedAt: { not: null }, withdrawnAt: null, windowStart: { lte: donation.capturedAt }, windowEnd: { gt: donation.capturedAt } },
-    orderBy: { windowStart: "desc" },
+    take: 2,
     select: { label: true, stage: true },
   });
+  // Multiple eligible windows cannot establish which distribution applies. Do not guess.
+  const batch = batches.length === 1 ? batches[0] : null;
   return batch ? { label: batch.label, stage: batch.stage, stageLabel: BATCH_STAGE_LABEL[batch.stage] } : null;
 }

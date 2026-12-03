@@ -29,6 +29,17 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("distribution batc
       expect(await batchStatusForDonation(gift(fund.id, "2026-04-01T00:00:00Z"))).toBeNull(); // window end is exclusive
       expect(await batchStatusForDonation(gift(other.id, "2026-03-10T00:00:00Z"))).toBeNull();
       expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z", "FAILED"))).toBeNull();
+      // An overlapping published window is ambiguous, even with a different start.
+      // Withdrawal of the overlapping batch restores the unique eligible status.
+      const overlap = await createBatch({
+        fundId: fund.id, label: "Synthetic overlapping distribution",
+        windowStart: new Date("2026-03-05T00:00:00Z"), windowEnd: new Date("2026-03-15T00:00:00Z"),
+      }, maker.id);
+      await publishBatch(overlap.id, checker.id, {});
+      expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z"))).toBeNull();
+      expect(await batchStatusForDonation(gift(fund.id, "2026-03-02T00:00:00Z"))).toMatchObject({ stage: "ALLOCATED" });
+      await withdrawBatch(overlap.id, checker.id);
+      expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z"))).toMatchObject({ stage: "ALLOCATED" });
       await advanceBatch(id, checker.id);
       expect(await batchStatusForDonation(gift(fund.id, "2026-03-10T00:00:00Z"))).toMatchObject({ stage: "DISTRIBUTION_REVIEWED" });
       // A nonexistent actor makes the audit FK fail after the update. The entire

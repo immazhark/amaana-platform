@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({ donation: vi.fn(), assistance: vi.fn(), allowT
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     donation: { findUnique: mocks.donation },
-    distributionBatch: { findFirst: mocks.batch },
+    distributionBatch: { findMany: mocks.batch },
     assistanceRequest: { findUnique: mocks.assistance },
   },
 }));
@@ -30,7 +30,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.allowTracking.mockResolvedValue(true);
   mocks.allowReceipt.mockResolvedValue(true);
-  mocks.batch.mockResolvedValue(null);
+  mocks.batch.mockResolvedValue([]);
   vi.stubEnv("NEXT_PUBLIC_APP_URL", origin);
   vi.stubEnv("DONATION_TOKEN_PEPPER", "synthetic-donation-pepper");
   vi.stubEnv("ASSISTANCE_TOKEN_PEPPER", "synthetic-assistance-pepper");
@@ -177,11 +177,11 @@ describe("acknowledgement distribution batch privacy contract", () => {
   it("projects only the approved public batch fields after checking the donor credentials", async () => {
     mocks.donation.mockResolvedValue(record());
     // Poison extras prove that the response does not spread the database record.
-    mocks.batch.mockResolvedValue({
+    mocks.batch.mockResolvedValue([{
       label: "Synthetic approved distribution", stage: "ALLOCATED",
       id: "private-batch-id", createdById: "private-operator-id",
       internalNotes: "private distribution note", beneficiaryName: "private beneficiary",
-    });
+    }]);
     const response = await acknowledgement(request());
     expect(response.status).toBe(200);
     expectPrivate(response);
@@ -195,7 +195,7 @@ describe("acknowledgement distribution batch privacy contract", () => {
         fundId, publishedAt: { not: null }, withdrawnAt: null,
         windowStart: { lte: date }, windowEnd: { gt: date },
       },
-      orderBy: { windowStart: "desc" }, select: { label: true, stage: true },
+      take: 2, select: { label: true, stage: true },
     });
     const serialized = JSON.stringify(body);
     for (const value of ["private-batch-id", "private-operator-id", "private distribution note", "private beneficiary", "private@example.invalid"]) {
@@ -226,6 +226,21 @@ describe("acknowledgement distribution batch privacy contract", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).donation.batch).toBeNull();
     expect(mocks.batch).toHaveBeenCalledOnce();
+  });
+
+  it.each([false, true])("suppresses overlapping batch statuses without hiding the acknowledgement (reverse=%s)", async reverse => {
+    mocks.donation.mockResolvedValue(record());
+    const batches = [
+      { label: "Synthetic batch A", stage: "ALLOCATED" },
+      { label: "Synthetic batch B", stage: "CLOSED" },
+    ];
+    mocks.batch.mockResolvedValue(reverse ? batches.reverse() : batches);
+    const response = await acknowledgement(request());
+    expect(response.status).toBe(200);
+    expectPrivate(response);
+    const body = await response.json();
+    expect(body.donation.referenceNumber).toBe(reference);
+    expect(body.donation.batch).toBeNull();
   });
 
   it("keeps a batch lookup outage private and retryable", async () => {
