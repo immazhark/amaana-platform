@@ -23,6 +23,7 @@ export const proposedAdminRouteCoverage = Object.freeze([
   "/admin/funds",
   "/admin/funds/campaigns",
   "/admin/funds/manage",
+  "/admin/funds/batches",
   "/admin/funds/spending",
   "/admin/home-carousel",
   "/admin/media",

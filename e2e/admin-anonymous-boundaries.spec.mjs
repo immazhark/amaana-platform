@@ -10,6 +10,7 @@ const protectedAdminSurfaces = [
   "/admin/funds",
   "/admin/funds/campaigns",
   "/admin/funds/manage",
+  "/admin/funds/batches",
   "/admin/funds/spending",
   "/admin/donations/not-a-real-id",
   "/admin/home-carousel",

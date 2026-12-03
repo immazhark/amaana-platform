@@ -4,6 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { RequestBodyReadTimeoutError, RequestBodyTooLargeError, readTextBodyWithLimit } from "@/lib/bounded-request-body";
+import { batchStatusForDonation } from "@/lib/distribution-batch";
 import { getDonationAcknowledgementPresentation, hashReceiptToken } from "@/lib/donations";
 import { prisma } from "@/lib/prisma";
 import { enforceAcknowledgementRateLimit, isSameOrigin } from "@/lib/request-security";
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
         donorName: true,
         givingIntent: true,
         capturedAt: true,
+        fundId: true,
         refundedAt: true,
         createdAt: true,
         providerPaymentId: true,
@@ -125,6 +127,8 @@ export async function POST(request: Request) {
       }
       : null;
 
+    const batch = await batchStatusForDonation(donation);
+
     return NextResponse.json(
       {
         found: true,
@@ -144,6 +148,7 @@ export async function POST(request: Request) {
           fund: donation.fund,
           campaign,
           sponsorship,
+          batch,
         },
       },
       { headers: privateHeaders },
