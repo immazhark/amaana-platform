@@ -75,3 +75,34 @@ describe("advanceDataRightsRequestAction", () => {
     expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("secret detail");
   });
 });
+
+describe("committed data-rights feedback", () => {
+  it.each(["create", "advance"] as const)("does not invite a duplicate %s when refresh fails after persistence", async operation => {
+    mocks.tx.dataRightsRequest.create.mockResolvedValue({ id: "r1", reference: "DSR-2026-123456" });
+    mocks.tx.dataRightsRequest.findUnique.mockResolvedValue({ id: "r1", reference: "DSR-2026-123456", status: "IN_PROGRESS" });
+    mocks.revalidate.mockImplementation(() => { throw new Error("private refresh detail"); });
+    const result = operation === "create"
+      ? await createDataRightsRequestAction(idle, form({ kind: "ACCESS" }))
+      : await advanceDataRightsRequestAction(idle, form({ id: "r1", status: "COMPLETED" }));
+    expect(result.kind).toBe("success");
+    expect(result.message).toContain("DSR-2026-123456");
+    expect(result.message).toMatch(/reload the register/i);
+    expect(mocks.tx.auditEvent.create).toHaveBeenCalledOnce();
+    expect(mocks.revalidate).toHaveBeenCalledOnce();
+    expect(mocks.log).toHaveBeenCalledWith("data_rights_refresh_failed", { errorName: "Error" });
+    expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("private refresh detail");
+  });
+
+  it.each(["create", "advance"] as const)("reports an uncertain %s outcome without claiming no write occurred", async operation => {
+    mocks.tx.dataRightsRequest.create.mockResolvedValue({ id: "r1", reference: "DSR-2026-123456" });
+    mocks.tx.dataRightsRequest.findUnique.mockResolvedValue({ id: "r1", reference: "DSR-2026-123456", status: "IN_PROGRESS" });
+    mocks.tx.auditEvent.create.mockRejectedValue(new Error("private transaction detail"));
+    const result = operation === "create"
+      ? await createDataRightsRequestAction(idle, form({ kind: "ACCESS" }))
+      : await advanceDataRightsRequestAction(idle, form({ id: "r1", status: "COMPLETED" }));
+    expect(result.kind).toBe("error");
+    expect(result.message).toMatch(/check the register before trying again/i);
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("private transaction detail");
+  });
+});
