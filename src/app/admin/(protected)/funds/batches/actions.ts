@@ -29,7 +29,10 @@ const idOf = (formData: FormData) => {
 function day(formData: FormData, name: string, plusDays = 0) {
   const raw = text(formData, name);
   const d = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T00:00:00+05:30`) : new Date(Number.NaN);
-  if (Number.isNaN(d.getTime())) throw new BatchError("Dates must be YYYY-MM-DD.");
+  // Date may normalize impossible calendar dates. Compare the original IST day before adding the inclusive end offset.
+  if (Number.isNaN(d.getTime()) || new Date(d.getTime() + 19_800_000).toISOString().slice(0, 10) !== raw) {
+    throw new BatchError("Dates must be YYYY-MM-DD.");
+  }
   return new Date(d.getTime() + plusDays * 86_400_000);
 }
 
