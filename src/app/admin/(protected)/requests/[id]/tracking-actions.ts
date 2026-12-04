@@ -21,11 +21,17 @@ export async function reissueTrackingTokenAction(_previous: AdminActionFeedback,
     const { referenceNumber, token } = await reissueTrackingToken({
       requestId: single(formData, "requestId").trim(), actorId: user.id, reason: single(formData, "reason"),
     });
-    revalidatePath(`/admin/requests/${single(formData, "requestId").trim()}`);
-    return { kind: "success", message: `New tracking token for ${referenceNumber}, shown once and not stored. Copy it now and share it only through a channel you have verified for this applicant: ${token}` };
+    let refreshNotice = "";
+    try {
+      revalidatePath(`/admin/requests/${single(formData, "requestId").trim()}`);
+    } catch (error) {
+      logServerError("tracking_token_refresh_failed", { errorName: error instanceof Error ? error.name : "unknown" });
+      refreshNotice = "The token was reissued, but the request view could not refresh. Copy the new token before reloading. ";
+    }
+    return { kind: "success", message: `${refreshNotice}New tracking token for ${referenceNumber}, shown once and not stored. Copy it now and share it only through a channel you have verified for this applicant: ${token}` };
   } catch (error) {
     if (error instanceof TrackingTokenError) return { kind: "error", message: error.message };
     logServerError("tracking_token_reissue_failed", { errorName: error instanceof Error ? error.name : "unknown" });
-    return { kind: "error", message: "The token could not be reissued. Nothing was changed; try again." };
+    return { kind: "error", message: "The token change could not be confirmed. Check the request audit before trying again." };
   }
 }

@@ -8,6 +8,7 @@ vi.mock("@/lib/tracking-token-reissue", async () => {
   const actual = await vi.importActual<typeof import("@/lib/tracking-token-reissue")>("@/lib/tracking-token-reissue");
   return { ...actual, reissueTrackingToken: mocks.reissue };
 });
+
 import { TrackingTokenError } from "@/lib/tracking-token-reissue";
 import { reissueTrackingTokenAction } from "./tracking-actions";
 
@@ -57,5 +58,31 @@ describe("reissueTrackingTokenAction", () => {
     const data = form({ requestId: "r1", reason: "valid reason" }); data.append("requestId", "r2");
     expect((await reissueTrackingTokenAction(idle, data)).kind).toBe("error");
     expect(mocks.reissue).not.toHaveBeenCalled();
+  });
+});
+
+describe("committed tracking-token feedback", () => {
+  it("keeps the only copy of the newly issued token when cache refresh fails", async () => {
+    mocks.reissue.mockResolvedValue({ referenceNumber: "AF-2026-123456", token: "SYNTHETIC-NEW-TOKEN" });
+    mocks.revalidate.mockImplementation(() => { throw new Error("private refresh detail"); });
+    const result = await reissueTrackingTokenAction(idle, form({ requestId: "r1", reason: "Synthetic reason" }));
+    expect(result.kind).toBe("success");
+    expect(result.message).toContain("AF-2026-123456");
+    expect(result.message.match(/SYNTHETIC-NEW-TOKEN/g)).toHaveLength(1);
+    expect(result.message).toMatch(/copy the new token before reloading/i);
+    expect(mocks.reissue).toHaveBeenCalledOnce();
+    expect(mocks.revalidate).toHaveBeenCalledOnce();
+    expect(mocks.log).toHaveBeenCalledWith("tracking_token_refresh_failed", { errorName: "Error" });
+    expect(JSON.stringify(mocks.log.mock.calls)).not.toMatch(/SYNTHETIC-NEW-TOKEN|private refresh detail/);
+  });
+
+  it("reports an unconfirmed rotation without asserting that the old token still works", async () => {
+    mocks.reissue.mockRejectedValue(new Error("private transaction detail"));
+    const result = await reissueTrackingTokenAction(idle, form({ requestId: "r1", reason: "Synthetic reason" }));
+    expect(result.kind).toBe("error");
+    expect(result.message).toMatch(/check the request audit before trying again/i);
+    expect(result.message).not.toMatch(/nothing was changed/i);
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("private transaction detail");
   });
 });

@@ -42,3 +42,28 @@ describe("setStaffAccessAction", () => {
     expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("secret");
   });
 });
+
+describe("committed staff-access feedback", () => {
+  it.each(["ACTIVE", "SUSPENDED"] as const)("preserves a committed %s outcome when cache refresh fails", async status => {
+    mocks.set.mockResolvedValue({ name: "Synthetic Staff", status });
+    mocks.revalidate.mockImplementation(() => { throw new Error("private refresh detail"); });
+    const result = await setStaffAccessAction(idle, form({ userId: "u1", to: status, reason: "Synthetic reason" }));
+    expect(result.kind).toBe("success");
+    expect(result.message).toContain(status === "SUSPENDED" ? "suspended and signed out" : "active again");
+    expect(result.message).toMatch(/reload the staff register/i);
+    expect(mocks.set).toHaveBeenCalledOnce();
+    expect(mocks.revalidate).toHaveBeenCalledOnce();
+    expect(mocks.log).toHaveBeenCalledWith("staff_access_refresh_failed", { errorName: "Error" });
+    expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("private refresh detail");
+  });
+
+  it("reports an unconfirmed outcome without asserting that no access change occurred", async () => {
+    mocks.set.mockRejectedValue(new Error("private transaction detail"));
+    const result = await setStaffAccessAction(idle, form({ userId: "u1", to: "SUSPENDED", reason: "Synthetic reason" }));
+    expect(result.kind).toBe("error");
+    expect(result.message).toMatch(/check the staff register before trying again/i);
+    expect(result.message).not.toMatch(/nothing was changed/i);
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("private transaction detail");
+  });
+});

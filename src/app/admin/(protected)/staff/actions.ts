@@ -21,11 +21,18 @@ export async function setStaffAccessAction(_previous: AdminActionFeedback, formD
       targetId: single(formData, "userId").trim(), actorId: user.id, to: to === "ACTIVE" ? "ACTIVE" : to === "SUSPENDED" ? "SUSPENDED" : (() => { throw new StaffAccessError("Choose suspend or reactivate."); })(),
       reason: single(formData, "reason"),
     });
-    revalidatePath("/admin/staff");
-    return { kind: "success", message: result.status === "SUSPENDED" ? `${result.name} is suspended and signed out.` : `${result.name} is active again.` };
+    let refreshNotice = "";
+    try {
+      revalidatePath("/admin/staff");
+    } catch (error) {
+      logServerError("staff_access_refresh_failed", { errorName: error instanceof Error ? error.name : "unknown" });
+      refreshNotice = " Reload the staff register to see the saved change.";
+    }
+    const message = result.status === "SUSPENDED" ? `${result.name} is suspended and signed out.` : `${result.name} is active again.`;
+    return { kind: "success", message: message + refreshNotice };
   } catch (error) {
     if (error instanceof StaffAccessError) return { kind: "error", message: error.message };
     logServerError("staff_access_change_failed", { errorName: error instanceof Error ? error.name : "unknown" });
-    return { kind: "error", message: "The change could not be saved. Nothing was changed; try again." };
+    return { kind: "error", message: "The access change could not be confirmed. Check the staff register before trying again." };
   }
 }
