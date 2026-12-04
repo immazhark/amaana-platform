@@ -15,6 +15,17 @@ function field(formData: FormData, name: string) {
   return values[0] ?? "";
 }
 
+// A committed write must not be reported as failed if refreshing the view fails.
+function refreshAfterCommit(): string {
+  try {
+    revalidatePath("/admin/retention");
+    return "";
+  } catch (error) {
+    logServerError("data_rights_refresh_failed", { errorName: error instanceof Error ? error.name : "unknown" });
+    return " Reload the register to see the saved change.";
+  }
+}
+
 /** Log a request to see, correct or erase data, or a grievance. Staff-only; stores no requester personal details. */
 export async function createDataRightsRequestAction(_previous: AdminActionFeedback, formData: FormData): Promise<AdminActionFeedback> {
   const user = await requirePermission("assistance.approve");
@@ -30,12 +41,11 @@ export async function createDataRightsRequestAction(_previous: AdminActionFeedba
       await tx.auditEvent.create({ data: { actorId: user.id, action: "data_rights.received", entityType: "DataRightsRequest", entityId: row.id, metadata: { kind: input.kind } } });
       return row;
     });
-    revalidatePath("/admin/retention");
-    return { kind: "success", message: `Logged ${created.reference}. Check the requester's identity before acting on it.` };
+    return { kind: "success", message: `Logged ${created.reference}. Check the requester's identity before acting on it.${refreshAfterCommit()}` };
   } catch (error) {
     if (error instanceof DataRightsError) return { kind: "error", message: error.message };
     logServerError("data_rights_create_failed", { errorName: error instanceof Error ? error.name : "unknown" });
-    return { kind: "error", message: "The request could not be logged. Nothing was saved; try again." };
+    return { kind: "error", message: "The request could not be confirmed. Check the register before trying again." };
   }
 }
 
@@ -62,11 +72,10 @@ export async function advanceDataRightsRequestAction(_previous: AdminActionFeedb
       await tx.auditEvent.create({ data: { actorId: user.id, action: "data_rights.status_changed", entityType: "DataRightsRequest", entityId: id, metadata: { from: current.status, to: next } } });
       return current.reference;
     });
-    revalidatePath("/admin/retention");
-    return { kind: "success", message: `${reference} moved to ${to.replaceAll("_", " ").toLowerCase()}.` };
+    return { kind: "success", message: `${reference} moved to ${to.replaceAll("_", " ").toLowerCase()}.${refreshAfterCommit()}` };
   } catch (error) {
     if (error instanceof DataRightsError) return { kind: "error", message: error.message };
     logServerError("data_rights_advance_failed", { errorName: error instanceof Error ? error.name : "unknown" });
-    return { kind: "error", message: "The status could not be changed. Nothing was saved; try again." };
+    return { kind: "error", message: "The status change could not be confirmed. Check the register before trying again." };
   }
 }

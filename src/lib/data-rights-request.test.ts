@@ -44,3 +44,24 @@ describe("parseNewDataRightsRequest", () => {
     expect(() => parseNewDataRightsRequest(input)).toThrow(DataRightsError);
   });
 });
+
+describe("data rights text input boundary", () => {
+  const valid = { kind: "ACCESS", relatedReference: "", note: "" };
+
+  it.each([
+    { ...valid, kind: ["ACCESS"] },
+    { ...valid, kind: { toString: (): string => "ACCESS" } },
+    { ...valid, relatedReference: ["AFD-2026-12345678"] },
+    { ...valid, relatedReference: 12345678 },
+    { ...valid, note: false },
+    { ...valid, note: new File(["synthetic"], "synthetic.txt") },
+  ])("rejects non-text input %# without coercion", input => {
+    expect(() => parseNewDataRightsRequest(input)).toThrow(DataRightsError);
+  });
+
+  it("retains optional nullish fields", () => {
+    expect(parseNewDataRightsRequest({ kind: "ACCESS", relatedReference: null, note: undefined })).toEqual({
+      kind: "ACCESS", relatedReference: null, note: null,
+    });
+  });
+});

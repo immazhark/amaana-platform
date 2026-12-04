@@ -38,13 +38,18 @@ export const createDataRightsReference = (now: Date = new Date()) => `DSR-${now.
 
 /** Validate staff input for a new case. Only an identifier of the record concerned is accepted, never personal details. */
 export function parseNewDataRightsRequest(input: { kind: unknown; relatedReference: unknown; note: unknown }) {
-  const kind = String(input.kind ?? "");
+  if (typeof input.kind !== "string" ||
+      (input.relatedReference != null && typeof input.relatedReference !== "string") ||
+      (input.note != null && typeof input.note !== "string")) {
+    throw new DataRightsError("Use text fields for the request kind, reference and note.");
+  }
+  const kind = input.kind;
   if (!(DATA_RIGHTS_KINDS as readonly string[]).includes(kind)) throw new DataRightsError("Choose the kind of request.");
-  const relatedReference = String(input.relatedReference ?? "").trim().toUpperCase();
+  const relatedReference = (input.relatedReference ?? "").trim().toUpperCase();
   if (relatedReference && !/^[A-Z0-9][A-Z0-9-]{5,59}$/.test(relatedReference)) {
     throw new DataRightsError("The related reference must be a donation or request reference, such as AFD-2026-12345678.");
   }
-  const note = String(input.note ?? "").trim();
+  const note = (input.note ?? "").trim();
   if (note.length > DATA_RIGHTS_NOTE_MAX) throw new DataRightsError(`Keep the note to ${DATA_RIGHTS_NOTE_MAX} characters.`);
   if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(note) || /\+?\d[\d\s-]{8,}\d/.test(note)) {
     throw new DataRightsError("Do not put an email address or phone number in the note. Use the related reference instead.");
