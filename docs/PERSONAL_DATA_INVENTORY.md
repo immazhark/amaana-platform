@@ -18,6 +18,7 @@ Scope reminder: Amaana accepts domestic INR contributions only; no public donor 
 | Appeal beneficiary (public) | `Appeal`: beneficiaryName, beneficiaryDisplayName, beneficiaryLocation | Published only after privacy review and recorded consent | Public once published; withdrawal revalidates the page at once | None | Process for a withdrawal request after publication |
 | Abuse controls | `DonationAttempt`: subjectHash (hashed, no raw address) | Rate limiting | Not exposed | 24 hours | None |
 | Visitor analytics | Web-vitals aggregates (no identifiers) | Performance | Administrators | 90 days | None |
+| Data-rights requester (reference only) | `DataRightsRequest`: reference, kind, status, relatedReference, short staff note, internal target and workflow dates, staff IDs | Staff register of access, correction, erasure and grievance requests; no requester name, email or phone field | Staff with `assistance.approve` on `/admin/retention` | No automatic deletion; the 30-day target is internal, not a legal deadline | Adopted response/retention policy; staff must keep personal details out of notes |
 
 ## What the code already does well
 
@@ -30,16 +31,16 @@ Scope reminder: Amaana accepts domestic INR contributions only; no public donor 
 ## Gaps this inventory exposes
 
 1. **No defined retention periods** for applicants, documents, donors or delivered notifications. Only reminders and manual legal-hold exist.
-2. **No workflow to receive and answer a person's request** to see, correct or erase their data, with a deadline, an identity check and an audit trail.
+2. **Staff request register exists** on `/admin/retention`, with received, identity-checked, in-progress and closed states plus an audit trail. It records an internal response target; it does not itself verify identity, retrieve or erase a person's records, or establish a statutory deadline. Those operator steps and policy still need qualified review.
 3. **No named point of contact for data-protection grievances** is confirmed against the live privacy page; confirm wording with counsel.
 4. **Minors**: the Taleem roster holds children's names; consent and guardian wording needs review.
-5. **Incident handling**: no written breach-response runbook linked from this repository.
+5. **Incident handling**: [the personal-data incident runbook](PERSONAL_DATA_INCIDENT_RUNBOOK.md) exists. Notification decisions and legal timelines remain with the trustees and qualified adviser.
 
 ## Proposed next steps (in order)
 
 1. Trustees and counsel fill the **To decide** column. Nothing below needs code until then.
-2. Add a staff-only request register (received, identity checked, action, closed) with a response deadline and an audit event that never copies the data. Additive schema; no public form at first.
+2. Verify the existing staff-only request register and agree its operator procedure. `data-requests-actions.database.test.ts` exercises real PostgreSQL audit rollback, overlapping serializable transitions and committed refresh-failure feedback; permission lookup and cache refresh are isolated test boundaries, not full authentication or browser certification. No public intake form or automatic erasure is added.
 3. Implement the agreed retention periods as a dry-run report first (counts only), then as a reviewed deletion job, keeping a legal hold override.
    *Status: the counts-only dry run exists on `/admin/retention` (`src/lib/retention-dry-run.ts`) for the proposed 12-month, 36-month and 12-month periods. It deletes nothing. The deletion job waits for an adopted resolution.*
-4. Write the incident runbook and link it from `docs/`.
+4. Review the existing incident runbook with the trustees and qualified adviser.
 5. Only then review the public privacy page wording against the above.
