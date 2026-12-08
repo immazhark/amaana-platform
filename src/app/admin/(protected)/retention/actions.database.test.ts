@@ -1,0 +1,184 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+type Pause = { name: "find" | "claim"; reached: () => void; resume: Promise<void> };
+const mocks = vi.hoisted(() => ({
+  permission: vi.fn(), refresh: vi.fn(), deleteObject: vi.fn(),
+  pause: null as null | Pause,
+}));
+vi.mock("@/lib/auth", () => ({ requirePermission: mocks.permission }));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.refresh }));
+vi.mock("@/lib/storage", () => ({ deletePrivateDocumentObject: mocks.deleteObject }));
+// Keep the actual client and transactions. A one-shot pause point forces each
+// interleaving instead of relying on scheduler timing.
+vi.mock("@/lib/prisma", async importOriginal => {
+  const original = await importOriginal<typeof import("@/lib/prisma")>();
+  const hold = async (name: Pause["name"]) => {
+    const pause = mocks.pause;
+    if (pause?.name !== name) return;
+    mocks.pause = null;
+    pause.reached();
+    await pause.resume;
+  };
+  return { prisma: original.prisma.$extends({ query: { assistanceDocument: {
+    async findUniqueOrThrow({ args, query }) { const row = await query(args); await hold("find"); return row; },
+    async updateMany({ args, query }) { const result = await query(args); await hold("claim"); return result; },
+  } } }) };
+});
+
+import { prisma } from "@/lib/prisma";
+import { reviewDocumentRetention } from "./actions";
+
+function pauseAt(name: Pause["name"]) {
+  let reached!: () => void;
+  let resume!: () => void;
+  const reachedPromise = new Promise<void>(resolve => { reached = resolve; });
+  mocks.pause = { name, reached, resume: new Promise<void>(resolve => { resume = resolve; }) };
+  return { reached: reachedPromise, resume };
+}
+
+const form = (fields: Record<string, string>) => {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(fields)) data.append(name, value);
+  return data;
+};
+const deletion = (documentId: string) => form({ documentId, decision: "DELETE", deleteConfirmation: "DELETE", reason: "Synthetic purpose completed" });
+const placeHold = (documentId: string) => form({ documentId, decision: "PLACE_HOLD", reason: "Synthetic safeguarding hold", expectedHoldAction: "", expectedHoldCreatedAt: "" });
+
+describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("retention hold/deletion claim PostgreSQL boundary (#523)", () => {
+  const tag = "synthetic-retention-claim-" + randomUUID();
+  let actorId = "";
+  let isolatedTargetAccepted = false;
+
+  beforeAll(async () => {
+    // Acceptance must precede every query, including cleanup after a failed setup.
+    const raw = process.env.DATABASE_URL;
+    const refused = () => new Error("Retention claim tests require the disposable loopback amaana PostgreSQL database");
+    if (!raw || process.env.CI !== "true") throw refused();
+    let url: URL;
+    try { url = new URL(raw); } catch { throw refused(); }
+    if (url.protocol !== "postgresql:" || !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+        url.port !== "5432" || url.pathname !== "/amaana" || url.username !== "postgres" ||
+        !url.password || url.search !== "?schema=public" || url.hash || url.href !== raw) throw refused();
+    isolatedTargetAccepted = true;
+    actorId = (await prisma.user.create({ data: { name: "Synthetic retention reviewer", email: tag + "@example.invalid" } })).id;
+  });
+
+  beforeEach(() => {
+    mocks.permission.mockReset().mockResolvedValue({ id: actorId });
+    mocks.refresh.mockReset();
+    mocks.deleteObject.mockReset().mockResolvedValue(undefined);
+    mocks.pause = null;
+  });
+
+  afterAll(async () => {
+    mocks.pause = null;
+    if (!isolatedTargetAccepted) return;
+    try {
+      if (actorId) {
+        await prisma.auditEvent.deleteMany({ where: { actorId } });
+        await prisma.assistanceRequest.deleteMany({ where: { referenceNumber: { startsWith: tag } } });
+        await prisma.user.delete({ where: { id: actorId } });
+      }
+    } finally { await prisma.$disconnect(); }
+  });
+
+  async function closedDocument() {
+    const request = await prisma.assistanceRequest.create({ data: {
+      referenceNumber: tag + "-" + randomUUID(), applicantName: "Synthetic applicant", phone: "+910000000000",
+      city: "Hyderabad", category: "OTHER", description: "Disposable retention claim test",
+      consentGivenAt: new Date("2026-01-01T00:00:00.000Z"), trackingTokenHash: "0".repeat(64), status: "CLOSED",
+    } });
+    return prisma.assistanceDocument.create({ data: {
+      assistanceRequestId: request.id, objectKey: `assistance/${request.id}/${randomUUID()}.pdf`,
+      originalName: "synthetic.pdf", mimeType: "application/pdf", sizeBytes: 1,
+    } });
+  }
+
+  const events = (documentId: string, action: string) => prisma.auditEvent.count({
+    where: { actorId, action, metadata: { path: ["documentId"], equals: documentId } },
+  });
+
+  async function untilLockWait() {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const [row] = await prisma.$queryRaw<{ waiting: bigint }[]>`SELECT count(*)::bigint AS waiting FROM pg_locks WHERE NOT granted`;
+      if (row && row.waiting > 0n) return;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    throw new Error("The competing transaction never waited on the claimed row");
+  }
+
+  it("hold committed after the operator read but before the claim prevents deletion", async () => {
+    const document = await closedDocument();
+    const gate = pauseAt("find");
+    const deleting = reviewDocumentRetention(deletion(document.id));
+    await gate.reached;
+    await reviewDocumentRetention(placeHold(document.id));
+    gate.resume();
+
+    await expect(deleting).rejects.toThrow(/changed while you were reviewing|placed under hold/);
+    expect(mocks.deleteObject).not.toHaveBeenCalled();
+    expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(1);
+    expect(await events(document.id, "assistance.document_deletion_started")).toBe(0);
+    expect(await events(document.id, "assistance.document_legal_hold_placed")).toBe(1);
+  });
+
+  it("hold attempted while the deletion claim is uncommitted never records an effective hold", async () => {
+    const document = await closedDocument();
+    const gate = pauseAt("claim");
+    const deleting = reviewDocumentRetention(deletion(document.id));
+    await gate.reached;
+    const holding = reviewDocumentRetention(placeHold(document.id));
+    await untilLockWait();
+    gate.resume();
+
+    await deleting;
+    await expect(holding).rejects.toThrow();
+    expect(mocks.deleteObject).toHaveBeenCalledTimes(1);
+    expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(0);
+    expect(await events(document.id, "assistance.document_legal_hold_placed")).toBe(0);
+  });
+
+  it("concurrent deletions claim once and delete storage once", async () => {
+    const document = await closedDocument();
+    const gate = pauseAt("claim");
+    const first = reviewDocumentRetention(deletion(document.id));
+    await gate.reached;
+    const second = reviewDocumentRetention(deletion(document.id));
+    await untilLockWait();
+    gate.resume();
+
+    const results = await Promise.allSettled([first, second]);
+    expect(results.map(result => result.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(mocks.deleteObject).toHaveBeenCalledTimes(1);
+    expect(await events(document.id, "assistance.document_deletion_started")).toBe(1);
+  });
+
+  it("reopening before the claim prevents deletion", async () => {
+    const document = await closedDocument();
+    const gate = pauseAt("find");
+    const deleting = reviewDocumentRetention(deletion(document.id));
+    await gate.reached;
+    await prisma.assistanceRequest.update({ where: { id: document.assistanceRequestId }, data: { status: "UNDER_VERIFICATION" } });
+    gate.resume();
+
+    await expect(deleting).rejects.toThrow(/request or linked appeal changed/);
+    expect(mocks.deleteObject).not.toHaveBeenCalled();
+    expect(await events(document.id, "assistance.document_deletion_started")).toBe(0);
+  });
+
+  it("storage failure keeps the claim, refuses a later hold, and an identical retry completes", async () => {
+    const document = await closedDocument();
+    mocks.deleteObject.mockRejectedValueOnce(new Error("synthetic storage outage"));
+    await expect(reviewDocumentRetention(deletion(document.id))).rejects.toThrow("synthetic storage outage");
+    expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(1);
+
+    await expect(reviewDocumentRetention(placeHold(document.id))).rejects.toThrow(/deletion of this evidence has already started/i);
+    expect(await events(document.id, "assistance.document_legal_hold_placed")).toBe(0);
+
+    await reviewDocumentRetention(deletion(document.id));
+    expect(mocks.deleteObject).toHaveBeenCalledTimes(2);
+    expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(0);
+    expect(await events(document.id, "assistance.document_deleted")).toBe(1);
+  });
+});

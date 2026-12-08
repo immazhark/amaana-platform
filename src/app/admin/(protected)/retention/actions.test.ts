@@ -7,7 +7,10 @@ const mocks = vi.hoisted(() => ({
   createAudit: vi.fn(),
   deleteDocumentRecord: vi.fn(),
   updateManyDocument: vi.fn(),
+  updateDocument: vi.fn(),
   transaction: vi.fn(),
+  inTransaction: false,
+  callsInTransaction: [] as string[],
   serializableTransaction: vi.fn(),
   deletePrivateDocumentObject: vi.fn(),
   revalidatePath: vi.fn(),
@@ -69,10 +72,25 @@ describe("private document retention deletion", () => {
     mocks.deletePrivateDocumentObject.mockResolvedValue(undefined);
     mocks.deleteDocumentRecord.mockResolvedValue({ id: "doc_123" });
     mocks.transaction.mockResolvedValue([]);
-    mocks.serializableTransaction.mockImplementation(async callback => callback({
-      assistanceDocument: { findUniqueOrThrow: mocks.findUniqueOrThrow },
-      auditEvent: { findFirst: mocks.findFirstAudit, create: mocks.createAudit },
-    }));
+    mocks.updateDocument.mockResolvedValue({ id: "doc_123" });
+    mocks.callsInTransaction = [];
+    const track = (name: string, fn: (...args: never[]) => unknown) => (...args: never[]) => {
+      if (mocks.inTransaction) mocks.callsInTransaction.push(name);
+      return fn(...args);
+    };
+    mocks.serializableTransaction.mockImplementation(async callback => {
+      mocks.inTransaction = true;
+      try {
+        return await callback({
+          assistanceDocument: {
+            findUniqueOrThrow: track("findDocument", mocks.findUniqueOrThrow),
+            update: track("updateDocument", mocks.updateDocument),
+            updateMany: track("claimDocument", mocks.updateManyDocument),
+          },
+          auditEvent: { findFirst: track("findAudit", mocks.findFirstAudit), create: track("createAudit", mocks.createAudit) },
+        });
+      } finally { mocks.inTransaction = false; }
+    });
   });
 
   it.each([
@@ -183,10 +201,11 @@ describe("private document retention deletion", () => {
     form.set("expectedHoldAction", "assistance.document_legal_hold_placed");
     form.set("expectedHoldCreatedAt", createdAt.toISOString());
 
-    mocks.findFirstAudit.mockResolvedValue({
-      action: "assistance.document_legal_hold_placed",
-      createdAt,
-    });
+    mocks.findFirstAudit.mockImplementation(async ({ where }: { where: { action: unknown } }) =>
+      where.action === "assistance.document_deletion_started" ? null : {
+        action: "assistance.document_legal_hold_placed",
+        createdAt,
+      });
 
     await reviewDocumentRetention(form);
 
@@ -313,5 +332,56 @@ describe("private document retention deletion", () => {
     mocks.findFirstAudit.mockResolvedValue({ action: "assistance.document_legal_hold_placed" });
     await expect(reviewDocumentRetention(deletionForm())).rejects.toThrow(/Release the legal/);
     expect(mocks.deletePrivateDocumentObject).not.toHaveBeenCalled();
+  });
+
+  describe("shared hold/deletion claim boundary (#523)", () => {
+    const deletionMarker = "assistance.document_deletion_started";
+    function holdForm(decision = "PLACE_HOLD") {
+      const form = new FormData();
+      form.set("documentId", "doc_123");
+      form.set("decision", decision);
+      form.set("reason", "Safeguarding review is active.");
+      form.set("expectedHoldAction", "");
+      form.set("expectedHoldCreatedAt", "");
+      return form;
+    }
+
+    it.each(["PLACE_HOLD", "RETAIN"])("refuses %s after a committed deletion claim without recording an effective decision", async decision => {
+      mocks.findFirstAudit.mockImplementation(async ({ where }: { where: { action: unknown } }) =>
+        where.action === deletionMarker ? { id: "audit_started" } : null);
+
+      await expect(reviewDocumentRetention(holdForm(decision))).rejects.toThrow(/deletion of this evidence has already started/i);
+      expect(mocks.createAudit).not.toHaveBeenCalled();
+      expect(mocks.updateDocument).not.toHaveBeenCalled();
+    });
+
+    it("claims the document row inside the hold transaction so a concurrent deletion claim conflicts", async () => {
+      await reviewDocumentRetention(holdForm());
+
+      expect(mocks.updateDocument).toHaveBeenCalledWith({ where: { id: "doc_123" }, data: { updatedAt: expect.any(Date) } });
+      expect(mocks.callsInTransaction).toEqual(expect.arrayContaining(["updateDocument", "createAudit"]));
+      expect(mocks.findFirstAudit).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ action: deletionMarker, metadata: { path: ["documentId"], equals: "doc_123" } }),
+      }));
+    });
+
+    it("re-reads the hold, claims the row and records intent in one serializable transaction before storage", async () => {
+      await reviewDocumentRetention(deletionForm());
+
+      expect(mocks.serializableTransaction).toHaveBeenCalledTimes(1);
+      expect(mocks.callsInTransaction).toEqual(["findDocument", "findAudit", "claimDocument", "createAudit"]);
+      const claimOrder = mocks.serializableTransaction.mock.invocationCallOrder[0]!;
+      expect(claimOrder).toBeLessThan(mocks.deletePrivateDocumentObject.mock.invocationCallOrder[0]!);
+    });
+
+    it("keeps the claim as the recovery state when storage deletion fails, and a retry completes", async () => {
+      mocks.deletePrivateDocumentObject.mockRejectedValueOnce(new Error("synthetic storage outage"));
+      await expect(reviewDocumentRetention(deletionForm())).rejects.toThrow("synthetic storage outage");
+      expect(mocks.transaction).not.toHaveBeenCalled();
+
+      await reviewDocumentRetention(deletionForm());
+      expect(mocks.deletePrivateDocumentObject).toHaveBeenCalledTimes(2);
+      expect(mocks.transaction).toHaveBeenCalledTimes(1);
+    });
   });
 });
