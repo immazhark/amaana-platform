@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-type Pause = { name: "find" | "claim"; reached: () => void; resume: Promise<void> };
+type Pause = { name: "find" | "claim" | "hold-read"; skip: number; reached: () => void; resume: Promise<void> };
 const mocks = vi.hoisted(() => ({
   permission: vi.fn(), refresh: vi.fn(), deleteObject: vi.fn(),
   pause: null as null | Pause,
@@ -16,6 +16,7 @@ vi.mock("@/lib/prisma", async importOriginal => {
   const hold = async (name: Pause["name"]) => {
     const pause = mocks.pause;
     if (pause?.name !== name) return;
+    if (pause.skip > 0) { pause.skip--; return; }
     mocks.pause = null;
     pause.reached();
     await pause.resume;
@@ -23,17 +24,19 @@ vi.mock("@/lib/prisma", async importOriginal => {
   return { prisma: original.prisma.$extends({ query: { assistanceDocument: {
     async findUniqueOrThrow({ args, query }) { const row = await query(args); await hold("find"); return row; },
     async updateMany({ args, query }) { const result = await query(args); await hold("claim"); return result; },
+  }, auditEvent: {
+    async findFirst({ args, query }) { const row = await query(args); await hold("hold-read"); return row; },
   } } }) };
 });
 
 import { prisma } from "@/lib/prisma";
 import { reviewDocumentRetention } from "./actions";
 
-function pauseAt(name: Pause["name"]) {
+function pauseAt(name: Pause["name"], skip = 0) {
   let reached!: () => void;
   let resume!: () => void;
   const reachedPromise = new Promise<void>(resolve => { reached = resolve; });
-  mocks.pause = { name, reached, resume: new Promise<void>(resolve => { resume = resolve; }) };
+  mocks.pause = { name, skip, reached, resume: new Promise<void>(resolve => { resume = resolve; }) };
   return { reached: reachedPromise, resume };
 }
 
@@ -108,19 +111,40 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("retention hold/de
     throw new Error("The competing transaction never waited on the claimed row");
   }
 
-  it("hold committed after the operator read but before the claim prevents deletion", async () => {
+  async function holdBeforeClaim(gateName: "find" | "hold-read", skip = 0) {
     const document = await closedDocument();
-    const gate = pauseAt("find");
-    const deleting = reviewDocumentRetention(deletion(document.id));
+    const gate = pauseAt(gateName, skip);
+    // Observe the outcome immediately so a rejected action cannot become an
+    // unhandled rejection while the competing operation is in progress.
+    const deleting = Promise.allSettled([reviewDocumentRetention(deletion(document.id))]);
     await gate.reached;
-    await reviewDocumentRetention(placeHold(document.id));
-    gate.resume();
+    try {
+      await reviewDocumentRetention(placeHold(document.id));
+    } finally {
+      gate.resume();
+    }
 
-    await expect(deleting).rejects.toThrow(/changed while you were reviewing|placed under hold/);
+    const [result] = await deleting;
+    // Verify persisted state and the external boundary before message wording.
     expect(mocks.deleteObject).not.toHaveBeenCalled();
     expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(1);
     expect(await events(document.id, "assistance.document_deletion_started")).toBe(0);
+    expect(await events(document.id, "assistance.document_deleted")).toBe(0);
     expect(await events(document.id, "assistance.document_legal_hold_placed")).toBe(1);
+    expect(result.status).toBe("rejected");
+    if (result.status !== "rejected") throw new Error("Deletion was not refused");
+    expect(result.reason).toBeInstanceOf(Error);
+    return (result.reason as Error).message;
+  }
+
+  it("hold committed after the operator read but before the initial hold check prevents deletion", async () => {
+    expect(await holdBeforeClaim("find")).toBe("Release the legal/audit/safeguarding hold before deletion");
+  });
+
+  it("hold committed after the transactional hold read but before the claim prevents deletion", async () => {
+    // Skip the outer hold lookup. Pause after the second lookup has read
+    // the unheld state inside the deletion transaction, before its row write.
+    expect(await holdBeforeClaim("hold-read", 1)).toMatch(/changed while you were reviewing|placed under hold/);
   });
 
   it("hold attempted while the deletion claim is uncommitted never records an effective hold", async () => {
