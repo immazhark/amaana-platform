@@ -80,6 +80,8 @@ for (const [width, height] of [[320, 640], [768, 844], [1440, 900]]) {
       await page.keyboard.press('Tab');
       await summary.focus();
       await expect(summary).toBeFocused();
+      // :focus-visible can match before its computed indicator lands; snapshot only once it is painted.
+      await expect(summary).toHaveCSS('outline-width', '3px');
       const closed = await page.evaluate(measureFaq);
       expect(closed.focusVisible).toBe(true);
       expect(closed.overflow).toBe(false);
