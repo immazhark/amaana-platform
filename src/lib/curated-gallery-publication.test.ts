@@ -10,6 +10,7 @@ const batchReview: MediaPublicationReview = {
   containsPrivateDocument: false,
   heroEligible: false,
   provenanceConfirmed: true,
+  derivativeReviewed: true, // grandfathered by the owner 2 Dec 2026 decision
   reviewNotes: "Owner-approved exact curated gallery batch.",
 };
 
@@ -17,6 +18,10 @@ describe("curated gallery publication review", () => {
   it("passes the existing media privacy gate with documented consent and gallery-only approval", () => {
     expect(mediaPublicationIssues(batchReview)).toEqual([]);
     expect(batchReview.heroEligible).toBe(false);
+  });
+
+  it("does not let identifiable batch media pass without the derivative attestation", () => {
+    expect(mediaPublicationIssues({ ...batchReview, derivativeReviewed: false })).toHaveLength(1);
   });
 
   it("fails closed if the owner-approved batch is marked as private-document media", () => {

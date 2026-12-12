@@ -42,6 +42,8 @@ const ownerApprovedBatchReview: MediaPublicationReview = {
   containsPrivateDocument: false,
   heroEligible: false,
   provenanceConfirmed: true,
+  // Grandfathered: owner 2 Dec 2026 decision keeps the existing curated selection publishable. Not new redaction evidence.
+  derivativeReviewed: true,
   reviewNotes: "Owner reconfirmed on 2026-09-30 that the exact curated 154-image selection was pre-filtered for privacy concerns and approved for website publication. Gallery use only; no hero/identity/banner/thumbnail approval.",
 };
 
