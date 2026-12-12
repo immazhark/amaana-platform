@@ -178,6 +178,40 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("retention hold/de
     expect(await events(document.id, "assistance.document_deletion_started")).toBe(1);
   });
 
+  it("a second deletion cannot claim again while the first committed claim is deleting storage", async () => {
+    const document = await closedDocument();
+    let entered!: () => void;
+    let resume!: () => void;
+    const enteredPromise = new Promise<void>(resolve => { entered = resolve; });
+    const storagePending = new Promise<void>(resolve => { resume = resolve; });
+    mocks.deleteObject.mockImplementationOnce(async () => {
+      entered();
+      await storagePending;
+    });
+
+    const first = Promise.allSettled([reviewDocumentRetention(deletion(document.id))]);
+    await enteredPromise;
+    let second: PromiseSettledResult<unknown>[] = [];
+    try {
+      // The first transaction has committed but its external operation is
+      // deliberately incomplete. A new operator read must not create another
+      // irreversible claim or dispatch a duplicate storage deletion.
+      expect(await events(document.id, "assistance.document_deletion_started")).toBe(1);
+      second = await Promise.allSettled([reviewDocumentRetention(deletion(document.id))]);
+    } finally {
+      resume();
+      await first;
+    }
+
+    const [original] = await first;
+    expect(await events(document.id, "assistance.document_deletion_started")).toBe(1);
+    expect(mocks.deleteObject).toHaveBeenCalledTimes(1);
+    expect(await events(document.id, "assistance.document_deleted")).toBe(1);
+    expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(0);
+    expect(original.status).toBe("fulfilled");
+    expect(second[0]?.status).toBe("rejected");
+  });
+
   it("reopening before the claim prevents deletion", async () => {
     const document = await closedDocument();
     const gate = pauseAt("find");
