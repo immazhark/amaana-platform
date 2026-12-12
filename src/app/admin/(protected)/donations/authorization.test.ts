@@ -140,6 +140,7 @@ it("reports an unexpected failure generically, without the cause", async () => {
   const result = await reissueReceiptLinkAction(idle, reissueForm());
   expect(result).toEqual({ kind: "error", message: "The link change could not be confirmed. Check the donation audit before trying again." });
   expect(mocks.revalidate).not.toHaveBeenCalled();
+  expect(mocks.log).toHaveBeenCalledWith("receipt_link_reissue_failed", { errorName: "Error" });
   expect(JSON.stringify(mocks.log.mock.calls)).not.toContain("postgres://secret");
 });
 
