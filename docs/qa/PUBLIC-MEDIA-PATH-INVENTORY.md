@@ -29,6 +29,13 @@ Gaps against the all-face directive (no behaviour changed here):
 - Pages set `openGraph` and `twitter` images in 15 or more route files. Whether any of them point to a `/media/` URL was not traced. Any that do are public, cached by crawlers and WhatsApp, and cannot be recalled.
 - CDN or Cloudflare caching of `/media/*` was not inspected. The `no-store` header should prevent caching, but a Cloudflare rule can override it. This needs a read-only check of the response headers on a public asset after owner approval of production GET requests.
 
+### Social preview sources traced (A16, 13 Dec 2026)
+- Root `opengraph-image.tsx` and `twitter-image.tsx` render the shared brand card (`AmaanaSocialCard`, no photo). Home and programme pages use it through `openGraphShareImages()`.
+- **Appeals** (`appeals/[slug]`) always use the brand card, never a beneficiary photo, and set `noindex` for HIGHLY_SENSITIVE or UNVERIFIED appeals. This is the privacy-safe default and is kept. Cost: every appeal shares the same preview. A text-only per-appeal card (title and status, no photo, generic fallback for sensitive appeals) would improve WhatsApp previews without a privacy cost. It is a feature, so it is not built yet.
+- **Initiatives** (`our-work/[slug]`) pass `leadImage` from approved public media as the OG and Twitter image, so an image that passes the publication gate becomes a crawler-cached preview. Same gate as the page itself. Withdrawing an image does not recall copies already cached by WhatsApp or search engines.
+- Stories and faith pages pass their own images through the same helper.
+- Robots: `robots.ts` disallows everything unless `NEXT_PUBLIC_ALLOW_INDEXING` is true for the production URL, and lists private prefixes otherwise. Sitemap and canonical (`alternates.canonical` on 38 pages) are present. `generateMetadata` exists on 16 routes of 72 pages, so about 56 pages rely on static metadata. Not audited one by one.
+
 ## 5. Next bounded tasks (none started)
 1. Trace OG and Twitter image sources per route, and list which use managed media.
 2. Static `public/` image metadata audit, with a synthetic regression test.
