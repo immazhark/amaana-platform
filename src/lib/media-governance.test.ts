@@ -10,11 +10,12 @@ const safeReview: MediaPublicationReview = {
   containsPrivateDocument: false,
   heroEligible: false,
   provenanceConfirmed: true,
+  derivativeReviewed: false,
   reviewNotes: null,
 };
 
 describe("media publication review form boundary", () => {
-  const flags = ["websiteApproved", "containsMinor", "containsPatient", "containsPrivateDocument", "heroEligible", "provenanceConfirmed"];
+  const flags = ["websiteApproved", "containsMinor", "containsPatient", "containsPrivateDocument", "heroEligible", "provenanceConfirmed", "derivativeReviewed"];
   const fields = ["privacyClass", "consentStatus", ...flags, "reviewNotes"];
 
   function form() {
@@ -63,7 +64,19 @@ describe("mediaPublicationIssues", () => {
 
   it("requires documented consent for child or patient media", () => {
     expect(mediaPublicationIssues({ ...safeReview, containsMinor: true })).toContain("Identifiable child or patient media requires documented publication consent.");
-    expect(mediaPublicationIssues({ ...safeReview, containsPatient: true, consentStatus: "DOCUMENTED" })).toEqual([]);
+  });
+
+  it.each(["containsMinor", "containsPatient"] as const)("rejects documented consent alone when %s is true", field => {
+    const issues = mediaPublicationIssues({ ...safeReview, [field]: true, consentStatus: "DOCUMENTED" });
+    expect(issues).toContain("Identifiable child or patient media also requires a human-reviewed public file with faces redacted and EXIF/GPS metadata removed.");
+  });
+
+  it.each(["containsMinor", "containsPatient"] as const)("accepts %s with documented consent and reviewed derivative", field => {
+    expect(mediaPublicationIssues({ ...safeReview, [field]: true, consentStatus: "DOCUMENTED", derivativeReviewed: true })).toEqual([]);
+  });
+
+  it("does not require derivative review for non-identifying media", () => {
+    expect(mediaPublicationIssues({ ...safeReview, derivativeReviewed: false })).toEqual([]);
   });
 
   it("fails closed for AMBER or RED media, private documents and missing provenance", () => {

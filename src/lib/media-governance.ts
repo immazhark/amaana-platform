@@ -10,6 +10,8 @@ export type MediaPublicationReview = {
   containsPrivateDocument: boolean;
   heroEligible: boolean;
   provenanceConfirmed: boolean;
+  // Human attestation that the exact public file has identifiable faces redacted (or none) and EXIF/GPS removed.
+  derivativeReviewed?: boolean;
   reviewNotes?: string | null;
 };
 
@@ -27,6 +29,10 @@ export function mediaPublicationIssues(review: MediaPublicationReview) {
   }
   if ((review.containsMinor || review.containsPatient) && review.consentStatus !== "DOCUMENTED") {
     issues.push("Identifiable child or patient media requires documented publication consent.");
+  }
+
+  if ((review.containsMinor || review.containsPatient) && !review.derivativeReviewed) {
+    issues.push("Identifiable child or patient media also requires a human-reviewed public file with faces redacted and EXIF/GPS metadata removed.");
   }
 
   return issues;
@@ -66,6 +72,7 @@ export function parseMediaPublicationReview(formData: FormData): MediaPublicatio
     containsPrivateDocument: reviewCheckbox(formData, "containsPrivateDocument"),
     heroEligible: reviewCheckbox(formData, "heroEligible"),
     provenanceConfirmed: reviewCheckbox(formData, "provenanceConfirmed"),
+    derivativeReviewed: reviewCheckbox(formData, "derivativeReviewed"),
     reviewNotes: reviewText(formData, "reviewNotes")?.trim().slice(0, 2000) || null,
   };
 }
