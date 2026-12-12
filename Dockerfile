@@ -39,6 +39,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
+# Seeds and acceptance scripts import the generated Prisma 7 client.
+COPY --from=builder --chown=nextjs:nodejs /app/src/generated ./src/generated
 # Pre-deploy imports this pure name-only guard; copy just this script, not every build script.
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/check-public-env-secret-names.mjs ./scripts/check-public-env-secret-names.mjs
 COPY --from=runtime-dependencies --chown=nextjs:nodejs /app/node_modules ./node_modules
