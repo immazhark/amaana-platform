@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   requirePermission: vi.fn(),
   findUniqueOrThrow: vi.fn(),
   findFirstAudit: vi.fn(),
+  findManyAudit: vi.fn(),
   createAudit: vi.fn(),
   deleteDocumentRecord: vi.fn(),
   updateManyDocument: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     auditEvent: {
       findFirst: mocks.findFirstAudit,
+      findMany: mocks.findManyAudit,
       create: mocks.createAudit,
     },
     $transaction: mocks.transaction,
@@ -53,6 +55,7 @@ describe("private document retention deletion", () => {
     vi.clearAllMocks();
     mocks.requirePermission.mockResolvedValue({ id: "user_123" });
     mocks.findFirstAudit.mockResolvedValue(null);
+    mocks.findManyAudit.mockResolvedValue([]);
     mocks.updateManyDocument.mockResolvedValue({ count: 1 });
     mocks.findUniqueOrThrow.mockResolvedValue({
       id: "doc_123",
@@ -87,7 +90,7 @@ describe("private document retention deletion", () => {
             update: track("updateDocument", mocks.updateDocument),
             updateMany: track("claimDocument", mocks.updateManyDocument),
           },
-          auditEvent: { findFirst: track("findAudit", mocks.findFirstAudit), create: track("createAudit", mocks.createAudit) },
+          auditEvent: { findFirst: track("findAudit", mocks.findFirstAudit), findMany: track("findClaims", mocks.findManyAudit), create: track("createAudit", mocks.createAudit) },
         });
       } finally { mocks.inTransaction = false; }
     });
@@ -369,19 +372,55 @@ describe("private document retention deletion", () => {
       await reviewDocumentRetention(deletionForm());
 
       expect(mocks.serializableTransaction).toHaveBeenCalledTimes(1);
-      expect(mocks.callsInTransaction).toEqual(["findDocument", "findAudit", "claimDocument", "createAudit"]);
+      expect(mocks.callsInTransaction).toEqual(["findDocument", "findAudit", "findClaims", "claimDocument", "createAudit"]);
       const claimOrder = mocks.serializableTransaction.mock.invocationCallOrder[0]!;
       expect(claimOrder).toBeLessThan(mocks.deletePrivateDocumentObject.mock.invocationCallOrder[0]!);
     });
 
-    it("keeps the claim as the recovery state when storage deletion fails, and a retry completes", async () => {
+    it("refuses a prior committed claim when no matching recovery event exists", async () => {
+      mocks.findManyAudit.mockResolvedValue([
+        { id: "pending", action: deletionMarker, metadata: { documentId: "doc_123" } },
+        { id: "other-marker", action: "assistance.document_deletion_retryable", metadata: { claimId: "other" } },
+      ]);
+      await expect(reviewDocumentRetention(deletionForm())).rejects.toThrow(/already in progress or its outcome is uncertain/i);
+      expect(mocks.updateManyDocument).not.toHaveBeenCalled();
+      expect(mocks.createAudit).not.toHaveBeenCalled();
+      expect(mocks.deletePrivateDocumentObject).not.toHaveBeenCalled();
+    });
+
+    it("records recovery for the exact failed attempt before permitting another claim", async () => {
+      mocks.findManyAudit
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([
+          { id: "audit_123", action: deletionMarker, metadata: { documentId: "doc_123" } },
+          { id: "recovery", action: "assistance.document_deletion_retryable", metadata: { documentId: "doc_123", claimId: "audit_123" } },
+        ]);
       mocks.deletePrivateDocumentObject.mockRejectedValueOnce(new Error("synthetic storage outage"));
       await expect(reviewDocumentRetention(deletionForm())).rejects.toThrow("synthetic storage outage");
       expect(mocks.transaction).not.toHaveBeenCalled();
+      expect(mocks.createAudit).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          action: "assistance.document_deletion_retryable",
+          entityId: "request_123",
+          metadata: { documentId: "doc_123", claimId: "audit_123" },
+        }),
+      }));
 
       await reviewDocumentRetention(deletionForm());
       expect(mocks.deletePrivateDocumentObject).toHaveBeenCalledTimes(2);
       expect(mocks.transaction).toHaveBeenCalledTimes(1);
+    });
+
+    it("fails closed when the recovery event cannot be recorded", async () => {
+      mocks.findManyAudit
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ id: "audit_123", action: deletionMarker, metadata: { documentId: "doc_123" } }]);
+      mocks.createAudit.mockResolvedValueOnce({ id: "audit_123" }).mockRejectedValueOnce(new Error("synthetic recovery write failure"));
+      mocks.deletePrivateDocumentObject.mockRejectedValueOnce(new Error("synthetic storage outage"));
+      await expect(reviewDocumentRetention(deletionForm())).rejects.toThrow(/outcome could not be confirmed/i);
+      await expect(reviewDocumentRetention(deletionForm())).rejects.toThrow(/already in progress or its outcome is uncertain/i);
+      expect(mocks.deletePrivateDocumentObject).toHaveBeenCalledTimes(1);
+      expect(mocks.transaction).not.toHaveBeenCalled();
     });
   });
 });

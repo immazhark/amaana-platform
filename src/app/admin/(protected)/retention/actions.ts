@@ -51,6 +51,31 @@ async function deletionStarted(documentId: string, db: Pick<typeof prisma, "audi
   }));
 }
 
+// A committed attempt remains exclusive until its own failure is recorded.
+// Match by audit ID, not timestamps: two events may share a millisecond.
+async function assertNoPendingDeletionClaim(documentId: string, requestId: string, db: Pick<typeof prisma, "auditEvent">) {
+  const attempts = await db.auditEvent.findMany({
+    where: {
+      entityType: "AssistanceRequest",
+      entityId: requestId,
+      action: { in: ["assistance.document_deletion_started", "assistance.document_deletion_retryable"] },
+      metadata: { path: ["documentId"], equals: documentId },
+    },
+    select: { id: true, action: true, metadata: true },
+  });
+  const retryable = new Set<string>();
+  for (const event of attempts) {
+    const metadata = event.metadata;
+    if (event.action === "assistance.document_deletion_retryable" && metadata &&
+        typeof metadata === "object" && !Array.isArray(metadata) && typeof metadata.claimId === "string") {
+      retryable.add(metadata.claimId);
+    }
+  }
+  if (attempts.some(event => event.action === "assistance.document_deletion_started" && !retryable.has(event.id))) {
+    throw new Error("Deletion is already in progress or its outcome is uncertain. Refresh and contact an administrator before retrying.");
+  }
+}
+
 async function currentLegalHold(documentId: string, db: Pick<typeof prisma, "auditEvent"> = prisma) {
   const event = await latestLegalHoldEvent(documentId, db);
   return event?.action === "assistance.document_legal_hold_placed";
@@ -113,7 +138,7 @@ export async function reviewDocumentRetention(formData: FormData) {
       if (decision === "PLACE_HOLD" && currentlyHeld) throw new Error("This document is already under legal/audit/safeguarding hold");
       if (decision === "RELEASE_HOLD" && !currentlyHeld) throw new Error("This document is not currently under hold");
       if (await deletionStarted(documentId, tx)) {
-        throw new Error("Deletion of this evidence has already started. Retry the deletion to complete it; a retention decision can no longer take effect.");
+        throw new Error("Deletion of this evidence has already started. A retention decision can no longer take effect. Refresh to check its status.");
       }
       // Writing the shared row makes a concurrent deletion claim conflict and retry against this decision.
       await tx.assistanceDocument.update({ where: { id: documentId }, data: { updatedAt: new Date() } });
@@ -143,7 +168,7 @@ export async function reviewDocumentRetention(formData: FormData) {
     // Revalidate the destructive preconditions and claim the record in one
     // serializable transaction. A hold or retention decision writes the same
     // row, so one of the two aborts and its retry sees the other (#523).
-    await withSerializableTransactionRetry(async tx => {
+    const claimId = await withSerializableTransactionRetry(async tx => {
       const deletionSnapshot = await tx.assistanceDocument.findUniqueOrThrow({
         where: { id: documentId },
         select: {
@@ -172,6 +197,8 @@ export async function reviewDocumentRetention(formData: FormData) {
         throw new Error("The request or linked appeal changed while you were reviewing it. Refresh before deleting.");
       }
 
+      await assertNoPendingDeletionClaim(documentId, document.assistanceRequestId, tx);
+
       const claimed = await tx.assistanceDocument.updateMany({
         where: { id: documentId, objectKey: document.objectKey, updatedAt: deletionSnapshot.updatedAt },
         data: { updatedAt: new Date() },
@@ -180,7 +207,7 @@ export async function reviewDocumentRetention(formData: FormData) {
         throw new Error("This evidence record changed while you were reviewing it. Refresh before deleting.");
       }
 
-      await tx.auditEvent.create({
+      const claim = await tx.auditEvent.create({
         data: {
           actorId: user.id,
           action: "assistance.document_deletion_started",
@@ -191,25 +218,51 @@ export async function reviewDocumentRetention(formData: FormData) {
             reason,
           },
         },
+        select: { id: true },
       });
+      return claim.id;
     });
 
-    // If storage or the final delete fails, the claim stays as the recovery
-    // state: holds are refused and an identical DELETE retry is idempotent.
-    await deletePrivateDocumentObject(document.objectKey, document.assistanceRequestId);
-    await prisma.$transaction([
-      prisma.assistanceDocument.delete({ where: { id: documentId, objectKey: document.objectKey } }),
-      prisma.auditEvent.create({ data: {
-        actorId: user.id,
-        action: "assistance.document_deleted",
-        entityType: "AssistanceRequest",
-        entityId: document.assistanceRequestId,
-        metadata: {
-          documentId,
-          reason,
-        },
-      } }),
-    ]);
+    try {
+      await deletePrivateDocumentObject(document.objectKey, document.assistanceRequestId);
+      await prisma.$transaction([
+        prisma.assistanceDocument.delete({ where: { id: documentId, objectKey: document.objectKey } }),
+        prisma.auditEvent.create({ data: {
+          actorId: user.id,
+          action: "assistance.document_deleted",
+          entityType: "AssistanceRequest",
+          entityId: document.assistanceRequestId,
+          metadata: {
+            documentId,
+            reason,
+          },
+        } }),
+      ]);
+    } catch (error) {
+      // Only the finished attempt can release its own claim for a retry.
+      // If completion or this recovery write is uncertain, fail closed.
+      try {
+        await withSerializableTransactionRetry(async tx => {
+          const remaining = await tx.assistanceDocument.findUniqueOrThrow({
+            where: { id: documentId },
+            select: { assistanceRequestId: true, objectKey: true },
+          });
+          if (remaining.assistanceRequestId !== document.assistanceRequestId || remaining.objectKey !== document.objectKey) {
+            throw new Error("Evidence identity changed during deletion recovery");
+          }
+          await tx.auditEvent.create({ data: {
+            actorId: user.id,
+            action: "assistance.document_deletion_retryable",
+            entityType: "AssistanceRequest",
+            entityId: document.assistanceRequestId,
+            metadata: { documentId, claimId },
+          } });
+        });
+      } catch {
+        throw new Error("Deletion outcome could not be confirmed. Refresh and contact an administrator before retrying.");
+      }
+      throw error;
+    }
   }
 
   revalidatePath("/admin/retention");

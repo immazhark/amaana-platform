@@ -5,6 +5,7 @@ type Pause = { name: "find" | "claim" | "hold-read"; skip: number; reached: () =
 const mocks = vi.hoisted(() => ({
   permission: vi.fn(), refresh: vi.fn(), deleteObject: vi.fn(),
   pause: null as null | Pause,
+  failFinalDelete: false,
 }));
 vi.mock("@/lib/auth", () => ({ requirePermission: mocks.permission }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.refresh }));
@@ -24,6 +25,13 @@ vi.mock("@/lib/prisma", async importOriginal => {
   return { prisma: original.prisma.$extends({ query: { assistanceDocument: {
     async findUniqueOrThrow({ args, query }) { const row = await query(args); await hold("find"); return row; },
     async updateMany({ args, query }) { const result = await query(args); await hold("claim"); return result; },
+    async delete({ args, query }) {
+      if (mocks.failFinalDelete) {
+        mocks.failFinalDelete = false;
+        throw new Error("synthetic final delete failure");
+      }
+      return query(args);
+    },
   }, auditEvent: {
     async findFirst({ args, query }) { const row = await query(args); await hold("hold-read"); return row; },
   } } }) };
@@ -72,6 +80,7 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("retention hold/de
     mocks.refresh.mockReset();
     mocks.deleteObject.mockReset().mockResolvedValue(undefined);
     mocks.pause = null;
+    mocks.failFinalDelete = false;
   });
 
   afterAll(async () => {
@@ -231,9 +240,32 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("retention hold/de
     await expect(reviewDocumentRetention(deletion(document.id))).rejects.toThrow("synthetic storage outage");
     expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(1);
 
+    const claim = await prisma.auditEvent.findFirstOrThrow({
+      where: { actorId, action: "assistance.document_deletion_started", metadata: { path: ["documentId"], equals: document.id } },
+      select: { id: true },
+    });
+    const recovery = await prisma.auditEvent.findFirstOrThrow({
+      where: { actorId, action: "assistance.document_deletion_retryable", metadata: { path: ["documentId"], equals: document.id } },
+      select: { metadata: true },
+    });
+    expect(recovery.metadata).toEqual({ documentId: document.id, claimId: claim.id });
     await expect(reviewDocumentRetention(placeHold(document.id))).rejects.toThrow(/deletion of this evidence has already started/i);
     expect(await events(document.id, "assistance.document_legal_hold_placed")).toBe(0);
 
+    await reviewDocumentRetention(deletion(document.id));
+    expect(mocks.deleteObject).toHaveBeenCalledTimes(2);
+    expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(0);
+    expect(await events(document.id, "assistance.document_deleted")).toBe(1);
+  });
+
+  it("a final database delete failure records retry eligibility without claiming completion", async () => {
+    const document = await closedDocument();
+    mocks.failFinalDelete = true;
+    await expect(reviewDocumentRetention(deletion(document.id))).rejects.toThrow("synthetic final delete failure");
+    expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(1);
+    expect(await events(document.id, "assistance.document_deletion_started")).toBe(1);
+    expect(await events(document.id, "assistance.document_deletion_retryable")).toBe(1);
+    expect(await events(document.id, "assistance.document_deleted")).toBe(0);
     await reviewDocumentRetention(deletion(document.id));
     expect(mocks.deleteObject).toHaveBeenCalledTimes(2);
     expect(await prisma.assistanceDocument.count({ where: { id: document.id } })).toBe(0);
