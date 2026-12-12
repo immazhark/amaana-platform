@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {Prisma} from '../prisma/client.mjs';
 import {applyMasterContent} from '../prisma/apply-master-content.mjs';
 const rows=new Map();const calls=[];
-function model(name){const allowed=new Set(Prisma.dmmf.datamodel.models.find(m=>m.name===name).fields.map(f=>f.name));return {
+function model(name){const allowed=new Set(Object.keys(Prisma[`${name}ScalarFieldEnum`]));return {
  findUnique:async({where})=>rows.get(`${name}:${where.slug}`)??null,
  findFirst:async()=>null,
  upsert:async({where,create,update})=>{for(const data of [create,update])for(const k of Object.keys(data))assert(allowed.has(k),`${name}.${k} is not a schema field`);const key=`${name}:${where.slug}`;const row={id:key,...(rows.get(key)??create),...update};rows.set(key,row);calls.push(name);return row;},

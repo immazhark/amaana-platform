@@ -1,4 +1,4 @@
-import { Prisma } from './client.mjs';
+import { join, sqltag as sql } from '@prisma/client/runtime/client';
 import { readFile } from 'node:fs/promises';
 import { eligibleMasterInitiatives } from './master-content-publication.mjs';
 
@@ -65,13 +65,13 @@ async function applyCanonicalFactualLocks(tx, locks) {
 async function reconcileLegacyCategories(tx) {
   // Raw SQL bypasses Prisma's @updatedAt handling. Store actual write-time UTC
   // timestamps, including when this transaction waited for the import lock.
-  const mappingValues = Prisma.join(
+  const mappingValues = join(
     Object.entries(LEGACY_CATEGORY_TARGETS).map(([oldSlug, targetSlug]) =>
-      Prisma.sql`(${oldSlug}, ${targetSlug})`,
+      sql`(${oldSlug}, ${targetSlug})`,
     ),
   );
 
-  await tx.$executeRaw(Prisma.sql`
+  await tx.$executeRaw(sql`
     WITH mapping("oldSlug", "targetSlug") AS (VALUES ${mappingValues})
     UPDATE "Initiative" AS record
     SET "causeId" = target.id, "updatedAt" = (clock_timestamp() AT TIME ZONE 'UTC')
@@ -82,7 +82,7 @@ async function reconcileLegacyCategories(tx) {
       AND legacy.id <> target.id
   `);
 
-  await tx.$executeRaw(Prisma.sql`
+  await tx.$executeRaw(sql`
     WITH mapping("oldSlug", "targetSlug") AS (VALUES ${mappingValues})
     UPDATE "Appeal" AS record
     SET "causeId" = target.id, "updatedAt" = (clock_timestamp() AT TIME ZONE 'UTC')
@@ -93,7 +93,7 @@ async function reconcileLegacyCategories(tx) {
       AND legacy.id <> target.id
   `);
 
-  await tx.$executeRaw(Prisma.sql`
+  await tx.$executeRaw(sql`
     WITH mapping("oldSlug", "targetSlug") AS (VALUES ${mappingValues})
     UPDATE "Story" AS record
     SET "causeId" = target.id, "updatedAt" = (clock_timestamp() AT TIME ZONE 'UTC')
@@ -104,7 +104,7 @@ async function reconcileLegacyCategories(tx) {
       AND legacy.id <> target.id
   `);
 
-  await tx.$executeRaw(Prisma.sql`
+  await tx.$executeRaw(sql`
     WITH mapping("oldSlug", "targetSlug") AS (VALUES ${mappingValues})
     UPDATE "Cause" AS legacy
     SET status = 'ARCHIVED', "updatedAt" = (clock_timestamp() AT TIME ZONE 'UTC')
