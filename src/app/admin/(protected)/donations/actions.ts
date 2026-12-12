@@ -38,11 +38,17 @@ export async function reissueReceiptLinkAction(_previous: AdminActionFeedback, f
     const reason = String(singleTextField(formData, "reason") ?? "");
     const { referenceNumber, path } = await reissueReceiptLink({ donationId, actorId: user.id, reason });
     const origin = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "") ?? "";
-    revalidatePath(`/admin/donations/${donationId}`);
-    return { kind: "success", message: `New link for ${referenceNumber}, shown once and not stored. Copy it now: ${origin}${path}` };
+    let refreshNotice = "";
+    try {
+      revalidatePath(`/admin/donations/${donationId}`);
+    } catch (error) {
+      logServerError("receipt_link_refresh_failed", { errorName: error instanceof Error ? error.name : "unknown" });
+      refreshNotice = "The link was reissued, but the donation view could not refresh. Copy the new link before reloading. ";
+    }
+    return { kind: "success", message: `${refreshNotice}New link for ${referenceNumber}, shown once and not stored. Copy it now: ${origin}${path}` };
   } catch (error) {
     if (error instanceof ReceiptLinkError) return { kind: "error", message: error.message };
     logServerError("receipt_link_reissue_failed", { errorName: error instanceof Error ? error.name : "unknown" });
-    return { kind: "error", message: "The link could not be reissued. Nothing was changed; try again." };
+    return { kind: "error", message: "The link change could not be confirmed. Check the donation audit before trying again." };
   }
 }
