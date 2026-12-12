@@ -8,6 +8,8 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Register state (2 Dec 2026):** 65 Completed, 57 Partial, 13 Not started, 6 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
+> Status 13 Dec 2026: #1327-#1334 merged (receipts, legal-hold #523, media derivative attestation #785); #1322 migration and the AF-R048/R049 mobile trace are the open blockers. Full detail: docs/AI_ACTIVE_WORK.md.
+
 ## Running issues (not register rows)
 
 | Issue | State | Next step |
