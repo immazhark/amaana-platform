@@ -1,0 +1,36 @@
+name: Dependency review
+
+# Advisory only: not a required check, no secrets, no write access. Weekly and manual.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-review
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Runtime advisories (fails on high or critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Registry signature check
+        run: npm audit signatures
+      - name: CycloneDX SBOM (runtime dependencies)
+        run: npm sbom --sbom-format cyclonedx --omit dev > sbom.cdx.json
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          retention-days: 30
