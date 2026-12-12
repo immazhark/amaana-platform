@@ -32,4 +32,6 @@
   .panel :global(.amaana-companion-head)>div{min-width:0;overflow-wrap:anywhere}
   .panel :global(.amaana-companion-tabs){margin-inline:min(1.25rem,5vw);grid-template-columns:repeat(2,minmax(0,1fr))}
   .panel :global(.amaana-companion-tabs) button{min-width:0;overflow-wrap:anywhere}
+  /* A long title word ("remembrance") at 200% text is wider than the card; let it break instead of overflowing. */
+  .panel :is(:global(.amaana-daily-ayah),:global(.amaana-daily-hadith)) :is(h3,h4,blockquote){overflow-wrap:anywhere}
 }
