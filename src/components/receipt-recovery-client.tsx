@@ -16,10 +16,10 @@ export function ReceiptRecoveryClient() {
     const controller = new AbortController();
     const frame = window.requestAnimationFrame(() => {
       setState("working");
-      fetch("/api/donations/receipt-recovery/redeem", {
+      Promise.resolve().then(() => fetch("/api/donations/receipt-recovery/redeem", {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
         body: JSON.stringify({ reference: decodeURIComponent(match[1]!), code: match[2]! }),
-      }).then(async response => {
+      })).then(async response => {
         const data = response.ok ? await response.json() as { path?: unknown } : null;
         if (typeof data?.path === "string" && data.path.startsWith("/donations/")) window.location.replace(data.path);
         else setState(response.status === 429 ? "limited" : "invalid");
