@@ -1,5 +1,5 @@
-import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -9,9 +9,8 @@ const fixturePrefix = 'initiative-banner-geometry-';
 test.beforeAll(async () => {
   const url = process.env.DATABASE_URL;
   if (!process.env.CI || !url || new URL(url).hostname !== 'postgres') return;
-  const require = createRequire(path.join(process.env.AMAANA_APP_WORKSPACE ?? process.cwd(), 'package.json'));
-  const { PrismaClient } = require('@prisma/client');
-  prisma = new PrismaClient();
+  const { createPrismaClient } = await import(pathToFileURL(path.join(process.env.AMAANA_APP_WORKSPACE ?? process.cwd(), 'prisma/client.mjs')).href);
+  prisma = createPrismaClient();
   const slugs = ['auto-rickshaw-livelihood-support', 'winter-relief', 'eid-gift-kits-2026'];
   const records = await prisma.initiative.findMany({
     where: { slug: { in: slugs } },

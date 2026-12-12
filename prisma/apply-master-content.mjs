@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma } from './client.mjs';
 import { readFile } from 'node:fs/promises';
 import { eligibleMasterInitiatives } from './master-content-publication.mjs';
 

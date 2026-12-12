@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {Prisma} from '@prisma/client';
+import {Prisma} from '../prisma/client.mjs';
 import {applyMasterContent} from '../prisma/apply-master-content.mjs';
 const rows=new Map();const calls=[];
 function model(name){const allowed=new Set(Prisma.dmmf.datamodel.models.find(m=>m.name===name).fields.map(f=>f.name));return {

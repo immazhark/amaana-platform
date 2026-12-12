@@ -125,8 +125,8 @@ for (const scoped of [false, true]) {
     const database = new URL(process.env.DATABASE_URL ?? '');
     assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) && database.pathname === '/amaana',
       'Importer DB tests require the isolated loopback amaana database');
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
+    const { createPrismaClient } = await import('../prisma/client.mjs');
+    const prisma = createPrismaClient();
     const f = await fixture();
     const rollback = new Error('synthetic importer test rollback');
     try {
@@ -160,8 +160,8 @@ for (const fastPath of [false, true]) {
     const database = new URL(process.env.DATABASE_URL ?? '');
     assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) && database.pathname === '/amaana',
       'Importer DB tests require the isolated loopback amaana database');
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
+    const { createPrismaClient } = await import('../prisma/client.mjs');
+    const prisma = createPrismaClient();
     const categorySlugs = ['education-support', 'amaana-taleem'];
     const markerSlug = 'auto-rickshaw-livelihood-support';
     const categorySnapshot = () => prisma.cause.findMany({ where: { slug: { in: categorySlugs } }, orderBy: { slug: 'asc' } });
@@ -301,8 +301,8 @@ async function measurePhysicalImport(initiativeCount, unbatchAssets = false) {
   const database = new URL(process.env.DATABASE_URL ?? '');
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) && database.pathname === '/amaana',
     'Importer SQL measurement requires the isolated loopback amaana database');
-  const { PrismaClient } = await import('@prisma/client');
-  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] });
+  const { createPrismaClient } = await import('../prisma/client.mjs');
+  const prisma = createPrismaClient({ log: [{ emit: 'event', level: 'query' }] });
   const f = await fixture({ initiativeCount, unbatchAssets });
   const counts = { statements: 0, mediaReads: 0, mediaInserts: 0 };
   let recording = false;

@@ -45,9 +45,9 @@ export async function applyMediaAltText(db, inventory, { apply = false } = {}) {
 }
 
 if (path.basename(process.argv[1] ?? '') === 'apply-media-alt-text.mjs') {
-  const { PrismaClient } = await import('@prisma/client');
+  const { createPrismaClient } = await import('../prisma/client.mjs');
   const inventory = JSON.parse(await readFile(path.resolve(import.meta.dirname, '../docs/qa/photo-alt-text-inventory.json'), 'utf8'));
-  const prisma = new PrismaClient();
+  const prisma = createPrismaClient();
   try {
     const apply = process.argv.includes('--apply');
     console.log(JSON.stringify({ mode: apply ? 'apply' : 'dry-run', ...(await applyMediaAltText(prisma, inventory, { apply })) }));
