@@ -17,11 +17,11 @@ const scheduleLabels: Record<RetentionSchedule, string> = {
 };
 
 
-type Props = { searchParams: Promise<{ state?: string; page?: string }> };
+type Props = { searchParams: Promise<{ state?: string; page?: string; requestsPage?: string | string[] }> };
 
 export default async function RetentionReviewPage({ searchParams }: Props) {
   await requirePermission("assistance.approve");
-  const { state, page: pageParam } = await searchParams;
+  const { state, page: pageParam, requestsPage } = await searchParams;
   const selectedState = state === "active" || state === "eligible" ? state : undefined;
   const terminalWhere: Prisma.AssistanceDocumentWhereInput = {
     OR: [
@@ -35,7 +35,17 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
       ? { NOT: terminalWhere }
       : undefined;
   const today = indiaCalendarDay(new Date());
-  const dataRequests = await prisma.dataRightsRequest.findMany({ orderBy: [{ status: "asc" }, { dueAt: "asc" }], take: 100, select: { id: true, reference: true, kind: true, status: true, receivedAt: true, dueAt: true, relatedReference: true, note: true } }).catch(error => { logServerError("retention.data_requests_unavailable", { errorName: error instanceof Error ? error.name : "unknown" }); return null; });
+  const dataRequests = await (async () => {
+    const total = await prisma.dataRightsRequest.count();
+    const requestPagination = getAdminPagination(total, parseAdminPage(requestsPage));
+    const rows = await prisma.dataRightsRequest.findMany({
+      orderBy: [{ status: "asc" }, { dueAt: "asc" }, { id: "asc" }],
+      skip: requestPagination.skip,
+      take: requestPagination.pageSize,
+      select: { id: true, reference: true, kind: true, status: true, receivedAt: true, dueAt: true, relatedReference: true },
+    });
+    return { rows, pagination: requestPagination };
+  })().catch(error => { logServerError("retention.data_requests_unavailable", { errorName: error instanceof Error ? error.name : "unknown" }); return null; });
   const dryRun = await loadRetentionDryRun(prisma, new Date()).catch(error => { logServerError("retention.dry_run_unavailable", { errorName: error instanceof Error ? error.name : "unknown" }); return null; });
   const [totalItems, totalDocuments, eligibleDocuments, schedule] = await Promise.all([
     prisma.assistanceDocument.count({ where }),
@@ -76,9 +86,18 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
   });
 
   const activeDocuments = Math.max(0, totalDocuments - eligibleDocuments);
+  const requestPageQuery = dataRequests && dataRequests.pagination.page > 1 ? { requestsPage: dataRequests.pagination.page } : {};
   const pageHref = (targetPage: number) => ({
     pathname: "/admin/retention",
-    query: { ...(selectedState ? { state: selectedState } : {}), page: targetPage },
+    query: { ...(selectedState ? { state: selectedState } : {}), ...requestPageQuery, page: targetPage },
+  });
+  const requestPageHref = (targetPage: number) => ({
+    pathname: "/admin/retention",
+    query: { ...(selectedState ? { state: selectedState } : {}), ...(pagination.page > 1 ? { page: pagination.page } : {}), requestsPage: targetPage },
+  });
+  const filterHref = (state?: "eligible" | "active") => ({
+    pathname: "/admin/retention",
+    query: { ...(state ? { state } : {}), ...requestPageQuery },
   });
 
 
@@ -106,10 +125,10 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
         <div className="field full"><label htmlFor="dr-note">Note (no email or phone)</label><textarea id="dr-note" name="note" maxLength={DATA_RIGHTS_NOTE_MAX} /></div>
         <div className="field full"><button className="button" type="submit">Log request</button></div>
       </AdminActionFeedbackForm>
-      {dataRequests === null ? <p className="empty-state">The register is unavailable right now. Nothing was changed.</p> : dataRequests.length === 0 ? <p className="empty-state">No requests logged.</p> : <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Data requests">
+      {dataRequests === null ? <p className="empty-state">The register is unavailable right now. Refresh before logging another request.</p> : dataRequests.rows.length === 0 ? <p className="empty-state">No requests logged.</p> : <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Data requests">
         <table>
           <thead><tr><th>Reference</th><th>Kind</th><th>Status</th><th>Received</th><th>Target date</th><th>Related</th><th>Move to</th></tr></thead>
-          <tbody>{dataRequests.map(request => {
+          <tbody>{dataRequests.rows.map(request => {
             const next = nextDataRightsStatuses(request.status as DataRightsStatusValue);
             const overdue = isOverdue({ status: request.status as DataRightsStatusValue, dueAt: request.dueAt }, new Date());
             return <tr key={request.id}>
@@ -126,6 +145,11 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
           })}</tbody>
         </table>
       </div>}
+      {dataRequests !== null && <nav className="filter-row" aria-label="Data request pagination">
+        {dataRequests.pagination.hasPrevious && <Link href={requestPageHref(dataRequests.pagination.page - 1)}>Previous requests</Link>}
+        <span>Request page {dataRequests.pagination.page} of {dataRequests.pagination.totalPages} · {dataRequests.pagination.totalItems} requests</span>
+        {dataRequests.pagination.hasNext && <Link href={requestPageHref(dataRequests.pagination.page + 1)}>Next requests</Link>}
+      </nav>}
     </section>
 
     <section className="admin-card" aria-labelledby="retention-dry-run-heading" style={{ marginBottom: "2rem" }}>
@@ -159,9 +183,9 @@ export default async function RetentionReviewPage({ searchParams }: Props) {
       <div className="admin-heading"><div><p className="eyebrow">Private evidence</p><h2>Assistance documents</h2></div><span className="status-badge">{pagination.totalItems} in view</span></div>
       <div className="filter-row" role="group" aria-label="Retention eligibility filter">
         <strong>Workflow state:</strong>
-        <Link href="/admin/retention" aria-current={!selectedState ? "page" : undefined}>All ({totalDocuments})</Link>
-        <Link href="/admin/retention?state=eligible" aria-current={selectedState === "eligible" ? "page" : undefined}>Review eligible ({eligibleDocuments})</Link>
-        <Link href="/admin/retention?state=active" aria-current={selectedState === "active" ? "page" : undefined}>Active case ({activeDocuments})</Link>
+        <Link href={filterHref()} aria-current={!selectedState ? "page" : undefined}>All ({totalDocuments})</Link>
+        <Link href={filterHref("eligible")} aria-current={selectedState === "eligible" ? "page" : undefined}>Review eligible ({eligibleDocuments})</Link>
+        <Link href={filterHref("active")} aria-current={selectedState === "active" ? "page" : undefined}>Active case ({activeDocuments})</Link>
       </div>
       {documents.length === 0 ? <p className="empty-state">No private assistance documents match this view.</p> : <div className="admin-media-list">{documents.map(document => {
         const current = evidence?.get(document.id);
