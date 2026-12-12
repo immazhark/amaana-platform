@@ -10,7 +10,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {
   assistanceDocument: { count: mocks.count, findMany: mocks.documents },
   auditEvent: { findMany: mocks.events },
   $queryRaw: mocks.schedule,
-  dataRightsRequest: { findMany: async () => [] },
+  dataRightsRequest: { count: async () => 0, findMany: async () => [] },
 } }));
 vi.mock("./actions", () => ({ reviewDocumentRetention: vi.fn() }));
 vi.mock("@/lib/retention-dry-run", () => ({ loadRetentionDryRun: async () => [] }));
