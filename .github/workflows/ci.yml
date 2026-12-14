@@ -466,9 +466,9 @@ jobs:
           npx prisma migrate deploy
           npm run seed:public-content
           node --input-type=module - <<'JS'
-          import { PrismaClient } from '@prisma/client';
+          import { createPrismaClient } from './prisma/client.mjs';
           import { applyMasterContent } from './prisma/apply-master-content.mjs';
-          const prisma = new PrismaClient();
+          const prisma = createPrismaClient();
           try { await applyMasterContent(prisma); } finally { await prisma.$disconnect(); }
           JS
 

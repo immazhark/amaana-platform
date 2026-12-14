@@ -194,9 +194,10 @@ for (const fastPath of [false, true]) {
                 create: { slug: markerSlug, title: 'Synthetic', summary: 'Synthetic', story: 'Synthetic', causeId: target.id, financialSummary: { contentVersion: f.version } },
                 update: { financialSummary: { contentVersion: f.version } },
               });
-              const [{ time: before }] = await tx.$queryRaw`SELECT clock_timestamp() AS time`;
+              // adapter-pg relabels timestamptz text as +00:00, dropping the session offset; read UTC wall time like the importer writes.
+              const [{ time: before }] = await tx.$queryRaw`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS time`;
               assert.equal(await operation(tx), fastPath ? 0 : 2);
-              const [{ time: after }] = await tx.$queryRaw`SELECT clock_timestamp() AS time`;
+              const [{ time: after }] = await tx.$queryRaw`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS time`;
               const records = [
                 await tx.cause.findUniqueOrThrow({ where: { id: legacy.id } }),
                 await tx.initiative.findUniqueOrThrow({ where: { id: initiative.id } }),
