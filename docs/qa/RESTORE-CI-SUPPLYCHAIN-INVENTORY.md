@@ -1,6 +1,6 @@
 # Restore, CI coverage and supply-chain inventory (audit W1 A18/A20)
 
-Status: INVENTORY, 13 Dec 2026, main `1dd7bb12`. Only change made: an advisory-only workflow (`.github/workflows/dependency-review.yml`).
+Status: INVENTORY, 13 Dec 2026, main `1dd7bb12`. Documentation only (corrected 15 Dec: the proposed workflow was removed from this PR).
 
 ## Restore and runbooks
 - Runbooks present: launch rehearsal, mobile profile, payment/refund operations, personal-data incident, transactional email.
@@ -11,7 +11,8 @@ Status: INVENTORY, 13 Dec 2026, main `1dd7bb12`. Only change made: an advisory-o
 ## CI coverage
 - Workflows: `ci.yml` (plan, fast, database, production, browser, verify, production-promotion-readiness), `notification-worker.yml`, `resend-dns-diagnostic.yml`, `retire-merged-task-branch.yml`, `stacked-security.yml`.
 - Main is protected by the ruleset "Amaana — Production Main Protection" (active): no deletion, no non-fast-forward, pull request required, required checks `verify` and `Production promotion readiness`. (The classic branch-protection API returns 404 because the ruleset is used.)
-- Gaps found: CI had **no dependency advisory check, no signature check, no SBOM and no Dependabot config**. Added the weekly and manual `dependency-review.yml`: `npm audit --omit=dev --audit-level=high`, `npm audit signatures`, and a CycloneDX SBOM artifact (30 days). It is not a required check, has read-only permissions and no secrets, so it cannot block merges.
+- Existing advisory check: `ci.yml` runs `npm run audit:prod` (`npm audit --omit=dev --audit-level=high`) in the fast job (line 86) and the production job (line 234), so high or critical runtime advisories already fail required CI. Gaps: no `npm audit signatures`, no SBOM, no Dependabot config, and dev-dependency advisories are not checked.
+- Proposal (not active): a weekly/manual `dependency-review.yml` (signatures, CycloneDX SBOM artifact) is kept at commit `673697d5` for a separate, owner-reviewed workflow PR. Review points before adopting: actions are pinned by tag, not SHA (same as `ci.yml`); the SBOM lists package names and versions only, but artifacts are readable by anyone with repo read access; 30-day retention; about 2-5 runner minutes a week. It adds a schedule, so it needs owner approval.
 - Local note: `scripts/test-ci-verification.mjs` fails on this Windows host with and without this change ("Missing CI verification job"). It passes in CI per the repo history, but the cause here is unconfirmed (line endings are suspected).
 
 ## Authorization and lockfile
