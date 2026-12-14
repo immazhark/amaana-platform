@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
+import { uniqueConstraintTarget } from "@/lib/prisma-transaction";
 import { getDonationCheckoutRemainingAmount } from "@/lib/donation-checkout-balance";
 import { RequestBodyReadTimeoutError, RequestBodyTooLargeError, readBodyBytesWithLimit } from "@/lib/bounded-request-body";
 import { createDonationReference, createReceiptToken, directTransferSchema, fundDirectTransferSchema, hashReceiptToken, isDonationAmountAllowedForRemaining, MIN_DONATION_AMOUNT } from "@/lib/donations";
@@ -178,8 +178,8 @@ export async function POST(request: Request) {
         }, select: { id: true, referenceNumber: true },
       });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        const target = Array.isArray(error.meta?.target) ? error.meta.target.join(",") : String(error.meta?.target ?? "");
+      const target = uniqueConstraintTarget(error);
+      if (target !== null) {
         if (target.includes("transferReference")) {
           return NextResponse.json({ error: "This transfer reference has already been submitted. Please do not submit it again." }, { status: 409, headers: privateHeaders });
         }

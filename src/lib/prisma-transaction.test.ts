@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const transaction = vi.hoisted(() => vi.fn());
 vi.mock("./prisma", () => ({ prisma: { $transaction: transaction } }));
 
-import { withSerializableTransactionRetry } from "./prisma-transaction";
+import { isPrismaSerializableConflict, uniqueConstraintTarget, withSerializableTransactionRetry } from "./prisma-transaction";
 
 const conflict = () => new Prisma.PrismaClientKnownRequestError("Synthetic serializable conflict", { code: "P2034", clientVersion: "test" });
 
@@ -46,5 +46,31 @@ describe("serializable transaction retry", () => {
     await expect(withSerializableTransactionRetry(async () => undefined, 5, beforeRetry)).rejects.toBe(failure);
     expect(transaction).toHaveBeenCalledTimes(5);
     expect(beforeRetry.mock.calls).toEqual([[1], [2], [3], [4]]);
+  });
+
+  // Prisma 7 runs COMMIT outside its error mapper, so a serialization failure at
+  // commit arrives as the adapter's raw DriverAdapterError, not as P2034.
+  it("retries a commit-time write conflict raised by the driver adapter", async () => {
+    const commitConflict = Object.assign(new Error("TransactionWriteConflict"), {
+      name: "DriverAdapterError", cause: { kind: "TransactionWriteConflict", originalCode: "40001" },
+    });
+    expect(isPrismaSerializableConflict(commitConflict)).toBe(true);
+    transaction.mockRejectedValueOnce(commitConflict).mockResolvedValueOnce("committed");
+    await expect(withSerializableTransactionRetry(async () => "unused")).resolves.toBe("committed");
+    expect(transaction).toHaveBeenCalledTimes(2);
+    const other = Object.assign(new Error("other"), { name: "DriverAdapterError", cause: { kind: "UniqueConstraintViolation" } });
+    expect(isPrismaSerializableConflict(other)).toBe(false);
+  });
+});
+
+describe("unique constraint target", () => {
+  const p2002 = (meta: Record<string, unknown>) => new Prisma.PrismaClientKnownRequestError("Synthetic unique", { code: "P2002", clientVersion: "test", meta });
+
+  it("reads the Prisma 6 target and the Prisma 7 adapter constraint", () => {
+    expect(uniqueConstraintTarget(p2002({ target: ["transferReference"] }))).toBe("transferReference");
+    expect(uniqueConstraintTarget(p2002({ driverAdapterError: { cause: { constraint: { index: "Donation_transferReference_key" } } } }))).toBe("Donation_transferReference_key");
+    expect(uniqueConstraintTarget(p2002({ driverAdapterError: { cause: { constraint: { fields: ["slug", "groupKey"] } } } }))).toBe("slug,groupKey");
+    expect(uniqueConstraintTarget(p2002({}))).toBe("");
+    expect(uniqueConstraintTarget(new Error("not prisma"))).toBeNull();
   });
 });
