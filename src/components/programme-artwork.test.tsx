@@ -23,4 +23,9 @@ describe("programme artwork selection", () => {
     expect(renderToStaticMarkup(<ProgrammeArtwork slug="winter-relief" decorative />)).toContain('alt=""');
     expect(renderToStaticMarkup(<ProgrammeArtwork slug="winter-relief" />)).toContain("Photo collage of winter essentials");
   });
+
+  it("loads eagerly only when it is the page hero (AF-R054: it was the lazy LCP image)", () => {
+    expect(renderToStaticMarkup(<ProgrammeArtwork slug="winter-relief" />)).toContain('loading="lazy"');
+    expect(renderToStaticMarkup(<ProgrammeArtwork slug="winter-relief" priority />)).not.toContain('loading="lazy"');
+  });
 });

@@ -12,6 +12,10 @@ const targets: [file: string, selector: string][] = [
   ["src/app/home-showcase.css", ".v3-trust-panel h2"],
   ["src/app/home-documentary.css", ".v3-work-card-body h3"],
   ["src/app/policy-experience.css", ".v2-policy-sections h2"],
+  // 15 Dec 2026 production re-measure: appeal card title (1.08) and single programme pathway title (0.96).
+  ["src/app/appeal-card.css", ".v2-appeal-card h3"],
+  ["src/app/appeals.css", ".v2-appeal-card h3"],
+  ["src/app/canonical-content.css", ".canonical-pathways--single article h2"],
 ];
 
 function leadings(css: string, selector: string) {
