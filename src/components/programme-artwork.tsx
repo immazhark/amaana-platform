@@ -23,10 +23,11 @@ function getProgrammeArtwork(slug: string) {
 }
 
 /** decorative: use inside a link that already carries visible text, so the link name is not read twice. */
-export function ProgrammeArtwork({ slug, sizes = "(max-width: 700px) 86vw, 30rem", decorative = false }: { slug: string; sizes?: string; decorative?: boolean }) {
+/** priority: only for the page hero, where the artwork is the LCP image. */
+export function ProgrammeArtwork({ slug, sizes = "(max-width: 700px) 86vw, 30rem", decorative = false, priority = false }: { slug: string; sizes?: string; decorative?: boolean; priority?: boolean }) {
   const artwork = getProgrammeArtwork(slug);
   if (!artwork) return null;
-  return <Image src={artwork.src} width={1536} height={1024} alt={decorative ? "" : artwork.alt} sizes={sizes} data-programme-artwork={slug} />;
+  return <Image src={artwork.src} width={1536} height={1024} alt={decorative ? "" : artwork.alt} sizes={sizes} preload={priority} loading={priority ? undefined : "lazy"} data-programme-artwork={slug} />;
 }
 
 export function hasProgrammeArtwork(slug: string) {
