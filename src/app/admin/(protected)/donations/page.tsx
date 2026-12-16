@@ -277,19 +277,19 @@ export default async function DonationsPage({ searchParams }: Props) {
       <Link href={methodHref()} aria-current={!selectedMethod ? "page" : undefined}>All</Link>
       {Object.values(DonationPaymentMethod).map(channel => <Link key={channel} href={methodHref(channel)} aria-current={selectedMethod === channel ? "page" : undefined}>{PAYMENT_METHOD_LABELS[channel]}</Link>)}
     </div>
-    <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Donation records">
+    <div className="admin-table-wrap admin-table-stack" tabIndex={0} role="region" aria-label="Donation records">
       <table>
         <thead><tr><th>Reference</th><th>Donor</th><th>Appeal</th><th>Intent</th><th>Method</th><th>Amount</th><th>Total returned (incl. fees)</th><th>Status</th><th>Date</th></tr></thead>
         <tbody>{donations.map(donation => <tr key={donation.id}>
-          <td><Link href={donationDetailHref(donation.id, { ...listScope, ...(review.direction === "asc" ? { sort: "oldest" } : {}), page: String(pagination.page) })}><strong>{donation.referenceNumber}</strong></Link></td>
-          <td>{donation.donorName}<br/><small>{donation.donorEmail}</small></td>
-          <td>{donation.appeal?.title ?? donation.fund?.name ?? "—"}</td>
-          <td>{donationIntentLabel(donation.givingIntent)}</td>
-          <td>{PAYMENT_METHOD_LABELS[donation.paymentMethod]}</td>
-          <td>{formatDonationReportINR(donation.amount.toNumber())}</td>
-          <td>{formatDonationReportINR(donation.refundedAmount.toNumber())}</td>
-          <td><span className="status-badge">{donation.status}</span></td>
-          <td>{donation.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
+          <td data-label="Reference"><Link href={donationDetailHref(donation.id, { ...listScope, ...(review.direction === "asc" ? { sort: "oldest" } : {}), page: String(pagination.page) })}><strong>{donation.referenceNumber}</strong></Link></td>
+          <td data-label="Donor">{donation.donorName}<br/><small>{donation.donorEmail}</small></td>
+          <td data-label="Appeal">{donation.appeal?.title ?? donation.fund?.name ?? "—"}</td>
+          <td data-label="Intent">{donationIntentLabel(donation.givingIntent)}</td>
+          <td data-label="Method">{PAYMENT_METHOD_LABELS[donation.paymentMethod]}</td>
+          <td data-label="Amount">{formatDonationReportINR(donation.amount.toNumber())}</td>
+          <td data-label="Total returned (incl. fees)">{formatDonationReportINR(donation.refundedAmount.toNumber())}</td>
+          <td data-label="Status"><span className="status-badge">{donation.status}</span></td>
+          <td data-label="Date">{donation.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
         </tr>)}</tbody>
       </table>
       {donations.length === 0 && <p className="empty-state">No donations match this view.</p>}
