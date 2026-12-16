@@ -80,7 +80,7 @@ describe("admin donation list IST dates", () => {
 
     const markup = renderToStaticMarkup(await DonationsPage({ searchParams: Promise.resolve({}) }));
 
-    expect(markup).toContain("<td>" + expected + "</td>");
+    expect(markup).toContain("<td data-label=\"Date\">" + expected + "</td>");
     expect(mocks.permission).toHaveBeenCalledWith("donation.view");
   });
 
