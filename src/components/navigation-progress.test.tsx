@@ -70,7 +70,7 @@ it("opens a clicked route at the top, but leaves #fragment links to the browser"
     for (const effect of effects) effect();
     scrollTo.mockClear(); // drop a flag left armed by an earlier test's click
     listeners.get("click")?.({ button: 0, target: new Target() });
-    effects[0](); // the route-commit effect
+    effects[0]!(); // the route-commit effect
     expect(scrollTo).toHaveBeenCalledTimes(hash ? 0 : 1);
   }
 });
