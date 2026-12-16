@@ -193,7 +193,7 @@
   grid-area:title;
   align-self:end;
   margin:clamp(.75rem,2vw,1.25rem) 0 0;
-  max-width:18ch;
+  max-width:26ch;
   font:500 var(--af-section-title)/.96 var(--af-font-display);
   letter-spacing:-.04em
 }
