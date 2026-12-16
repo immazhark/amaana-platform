@@ -8,7 +8,7 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Register state (2 Dec 2026):** 65 Completed, 57 Partial, 13 Not started, 6 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
-> Status 13 Dec 2026: #1327-#1334 merged (receipts, legal-hold #523, media derivative attestation #785); #1322 migration and the AF-R048/R049 mobile trace are the open blockers. Full detail: docs/AI_ACTIVE_WORK.md.
+> Status 16 Dec 2026: #1339 (admin workspace), #1340 (header and landing on navigation), #1342 (appeal story support), #1343 (one main landmark, recovery banner) merged; #1341 (one banner and heading scale) and #1344 (scroll lock) in CI. Tier A is built except the mobile-performance traces (AF-R048/R049); AF-CONSENT's remainder waits on the trustee retention resolution. Full detail: docs/AI_ACTIVE_WORK.md.
 
 ## Running issues (not register rows)
 
@@ -26,8 +26,8 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 1. Land the in-flight PRs (#1301, #1302, #1303 and this plan), confirm the Railway runtime, re-run the live accessibility and metadata sweeps.
 2. **AF-CONSENT** (data-protection duties): data inventory, purpose and retention map, access and erasure request workflow, incident register. India's Digital Personal Data Protection Act, 2023 applies to the personal data we hold (applicants, donors); confirm exact commencement dates with counsel.
-3. **AF-RECEIPTS** (approved 2 Dec 2026): expiring self-service receipt recovery on top of the existing acknowledgement PDF and staff reissue.
-4. **AF-FUNNEL**: already live on /admin/donations; optionally add page-view counts beside it.
+3. **AF-RECEIPTS** (approved 2 Dec 2026, done): expiring self-service receipt recovery on top of the existing acknowledgement PDF and staff reissue.
+4. **AF-FUNNEL** (done): outcomes and page-view counts are on /admin/donations.
 5. **AF-R048 and AF-R049**: mobile performance, from traces.
 6. Tier B items as each owner or external input arrives; Tier C only after A and B; Tier D and E are not scheduled.
 
@@ -43,7 +43,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | AF-R013 | Admin edge Access/WAF/allow-list requirement | Not started | Cloudflare Access is live in front of /admin (verified 302). Confirm allowed identities, recovery access and the origin-hostname bypass. |
 | AF-R015 | Cloudflare analytics beacon CSP violation | Not started | Beacon is injected at the edge and blocked by CSP on every page. Disable Web Analytics auto-injection in Cloudflare; no CSP loosening. |
 | AF-R018 | HSTS preload/subdomain HTTPS review | Partial | HSTS preload header is live. Inventory subdomains, then record. |
-| AF-R019 | Governance/muted/gold text contrast outside corrected surfaces; Policy | Partial | Measured clean (418 solid-background text elements pass; settled /funds clean). Close with evidence. |
+| AF-R019 | Governance/muted/gold text contrast outside corrected surfaces; Policy | Completed (closed) | Closed 16 Dec 2026 on live evidence: axe-core 4.14.1, WCAG 2.0/2.1/2.2 A and AA plus best-practice, on 25 public routes at 390 and 1440 and with the mobile menu open: 0 violations. No muted or gold text pair failed AAA either. The remaining AAA-only pairs are #466faa on cream (team designations) and white on #466faa (mobile-menu donate button), both above 5:1. About 3,755 contrast nodes over gradients or images are listed by axe as needs-review; spot-check by hand only if the owner wants it. |
 | AF-R025 | Overly tight multiline heading line heights | Partial | Fixed in #1290. Re-measure live, then close. |
 | AF-R043 | Homepage always-dynamic rendering / avoidable TTFB | Completed (closed) | Measured: homepage TTFB about 160 ms. Close; no change. |
 | AF-R044 | Footer cumulative layout shift | Completed (closed) | Implemented; collect one real-visitor sample, then close. |
@@ -67,11 +67,11 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | ID | Row | Register status | Why and next step |
 |---|---|---|---|
 | AF-CONSENT | Purpose/channel consent, subject requests, retention and incident gove | Partial | DPDP Act 2023 duties without a lawyer: adopt the proposed retention defaults by trustee resolution, then build the counts-only retention report, request register and reviewed deletion job. |
-| AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Partial | Donors ask for receipts. Staff reissue exists; add expiring self-service recovery. Acknowledgement only, never a 10BE or 80G certificate. |
-| AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Partial | Server-confirmed outcomes are already built and shown on /admin/donations (#1107 and the admin component, small cells hidden). Remaining, optional: show /donate and /give page views beside them; visit-to-gift attribution stays out because it needs a consented event store. |
+| AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Implemented | Self-service recovery is live at /donations/recover (#1327-#1331) with the shared banner (#1343). Acknowledgement only, never a 10BE or 80G certificate. Close after one live recovery by a real donor. |
+| AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Implemented | Server-confirmed outcomes on /admin/donations (#1107) and anonymous /donate and /give daily visit counts beside them (#1317). Visit-to-gift attribution stays out: it needs a consented event store. Close. |
 | AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Profile and stable Maps link are on record (docs/AMAANA_CANONICAL_FACTS.md; sameAs in #1306). Remaining and owner-side: confirm the listing hides any home address. |
-| AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Mobile still misses the target (LCP 2.2-3.0 s, blocking 360-980 ms on a throttled phone). Real-device traces, then one targeted fix. |
-| AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | Part of the same mobile investigation: record render tasks before touching animation or the companion. |
+| AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Traced 16 Dec 2026 on the live homepage (390px, 4x CPU, 1.6 Mbps/150 ms, cache off, three runs): FCP = LCP 1.7-2.6 s (LCP is hero text, so it waits on render-blocking CSS: 7 files, about 245 KB decoded); blocking time 200-830 ms. Main thread at 4x: layout about 1.2 s over several passes, script 0.95-1.25 s (about 0.55 s is hydration), style 0.4 s. Not caused by fonts (blocking them changes nothing) and not steady-state CSS cost (forced relayout 8 ms). No single dominant cause; the remaining lever is less render-blocking CSS, which is a larger refactor. Next: one real-device trace before choosing it. |
+| AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | 16 Dec trace: hydration runs as one task of about 0.55 s at 4x CPU when the last chunk arrives; the companion panel is already lazy-loaded. Record per-component render time from a real device before touching animation or the companion. |
 
 ## Tier B - Valuable, waiting on an owner or external input
 

@@ -54,7 +54,10 @@
 .cards .slide :global(.v2-impact-witness-item)>div{position:static;inset:auto;background:none;padding:1.25rem;flex:1;display:flex;flex-direction:column}
 .cards .slide :global(.v2-impact-witness-item)>div>span{margin-top:auto;color:var(--af-color-blue-600,#466faa)}
 .cards .slide :global(.v2-impact-witness-item) figcaption{display:none}
+/* Owner, 16 Dec 2026: case cards (content deck) are a title plus a brief summary; the full text is on the linked page.
+   Programme-year cards (timeline) keep full text so enlarged text stays inside each slide. */
 .cards .slide :global(.campaign-pathway-card)>p:not(:global(.v2-section-label)){display:block;overflow:visible;line-height:1.6}
+.cards:global(.body-carousel--content-deck) .slide :global(.campaign-pathway-card)>p:not(:global(.v2-section-label)){display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4}
 
 
 .cards .slide :global(.v2-impact-witness-item){margin-top:0;transform:none}

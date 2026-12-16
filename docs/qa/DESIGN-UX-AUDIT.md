@@ -2,6 +2,21 @@
 
 28 November 2026 IST. Source baseline `02134d0471f2dde2e77a96424fffe4b276a9fb1f`. This is a selected-source review, not a rendered site-wide visual audit. Owner deferred fresh Lighthouse, axe and runtime measurements. All such values, physical-device behavior, field CWV and visual rubric scores remain **UNVERIFIED**.
 
+## 16 December 2026 rendered consistency audit (owner-reported)
+
+Rendered measurements were taken on the live site at 390, 768, 1440 and 1920px across 45 public routes, before any change. Findings, most severe first:
+
+- **Header vanishes while a page loads.** The navigation and mobile-menu scroll locks set `overflow:hidden` on `<body>`, which made body a scroll container and detached the sticky header. Fixed in PR #1340.
+- **Pages open part-scrolled.** After a menu click, pages landed 142px down at 1440 and 79px down at 390, with the banner top hidden. Fixed in PR #1340.
+- **Banner title sizes.** At 1440, banner titles were 53, 64, 67, 76, 80 or 88px depending on the route. The cause was per-page overrides (`--about`, `--long-title`, `--level2`, Impact padding) and a separate Team hero. Now one `--af-hero-title` token (50px at 1440, 37px at 390) is shared by page, state, receipt and error banners, and Team uses `PageHero`.
+- **Banner heights.** Banners ranged from 432 to 662px at 1440. They are now 432px on most routes; the remaining variation comes from copy length.
+- **Section headings larger than page titles.** About 25 rules capped section h2s at 56px, which is above the page title. One `--af-section-title` token now applies (72% of the banner title, so always 9-16px below it: 36px at 1440, 27px at 390).
+- **Section spacing.** Adjacent sections were about 216px apart at 1440. The `--af-section-space` values are tightened, and pages are 3–7% shorter.
+- **Programme carousel cards.** Cards printed the full case text and stretched to the tallest card (695px). They now show a four-line summary (516px). This reverses the 5 Oct removal of truncation, at the owner's request on 16 Dec.
+- **Breadcrumb on /programmes.** It was unstyled because the shared breadcrumb CSS loaded only on /our-work. It now imports the same stylesheet.
+- **Kept:** the arch emblem on non-home banners. It is required by the approved banner-standardization spec.
+- **Open:** appeal and story layout (a narrow column with empty space beside it), long hero descriptions, and the recover and status utility pages.
+
 ## Existing foundations to preserve
 
 - `AMAANA_BRAND_FOUNDATION.md` already defines the approved Living Amanah identity, official SVG and verified #466FAA/#E0B318 palette. Missing DESIGN.md does not imply a missing system.
@@ -115,3 +130,18 @@ Use a visible text link instead of another persistent overlay. The focusable tit
 ## 28 November — governed selector correction
 
 **28 November 2026 IST — CHATGPT_ACTIVE; governed selector lint correction and shared chrome integration.** #1251 head `18afc981186f707bca3bb159c96113b7056a6f17`, CI46123060495 fast failed at governed Stylelint duplicate selector in site-header.module.css (job140911615798); production/browser/database skipped, verify failed. This was a second task-introduced lint defect from the short-window menu patch. Move scroll-padding-block:6px into the existing identical top-level selector, retaining all responsive declarations and cascade behavior. Local exact Git blobs verified (old1499b4e… and new8f2d8ff…), tinycss2 top-level selector count RED2 -> GREEN1, no CSS parse errors; isolated menu acceptance baseline0/16 -> consolidated16/16 retained. Full Stylelint executable unavailable locally, actual hosted lint pending, no lint/config relaxation. Integrate already-staged shared chrome correction (parent414605ad…) on same draft PR by guarded fast-forward, no further new scope until refreshed fast gate. Main/production unchanged; canonical149/218 preserved.
+
+## 16 December 2026 live audit follow-up (open items needing an owner design decision)
+
+Measured on the live site at 390 and 1440 across 20 routes after #1339-#1344. No horizontal overflow, distorted image or clipped text was found, and axe found 0 AA violations on 25 routes. Fixed in follow-up PRs: appeal stories now render subheadings and lists (#1347); programme banners carry the one-line summary (#1348); the Organization search entity carries logo, founding date and DARPAN ID (#1346).
+
+Open, for the owner to decide (none is a defect against a written requirement):
+
+- **Companion pill over content at desktop.** The fixed `aside.amaana-companion` (233px wide, bottom right) sits over the end of the content column, including the appeal "Support this appeal" button on first load at 1440. Options: collapse it to the 44px icon at all widths, or hide it while a primary action is in view.
+- **Arch ornament over the banner card corner** on /donate, /appeals, /impact and /our-work at 1440. The ornament is required by the banner spec; the option is to move it into the right gutter when a visual card is present.
+- **Mobile banner fallback card.** On 11 routes at 390, the visual fallback card under the banner adds 370-410px before the first section. Option: hide or compress it below 640px.
+- **Featured appeal card without a public-safe photo** shows a large plain gradient panel (about 490x560 at 1440). Option: a stacked layout or a short branded panel.
+- **Primary gold buttons** use two golds (#f3c61c in banners, #e0b318 in the body) and heights from 46 to 52px; **card radii** vary from 12 to 20px with different shadows. Option: one button token and one card radius and shadow token.
+- **Banner descriptions.** 46 of 68 banners run past about 28 words or 3 lines at 1440. A draft with shortened text for each, keeping every figure and the provisional tax wording, is ready for review; 8 live banners end in a mid-sentence "…" from `heroTeaser()`.
+- **Small links on phones.** The reminder source link (19px tall) and the footer email link (19px) pass the AA 24px target rule by spacing but are below the 44px comfort size.
+
