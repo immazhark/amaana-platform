@@ -8,7 +8,7 @@
 }
 /* Lock scrolling on the root only. Body uses clip, not hidden: hidden makes body a
    scroll container, which detaches the sticky header and scrolls it out of view. */
-:global(html):has(body.af-menu-lock),:global(html):has(body.af-navigation-lock){overflow:hidden}
+:global(html:has(body.af-menu-lock)),:global(html:has(body.af-navigation-lock)){overflow:hidden}
 :global(body.af-menu-lock),:global(body.af-navigation-lock){overflow:clip}
 @media(max-width:1020px){
   :global(html):has(.header :global(.mobile-menu.open)){overflow:hidden}
