@@ -1,0 +1,234 @@
+/*
+ * Admin workspace. Loaded only by AdminShell, and every rule is scoped to the shell,
+ * so public pages and /admin/login (no shell) keep their own styling.
+ * Admin is a dense working tool: smaller type, compact cards, readable tables.
+ */
+
+/* The public header, reminder rail, companion dock, back-to-top button and footer
+   are visitor chrome. They took ~260px above every admin page and floated over table cells. */
+body:has(.admin-shell) :is(.site-header, .amaana-reminders, .amaana-companion, .amaana-back-to-top, .site-footer) { display: none; }
+body:has(.admin-shell) > main { padding: 0; margin: 0; }
+
+.admin-shell {
+  --admin-ink: var(--af-color-navy-950);
+  --admin-line: var(--af-color-transfer-card-border);
+  --admin-surface: var(--af-color-opaque-white);
+  --admin-head: var(--af-color-blue-soft);
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-size: .9375rem;
+  color: var(--admin-ink);
+}
+
+/* The sidebar colour runs the full page height even where the sticky panel ends. */
+@media (min-width: 761px) {
+  .admin-shell { background: linear-gradient(90deg, var(--af-color-navy-800) 16rem, transparent 16rem); }
+}
+
+/* Sidebar: fixed in view on desktop so navigation and sign-out never scroll away. */
+.admin-shell .admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  gap: 1.25rem;
+  padding: 1.25rem .875rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--af-color-navy-800);
+}
+.admin-shell .admin-sidebar .brand { display: flex; align-items: center; gap: .625rem; padding: .25rem .5rem; font-size: 1rem; font-weight: 750; }
+.admin-shell .admin-sidebar nav { gap: .125rem; }
+.admin-shell .admin-sidebar nav a {
+  display: block;
+  padding: .5rem .75rem;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: color-mix(in srgb, var(--af-color-opaque-white) 82%, transparent);
+  font-size: .9rem;
+  line-height: 1.35;
+  transition: background-color .15s ease, color .15s ease;
+}
+.admin-shell .admin-sidebar nav a:hover { background: color-mix(in srgb, var(--af-color-opaque-white) 8%, transparent); color: var(--af-color-opaque-white); }
+.admin-shell .admin-sidebar nav a[aria-current="page"] { background: color-mix(in srgb, var(--af-color-opaque-white) 14%, transparent); color: var(--af-color-opaque-white); box-shadow: inset 3px 0 0 var(--af-color-gold-soft); }
+.admin-shell .admin-user { gap: .2rem; padding: 1rem .5rem 0; font-size: .875rem; }
+.admin-shell .admin-user small { font-size: .75rem; letter-spacing: .02em; }
+.admin-shell .admin-user a { color: var(--af-color-gold-soft); font-size: .8125rem; }
+.admin-shell .admin-user .text-button { min-height: 2rem; font-size: .875rem; }
+
+/* Content column */
+.admin-shell .admin-content { padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 3vw, 2.5rem) 3rem; }
+.admin-shell .admin-content > * { max-width: 92rem; }
+
+/* Admin type scale: one page title, then clearly smaller section headings. */
+.admin-shell .admin-content h1 { max-width: none; margin: 0 0 .375rem; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.2; letter-spacing: -.015em; }
+.admin-shell .admin-content h2 { max-width: none; margin: 2rem 0 .5rem; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.3; letter-spacing: -.01em; }
+.admin-shell .admin-content h3 { margin: 1.25rem 0 .5rem; font-size: 1.025rem; line-height: 1.35; letter-spacing: 0; }
+.admin-shell .admin-content :is(.admin-card, .card, .admin-heading) > :is(h2, h3):first-child,
+.admin-shell .admin-content .admin-heading > div > :is(h1, h2, h3):first-child { margin-top: 0; }
+.admin-shell .admin-content :is(p, li, dd) { line-height: 1.55; }
+.admin-shell .admin-content .lead { max-width: 75ch; margin: 0; font-size: 1rem; }
+.admin-shell .admin-content .muted { max-width: 85ch; font-size: .875rem; }
+/* Admin pages are audited at WCAG AAA contrast (7:1): the public #4d5d72 body grey reaches only 6.2:1 on the admin canvas. */
+.admin-shell .admin-content :is(p, .lead, .muted) { color: var(--af-color-muted); }
+.admin-shell .admin-content .eyebrow { margin: 0 0 .375rem; font-size: .75rem; letter-spacing: .1em; }
+
+/* Page header: plain title block. experience-finish.css excludes in-shell headings from the public
+   banner art, which overlapped the copy here. */
+.admin-shell .admin-heading {
+  isolation: auto;
+  align-items: flex-end;
+  gap: .75rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0 0 1rem;
+  overflow: visible;
+  border-bottom: 1px solid var(--admin-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.admin-shell .admin-heading > .status-badge { align-self: center; }
+.admin-shell :is(.admin-card, .card) .admin-heading { margin-bottom: 1rem; padding-bottom: .75rem; }
+
+/* Cards and sections */
+.admin-shell .admin-card,
+.admin-shell .admin-content > .card,
+.admin-shell .admin-content > section.card {
+  margin-block: 0 1.25rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--radius-md);
+  background: var(--admin-surface);
+  box-shadow: none;
+}
+.admin-shell .admin-content .card { box-shadow: none; }
+
+/* Stat and rule tiles: number/title above its label, in a responsive grid. */
+.admin-shell .card-grid,
+.admin-shell .admin-media-readiness {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: .75rem;
+  margin-block: .75rem 1rem;
+}
+.admin-shell .card-grid > .card,
+.admin-shell .admin-media-readiness > div {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  min-width: 0;
+  margin: 0;
+  padding: .875rem 1rem;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--radius-sm);
+  background: var(--af-color-surface);
+}
+.admin-shell .card-grid > .card > strong:first-child { font-size: 1.6rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.admin-shell .card-grid > .card > p { margin: 0; color: var(--af-color-muted); font-size: .85rem; line-height: 1.45; }
+.admin-shell .card-grid > .card > a { margin-top: auto; padding-top: .25rem; font-size: .8125rem; }
+.admin-shell .admin-media-readiness > div > strong { display: block; font-size: 1rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.admin-shell .admin-media-readiness > div > small { display: block; color: var(--af-color-muted); font-size: .8125rem; line-height: 1.45; }
+
+/* Definition lists (record details, Taleem counts) */
+.admin-shell .admin-content .details { gap: .875rem 1.5rem; }
+.admin-shell .admin-content dt { font-size: .75rem; letter-spacing: .05em; line-height: 1.35; }
+.admin-shell .admin-content dd { margin-top: .2rem; font-variant-numeric: tabular-nums; }
+
+/* Filter chips: label aligned with chips, selected chip visibly selected. */
+.admin-shell .filter-row { align-items: center; gap: .375rem .5rem; margin-block: .75rem .875rem; padding-bottom: .25rem; }
+.admin-shell .filter-row > :is(strong, span) { margin-right: .25rem; font-size: .8125rem; white-space: nowrap; }
+.admin-shell .filter-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: .3rem .75rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: var(--admin-surface);
+  color: var(--af-color-navy-800);
+  font-size: .8125rem;
+  line-height: 1.2;
+}
+.admin-shell .filter-row a:hover { border-color: var(--af-color-navy-700); }
+.admin-shell .filter-row a[aria-current="page"] { border-color: var(--af-color-navy-800); background: var(--af-color-navy-800); color: var(--af-color-opaque-white); font-weight: 700; }
+@media (min-width: 761px) {
+  .admin-shell .filter-row { flex-wrap: wrap; overflow-x: visible; }
+}
+
+/* Buttons sized for a work tool, not a landing page. */
+.admin-shell .admin-content .button {
+  min-height: 2.5rem;
+  padding: .5rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: .875rem;
+  line-height: 1.2;
+}
+.admin-shell .admin-content :is(.form-grid, .field) > .button,
+.admin-shell .admin-content .field > button { justify-self: start; align-self: end; width: auto; max-width: 100%; height: auto; }
+
+/* Forms */
+.admin-shell .admin-content .form-grid { gap: .875rem 1rem; align-items: end; }
+.admin-shell .admin-content .field { gap: .3rem; }
+.admin-shell .admin-content .field > label { font-size: .85rem; font-weight: 650; }
+.admin-shell .admin-content :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) { min-height: 2.5rem; font-size: .9rem; }
+
+/* Tables: words never split letter by letter; numbers, dates and badges stay on one line. */
+.admin-shell .admin-table-wrap {
+  margin-block: .75rem 1rem;
+  border-color: var(--admin-line);
+  /* Edge shadows hint at hidden columns when a wide table scrolls sideways. */
+  background:
+    linear-gradient(90deg, var(--admin-surface) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(270deg, var(--admin-surface) 30%, transparent) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--af-color-navy-950) 16%, transparent), transparent) left / .875rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--af-color-navy-950) 16%, transparent), transparent) right / .875rem 100% no-repeat scroll,
+    var(--admin-surface);
+}
+.admin-shell .admin-table-wrap table { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.admin-shell .admin-table-wrap :is(th, td, small, strong) { overflow-wrap: break-word; }
+.admin-shell .admin-table-wrap :is(th, td) { padding: .7rem .875rem; border-color: var(--admin-line); }
+.admin-shell .admin-table-wrap thead th { background: var(--admin-head); color: var(--af-color-navy-800); font-size: .75rem; line-height: 1.35; letter-spacing: .05em; vertical-align: bottom; }
+.admin-shell .admin-table-wrap tbody th { background: var(--af-color-surface); font-size: .75rem; }
+.admin-shell .admin-table-wrap tbody tr:hover > :is(td, th) { background: var(--af-color-blue-note); }
+.admin-shell .admin-table-wrap tbody tr:last-child > :is(td, th) { border-bottom: 0; }
+.admin-shell .admin-table-wrap tfoot :is(th, td) { border-top: 2px solid var(--admin-line); border-bottom: 0; background: var(--af-color-surface); font-weight: 750; }
+.admin-shell .admin-table-wrap td a strong { white-space: nowrap; }
+.admin-shell .admin-table-wrap td:is([data-label="Appeal"], [data-label="Details"]) { min-width: 13rem; }
+.admin-shell .admin-table-wrap td small { display: inline-block; color: var(--af-color-muted); font-size: .78rem; }
+.admin-shell .status-badge { padding: .2rem .55rem; font-size: .75rem; letter-spacing: .02em; white-space: nowrap; }
+.admin-shell .admin-table-wrap .admin-cell-wrap { overflow-wrap: anywhere; }
+
+.admin-shell .empty-state { padding: 1.5rem 1rem; color: var(--af-color-muted); }
+
+/* Phones */
+@media (max-width: 760px) {
+  .admin-shell { min-height: 0; }
+  .admin-shell .admin-sidebar { position: static; height: auto; overflow: visible; gap: .75rem; padding: .75rem 1rem; }
+  .admin-shell .admin-sidebar .brand { padding: 0; }
+  .admin-shell .admin-sidebar nav a { min-height: 44px; display: flex; align-items: center; }
+  .admin-shell .admin-user { padding-top: .75rem; }
+  .admin-shell .admin-content { padding: 1rem .875rem 2.5rem; }
+  .admin-shell .filter-row a { min-height: 2.5rem; }
+  .admin-shell .admin-content .button { min-height: 44px; }
+  .admin-shell .admin-content :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) { min-height: 44px; font-size: 1rem; }
+  .admin-shell .admin-content :is(.form-grid, .field) > .button { width: 100%; justify-self: stretch; }
+  .admin-shell .admin-content .details { grid-template-columns: minmax(0, 1fr); }
+  .admin-shell .card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+  .admin-shell .card-grid > .card > strong:first-child { font-size: 1.35rem; }
+  .admin-shell .admin-heading { padding-bottom: .75rem; }
+}
+
+/* Wide record lists become one labelled card per row on phones instead of scrolling sideways. */
+@media (max-width: 640px) {
+  .admin-shell .admin-table-stack { border: 0; background: none; }
+  .admin-shell .admin-table-stack table { min-width: 0; }
+  .admin-shell .admin-table-stack :is(table, tbody, tr, td) { display: block; }
+  .admin-shell .admin-table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-shell .admin-table-stack tr { margin-bottom: .75rem; padding: .25rem 0; border: 1px solid var(--admin-line); border-radius: var(--radius-sm); background: var(--admin-surface); }
+  .admin-shell .admin-table-stack td { display: flow-root; padding: .45rem .875rem .45rem 8.75rem; border: 0; }
+  .admin-shell .admin-table-stack td :is(small, strong, a) { overflow-wrap: anywhere; }
+  .admin-shell .admin-table-stack td a strong { white-space: normal; }
+  .admin-shell .admin-table-stack td::before { content: attr(data-label); float: left; width: 7.25rem; margin-left: -7.875rem; color: var(--af-color-muted); font-size: .75rem; font-weight: 750; letter-spacing: .04em; line-height: 1.4; text-transform: uppercase; }
+  .admin-shell .admin-table-stack tbody tr:hover > td { background: none; }
+}

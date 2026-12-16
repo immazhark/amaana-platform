@@ -74,15 +74,15 @@ export default async function AuditHistoryPage({ searchParams }: Props) {
       </Link>)}
     </div>
     {action && <p className="muted">Showing exact action <strong>{action}</strong>. <Link href={{ pathname: "/admin/audit", query: entityType ? { entityType } : {} }}>Clear action filter</Link></p>}
-    <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Audit events">
+    <div className="admin-table-wrap admin-table-stack" tabIndex={0} role="region" aria-label="Audit events">
       <table>
         <thead><tr><th>Time (IST)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
         <tbody>{events.map(event => <tr key={event.id}>
-          <td>{event.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
-          <td>{event.actor.name}<br/><small>{event.actor.email}</small></td>
-          <td><Link href={{ pathname: "/admin/audit", query: { action: event.action, ...(entityType ? { entityType } : {}) } }}><strong>{event.action}</strong></Link></td>
-          <td>{event.entityType}<br/><small>{event.entityId}</small></td>
-          <td><small>{formatMetadata(event.metadata)}</small></td>
+          <td data-label="Time (IST)">{event.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
+          <td data-label="Actor">{event.actor.name}<br/><small>{event.actor.email}</small></td>
+          <td data-label="Action"><Link href={{ pathname: "/admin/audit", query: { action: event.action, ...(entityType ? { entityType } : {}) } }}><strong>{event.action}</strong></Link></td>
+          <td data-label="Entity">{event.entityType}<br/><small>{event.entityId}</small></td>
+          <td data-label="Details" className="admin-cell-wrap"><small>{formatMetadata(event.metadata)}</small></td>
         </tr>)}</tbody>
       </table>
       {events.length === 0 && <p className="empty-state">No audit events have been recorded yet.</p>}

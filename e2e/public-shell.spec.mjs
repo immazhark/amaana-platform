@@ -614,7 +614,9 @@ test('client navigation uses a full-screen branded blocking overlay without coll
   expect(geometry).not.toBeNull();
   expect(geometry.x).toBeLessThanOrEqual(1);
   expect(geometry.width).toBeGreaterThanOrEqual(389);
-  expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe('hidden');
+  // The lock sits on <html>; body clips instead of scrolling so the sticky header stays put.
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe('hidden');
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe('clip');
 
   const during = await page.locator('main#main').boundingBox();
   expect(during).not.toBeNull();

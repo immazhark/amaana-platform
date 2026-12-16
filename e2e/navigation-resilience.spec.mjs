@@ -15,7 +15,9 @@ for (const width of [320, 390, 768, 900, 1020]) {
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       await expect(nav.getByRole('link', { name: 'Our Work', exact: true })).toBeFocused();
       await expect(page.locator('.mobile-menu-backdrop')).toBeVisible();
-      expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe('hidden');
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe('hidden');
+      // Body must clip, not scroll: a scrolling body detaches the sticky header.
+      expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe('clip');
       expect(await nav.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(height + 1);
       const targetSizes = await nav.locator('a').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
       expect(targetSizes.every(size => size >= 44)).toBe(true);
@@ -38,14 +40,14 @@ for (const width of [320, 390, 768, 900, 1020]) {
       }
       await expect(nav).toBeHidden();
       await expect(toggle).toBeFocused();
-      expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe('hidden');
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe('hidden');
       await toggle.click();
       await page.setViewportSize({ width: 1440, height: 900 });
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
       await expect(page.locator('.mobile-menu-backdrop')).toHaveCount(0);
       await expect(page.locator('.site-header .brand')).toBeFocused();
-      expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe('hidden');
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe('hidden');
       await page.setViewportSize({ width, height });
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
@@ -63,7 +65,7 @@ test('menu route navigation closes the overlay and releases scrolling', async ({
   await expect(page).toHaveURL(/\/contact$/);
   await expect(page.getByRole('button', { name: 'Open navigation menu', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.mobile-menu-backdrop')).toHaveCount(0);
-  expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe('hidden');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe('hidden');
   await expect(page.locator('main h1')).toHaveText('Start with the right conversation.');
   expect(errors).toEqual([]);
 });
@@ -209,4 +211,16 @@ test('pagehide cleans up navigation lock while a route remains pending', async (
     resume();
   }
   await expect(page).toHaveURL(/\/impact$/);
+});
+
+test('the sticky header stays in view while a route is loading and the page opens at its top', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect((await page.goto('/contact')).ok()).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.evaluate(() => document.body.classList.add('af-navigation-lock'));
+  expect(await page.locator('.site-header').evaluate(node => Math.round(node.getBoundingClientRect().top))).toBe(0);
+  await page.evaluate(() => document.body.classList.remove('af-navigation-lock'));
+  await page.locator('.site-header .nav-links').getByRole('link', { name: 'Get Involved', exact: true }).click();
+  await expect(page).toHaveURL(/\/get-involved$/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
