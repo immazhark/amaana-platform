@@ -220,7 +220,7 @@ test('the sticky header stays in view while a route is loading and the page open
   await page.evaluate(() => document.body.classList.add('af-navigation-lock'));
   expect(await page.locator('.site-header').evaluate(node => Math.round(node.getBoundingClientRect().top))).toBe(0);
   await page.evaluate(() => document.body.classList.remove('af-navigation-lock'));
-  await page.locator('.site-header .nav-links').getByRole('link', { name: 'Our Work', exact: true }).click();
-  await expect(page).toHaveURL(/\/our-work$/);
+  await page.locator('.site-header .nav-links').getByRole('link', { name: 'Get Involved', exact: true }).click();
+  await expect(page).toHaveURL(/\/get-involved$/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

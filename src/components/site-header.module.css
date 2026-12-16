@@ -28,3 +28,6 @@
   .header:global(.site-header) :global(.mobile-menu.open .mobile-menu-inner a:not(.button)){min-height:44px;padding-block:.4rem;line-height:1.25}
   .header:global(.site-header) :global(.mobile-menu.open .mobile-menu-primary a){font-size:clamp(1.15rem,6vw,2rem)}
 }
+/* Next scrolls a new page's first element into view on navigation, which left it part-scrolled under
+   the sticky header. A margin larger than its offset clamps that scroll to the top of the page. */
+:global(main) > :global(*:not([id])),:global(main) > * > :global(*:first-child:not([id])){scroll-margin-top:100vh}
