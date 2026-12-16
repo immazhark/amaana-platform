@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // AF-R025: validate real mobile heading wraps and accessible computed leading.
 for (const width of [320, 390]) {
-  test(`Team hero remains readable at ${width}px`, async ({ page }) => {
+  test(`Team page banner remains readable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.route("**/api/analytics/page-view", route => route.fulfill({ status: 204, body: "" }));

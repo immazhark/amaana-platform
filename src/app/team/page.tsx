@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { z } from "zod";
+import { PageHero } from "@/components/page-hero";
 import { getPublishedTeam } from "@/lib/team-data";
 import { normalizeStructuredDataSiteUrl, serializeStructuredData } from "@/lib/structured-data";
 
@@ -61,14 +62,12 @@ export default async function TeamPage() {
   return (
     <div className="v2-home team-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(jsonLd) }} />
-      <header className="team-hero">
-        <div className="v2-shell">
-          <p className="team-hero-label">OUR TEAM</p>
-          <h1>The people behind Amaana</h1>
-          <p className="team-intro">Amaana Foundation is a registered public charitable trust. It is guided by its trustees and supported by professionals and volunteers who contribute their time and expertise to serving families in need, without distinction of caste, religion or creed.</p>
-          <span className="team-gold-rule" aria-hidden="true" />
-        </div>
-      </header>
+      <PageHero
+        variant="information"
+        eyebrow="Our team"
+        title="The people behind Amaana"
+        description={<p>Amaana Foundation is a registered public charitable trust. It is guided by its trustees and supported by professionals and volunteers who contribute their time and expertise to serving families in need, without distinction of caste, religion or creed.</p>}
+      />
       <div className="v2-shell team-content">
         {groups.map(group => (
           <section className="team-section" aria-labelledby={`team-group-${group.id}`} key={group.id}>
