@@ -13,7 +13,7 @@ export default async function StaffAccessPage() {
     take: 200,
     select: { id: true, name: true, email: true, status: true, roles: { select: { role: { select: { name: true } } } } },
   });
-  return <main className="admin-page">
+  return <div className="admin-page">
     <h1>Staff access</h1>
     <p className="muted">Suspend an account to end access at once: it is signed out and cannot sign in until reactivated. Every change is recorded in the audit history with your reason. You cannot change your own access, and the last active administrator cannot be suspended.</p>
     <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Staff accounts">
@@ -35,5 +35,5 @@ export default async function StaffAccessPage() {
         </tr>)}</tbody>
       </table>
     </div>
-  </main>;
+  </div>;
 }
