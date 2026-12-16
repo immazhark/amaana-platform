@@ -29,3 +29,6 @@
 
 /* Keep the shared card's audited label legible after the route stylesheet. */
 .v2-appeal-progress-meta span{color:#66717d}
+/* Desktop: the title and a compact support action follow the reader down a long story (phones have the mobile support bar). */
+.v2-appeal-story-cta{display:none}
+@media(min-width:901px){.v2-appeal-story-aside{position:sticky;top:calc(var(--af-chrome-height) + 1.5rem);align-self:start}.v2-appeal-story-cta{display:grid;gap:.75rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--af-color-border)}.v2-appeal-story-cta p{margin:0;color:var(--af-color-muted)}.v2-appeal-story-cta strong{display:block;color:var(--af-color-navy-950);font-family:var(--af-font-display);font-size:1.75rem;font-weight:500}.v2-appeal-story-cta .v2-button{justify-self:start}}
