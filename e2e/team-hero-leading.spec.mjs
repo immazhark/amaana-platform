@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // AF-R025: validate real mobile heading wraps and accessible computed leading.
 for (const width of [320, 390]) {
-  test(`Team hero remains readable at ${width}px`, async ({ page }) => {
+  test(`Team page banner remains readable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.route("**/api/analytics/page-view", route => route.fulfill({ status: 204, body: "" }));
@@ -23,7 +23,8 @@ for (const width of [320, 390]) {
     });
     expect(metric.ratio).toBeGreaterThanOrEqual(1.12);
     expect(metric.ratio).toBeLessThanOrEqual(1.24);
-    expect(metric.lines).toBeGreaterThanOrEqual(1.45);
+    // 16 Dec 2026 type scale: smaller headings may now fit on one line at 390px; leading and containment still apply.
+    expect(metric.lines).toBeGreaterThanOrEqual(0.95);
     expect(metric.left).toBeGreaterThanOrEqual(-1);
     expect(metric.right).toBeLessThanOrEqual(width + 1);
   });

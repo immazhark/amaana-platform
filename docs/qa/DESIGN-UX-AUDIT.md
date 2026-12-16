@@ -2,6 +2,21 @@
 
 28 November 2026 IST. Source baseline `02134d0471f2dde2e77a96424fffe4b276a9fb1f`. This is a selected-source review, not a rendered site-wide visual audit. Owner deferred fresh Lighthouse, axe and runtime measurements. All such values, physical-device behavior, field CWV and visual rubric scores remain **UNVERIFIED**.
 
+## 16 December 2026 rendered consistency audit (owner-reported)
+
+Rendered measurements were taken on the live site at 390, 768, 1440 and 1920px across 45 public routes, before any change. Findings, most severe first:
+
+- **Header vanishes while a page loads.** The navigation and mobile-menu scroll locks set `overflow:hidden` on `<body>`, which made body a scroll container and detached the sticky header. Fixed in PR #1340.
+- **Pages open part-scrolled.** After a menu click, pages landed 142px down at 1440 and 79px down at 390, with the banner top hidden. Fixed in PR #1340.
+- **Banner title sizes.** At 1440, banner titles were 53, 64, 67, 76, 80 or 88px depending on the route. The cause was per-page overrides (`--about`, `--long-title`, `--level2`, Impact padding) and a separate Team hero. Now one `--af-hero-title` token (50px at 1440, 37px at 390) is shared by page, state, receipt and error banners, and Team uses `PageHero`.
+- **Banner heights.** Banners ranged from 432 to 662px at 1440. They are now 432px on most routes; the remaining variation comes from copy length.
+- **Section headings larger than page titles.** About 25 rules capped section h2s at 56px, which is above the page title. One `--af-section-title` token now applies (72% of the banner title, so always 9-16px below it: 36px at 1440, 27px at 390).
+- **Section spacing.** Adjacent sections were about 216px apart at 1440. The `--af-section-space` values are tightened, and pages are 3–7% shorter.
+- **Programme carousel cards.** Cards printed the full case text and stretched to the tallest card (695px). They now show a four-line summary (516px). This reverses the 5 Oct removal of truncation, at the owner's request on 16 Dec.
+- **Breadcrumb on /programmes.** It was unstyled because the shared breadcrumb CSS loaded only on /our-work. It now imports the same stylesheet.
+- **Kept:** the arch emblem on non-home banners. It is required by the approved banner-standardization spec.
+- **Open:** appeal and story layout (a narrow column with empty space beside it), long hero descriptions, and the recover and status utility pages.
+
 ## Existing foundations to preserve
 
 - `AMAANA_BRAND_FOUNDATION.md` already defines the approved Living Amanah identity, official SVG and verified #466FAA/#E0B318 palette. Missing DESIGN.md does not imply a missing system.
