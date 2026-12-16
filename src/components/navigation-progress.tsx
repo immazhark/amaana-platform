@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type PendingNavigation = { fromPath: string };
+// Set by a clicked in-site link without a #fragment; consumed when its route commits.
+let landAtTop = false;
 
 export function NavigationProgress() {
   const pathname = usePathname();
@@ -18,6 +20,14 @@ export function NavigationProgress() {
     setPending(null);
   }
   const visible = observedPath === pathname && pending?.fromPath === pathname;
+
+  useEffect(() => {
+    // Next scrolls only the new page segment into view, leaving it under the
+    // sticky header with the top of the page cut off. A clicked link opens a page at its top.
+    if (!landAtTop) return;
+    landAtTop = false;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
 
   useEffect(() => {
     if (!visible) return;
@@ -58,6 +68,7 @@ export function NavigationProgress() {
       // Query-only navigation must never lock the page: usePathname does not change.
       if (anchor.pathname === location.pathname) return;
       const expectedFrom = location.pathname;
+      landAtTop = !anchor.hash;
       setPending({ fromPath: expectedFrom });
 
       // Next Link calls preventDefault in its own bubble handler to perform
@@ -66,7 +77,7 @@ export function NavigationProgress() {
       // link that intentionally cancels navigation, opt out explicitly with
       // data-navigation-progress-ignore on the anchor.
     };
-    const reset = () => setPending(null);
+    const reset = () => { landAtTop = false; setPending(null); };
     document.addEventListener("click", begin, true);
     window.addEventListener("popstate", reset);
     return () => {

@@ -51,3 +51,26 @@ it("still resolves an element target and arms a same-origin route transition", (
   expect(closest).toHaveBeenCalledWith("a[href]");
   expect(setState).toHaveBeenCalledWith({ fromPath: "/about" });
 });
+
+it("opens a clicked route at the top, but leaves #fragment links to the browser", () => {
+  for (const hash of ["", "#trustees"]) {
+    effects.length = 0;
+    const listeners = new Map<string, (event: object) => void>();
+    const anchor = {
+      target: "", origin: "https://amaanafoundation.org", pathname: "/team", hash,
+      hasAttribute: () => false, getAttribute: () => null, getClientRects: () => [{}],
+    };
+    class Target { closest = () => anchor; }
+    const scrollTo = vi.fn();
+    vi.stubGlobal("Element", Target);
+    vi.stubGlobal("location", { origin: anchor.origin, pathname: "/about" });
+    vi.stubGlobal("document", { addEventListener: (name: string, handler: (event: object) => void) => listeners.set(name, handler) });
+    vi.stubGlobal("window", { addEventListener: vi.fn(), scrollTo });
+    NavigationProgress();
+    for (const effect of effects) effect();
+    scrollTo.mockClear(); // drop a flag left armed by an earlier test's click
+    listeners.get("click")?.({ button: 0, target: new Target() });
+    effects[0](); // the route-commit effect
+    expect(scrollTo).toHaveBeenCalledTimes(hash ? 0 : 1);
+  }
+});
