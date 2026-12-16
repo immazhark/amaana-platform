@@ -70,6 +70,8 @@ body:has(.admin-shell) > main { padding: 0; margin: 0; }
 .admin-shell .admin-content :is(p, li, dd) { line-height: 1.55; }
 .admin-shell .admin-content .lead { max-width: 75ch; margin: 0; font-size: 1rem; }
 .admin-shell .admin-content .muted { max-width: 85ch; font-size: .875rem; }
+/* Admin pages are audited at WCAG AAA contrast (7:1): the public #4d5d72 body grey reaches only 6.2:1 on the admin canvas. */
+.admin-shell .admin-content :is(p, .lead, .muted) { color: var(--af-color-muted); }
 .admin-shell .admin-content .eyebrow { margin: 0 0 .375rem; font-size: .75rem; letter-spacing: .1em; }
 
 /* Page header: plain title block. experience-finish.css excludes in-shell headings from the public
