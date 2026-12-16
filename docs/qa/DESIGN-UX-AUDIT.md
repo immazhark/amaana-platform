@@ -115,3 +115,18 @@ Use a visible text link instead of another persistent overlay. The focusable tit
 ## 28 November — governed selector correction
 
 **28 November 2026 IST — CHATGPT_ACTIVE; governed selector lint correction and shared chrome integration.** #1251 head `18afc981186f707bca3bb159c96113b7056a6f17`, CI46123060495 fast failed at governed Stylelint duplicate selector in site-header.module.css (job140911615798); production/browser/database skipped, verify failed. This was a second task-introduced lint defect from the short-window menu patch. Move scroll-padding-block:6px into the existing identical top-level selector, retaining all responsive declarations and cascade behavior. Local exact Git blobs verified (old1499b4e… and new8f2d8ff…), tinycss2 top-level selector count RED2 -> GREEN1, no CSS parse errors; isolated menu acceptance baseline0/16 -> consolidated16/16 retained. Full Stylelint executable unavailable locally, actual hosted lint pending, no lint/config relaxation. Integrate already-staged shared chrome correction (parent414605ad…) on same draft PR by guarded fast-forward, no further new scope until refreshed fast gate. Main/production unchanged; canonical149/218 preserved.
+
+## 16 December 2026 live audit follow-up (open items needing an owner design decision)
+
+Measured on the live site at 390 and 1440 across 20 routes after #1339-#1344. No horizontal overflow, distorted image or clipped text was found, and axe found 0 AA violations on 25 routes. Fixed in follow-up PRs: appeal stories now render subheadings and lists (#1347); programme banners carry the one-line summary (#1348); the Organization search entity carries logo, founding date and DARPAN ID (#1346).
+
+Open, for the owner to decide (none is a defect against a written requirement):
+
+- **Companion pill over content at desktop.** The fixed `aside.amaana-companion` (233px wide, bottom right) sits over the end of the content column, including the appeal "Support this appeal" button on first load at 1440. Options: collapse it to the 44px icon at all widths, or hide it while a primary action is in view.
+- **Arch ornament over the banner card corner** on /donate, /appeals, /impact and /our-work at 1440. The ornament is required by the banner spec; the option is to move it into the right gutter when a visual card is present.
+- **Mobile banner fallback card.** On 11 routes at 390, the visual fallback card under the banner adds 370-410px before the first section. Option: hide or compress it below 640px.
+- **Featured appeal card without a public-safe photo** shows a large plain gradient panel (about 490x560 at 1440). Option: a stacked layout or a short branded panel.
+- **Primary gold buttons** use two golds (#f3c61c in banners, #e0b318 in the body) and heights from 46 to 52px; **card radii** vary from 12 to 20px with different shadows. Option: one button token and one card radius and shadow token.
+- **Banner descriptions.** 46 of 68 banners run past about 28 words or 3 lines at 1440. A draft with shortened text for each, keeping every figure and the provisional tax wording, is ready for review; 8 live banners end in a mid-sentence "…" from `heroTeaser()`.
+- **Small links on phones.** The reminder source link (19px tall) and the footer email link (19px) pass the AA 24px target rule by spacing but are below the 44px comfort size.
+
