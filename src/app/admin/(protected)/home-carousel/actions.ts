@@ -5,7 +5,7 @@ import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { hasPermission, requirePermission } from '@/lib/auth';
 import { defaultHomeConfig, hasSafeHomeSlideLinks, HomeCarouselValidationError, readStoredHomeConfig, parseHomeNumericInput, validateHomeSlide } from '@/lib/home-carousel';
-import { withSerializableTransactionRetry } from '@/lib/prisma-transaction';
+import { isPrismaSerializableConflict, withSerializableTransactionRetry } from '@/lib/prisma-transaction';
 import { getAppealCoverMediaIssues } from '@/lib/appeal-cover-media';
 
 const SLIDE_FIELDS = ['eyebrow', 'order', 'title', 'description', 'primaryLabel', 'primaryHref', 'secondaryLabel', 'secondaryHref', 'image', 'imageAlt', 'focalX', 'focalY', 'status', 'appealSlug', 'startsAt', 'endsAt'] as const;
@@ -79,7 +79,7 @@ export async function saveHomeCarousel(form: FormData) {
     });
     revalidateTag('home-carousel', 'max'); revalidatePath('/'); revalidatePath('/admin/home-carousel');
   } catch (error) {
-    notice = error instanceof Prisma.PrismaClientKnownRequestError ? 'Unable to save. Refresh and try again.' : error instanceof HomeCarouselValidationError ? error.message : 'Unable to save the carousel.';
+    notice = error instanceof Prisma.PrismaClientKnownRequestError || isPrismaSerializableConflict(error) ? 'Unable to save. Refresh and try again.' : error instanceof HomeCarouselValidationError ? error.message : 'Unable to save the carousel.';
     redirect(`/admin/home-carousel?error=${encodeURIComponent(notice.slice(0,400))}`);
   }
   redirect('/admin/home-carousel?saved=1');

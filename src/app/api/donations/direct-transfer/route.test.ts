@@ -398,6 +398,17 @@ describe("direct donation transfer submission", () => {
     expect(mocks.donationFindUnique).not.toHaveBeenCalled();
     expect(mocks.uploadDonationEvidence).not.toHaveBeenCalled();
   });
+  it("rejects another claim's duplicate transfer reference without credential recovery (Prisma 7 adapter constraint)", async () => {
+    mocks.donationCreate.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError("duplicate", { code: "P2002", clientVersion: "test", meta: { driverAdapterError: { cause: { kind: "UniqueConstraintViolation", constraint: { index: "Donation_transferReference_key" } } } } }));
+
+    const response = await POST(requestWith());
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).not.toHaveProperty("receiptToken");
+    expect(mocks.donationFindUnique).not.toHaveBeenCalled();
+    expect(mocks.uploadDonationEvidence).not.toHaveBeenCalled();
+  });
+
 
   it.each([
     ["sub-paise raised balance", 100.001, 1000],

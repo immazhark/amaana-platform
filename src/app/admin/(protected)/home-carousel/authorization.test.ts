@@ -24,7 +24,8 @@ vi.mock("next/cache", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: { user: { findFirst: mocks.user } },
 }));
-vi.mock("@/lib/prisma-transaction", () => ({
+vi.mock("@/lib/prisma-transaction", async importOriginal => ({
+  isPrismaSerializableConflict: (await importOriginal<typeof import("@/lib/prisma-transaction")>()).isPrismaSerializableConflict,
   withSerializableTransactionRetry: mocks.transaction,
 }));
 

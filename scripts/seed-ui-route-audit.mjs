@@ -1,10 +1,10 @@
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../prisma/client.mjs';
 import { createHash, randomBytes } from 'node:crypto';
 
 import { assertDisposableUiAuditTarget } from './ui-audit-target.mjs';
 
 assertDisposableUiAuditTarget(process.env);
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const hash = value => createHash('sha256').update(value).digest('hex');
 try {
   const permissions = ['assistance.view','assistance.assign','assistance.update','assistance.approve','appeal.create','appeal.view','appeal.update','appeal.approve','content.view','content.update','content.approve','donation.view','donation.reconcile','notification.view','notification.manage','rbac.manage'];

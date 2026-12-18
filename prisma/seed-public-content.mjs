@@ -1,6 +1,6 @@
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from './client.mjs';
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 const causes = [
   {

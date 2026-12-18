@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from './client.mjs';
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const STAGING_SLUG = "staging-checkout-acceptance";
 const STAGING_REFERENCE = "AF-STAGING-ACCEPTANCE";
 const SYNTHETIC_TRACKING_TOKEN = "staging-acceptance-only";
