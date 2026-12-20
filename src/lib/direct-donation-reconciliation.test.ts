@@ -89,4 +89,42 @@ describe("manual transfer money-state boundary", () => {
     expect(mocks.notificationCreate).toHaveBeenCalledOnce();
     expect(mocks.auditCreate).toHaveBeenCalledOnce();
   });
+
+  it("verifies a mistakenly rejected transfer through the same capture path", async () => {
+    mocks.donationFind.mockResolvedValueOnce({
+      id: "donation_test", referenceNumber: "AFD-TEST", appealId: "appeal_test",
+      donorEmail: "donor@example.test", givingIntent: "GENERAL",
+      amount: money(500), status: DonationStatus.REJECTED,
+      paymentMethod: DonationPaymentMethod.BANK_TRANSFER,
+    });
+    await expect(reconcileDirectDonation(request)).resolves.toEqual({
+      status: DonationStatus.CAPTURED, referenceNumber: "AFD-TEST",
+    });
+    expect(mocks.donationUpdate).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "donation_test", status: DonationStatus.REJECTED },
+      data: expect.objectContaining({ status: DonationStatus.CAPTURED }),
+    }));
+    expect(mocks.appealUpdate).toHaveBeenCalledOnce();
+    expect(mocks.notificationCreate).toHaveBeenCalledOnce();
+    expect(mocks.auditCreate).toHaveBeenCalledWith({ data: expect.objectContaining({
+      action: "donation.transfer.verify",
+      metadata: { paymentMethod: DonationPaymentMethod.BANK_TRANSFER, previousStatus: DonationStatus.REJECTED },
+    }) });
+  });
+
+  it.each([DonationStatus.REJECTED, DonationStatus.CAPTURED])("does not reject a %s transfer", async status => {
+    mocks.donationFind.mockResolvedValueOnce({
+      id: "donation_test", amount: money(500), status, paymentMethod: DonationPaymentMethod.BANK_TRANSFER, appealId: null,
+    });
+    await expect(reconcileDirectDonation({ ...request, decision: "REJECT" })).rejects.toThrow("no longer pending verification");
+    expect(mocks.donationUpdate).not.toHaveBeenCalled();
+  });
+
+  it("does not verify a captured transfer twice", async () => {
+    mocks.donationFind.mockResolvedValueOnce({
+      id: "donation_test", amount: money(500), status: DonationStatus.CAPTURED, paymentMethod: DonationPaymentMethod.BANK_TRANSFER, appealId: null,
+    });
+    await expect(reconcileDirectDonation(request)).rejects.toThrow("no longer pending verification");
+    expect(mocks.donationUpdate).not.toHaveBeenCalled();
+  });
 });
