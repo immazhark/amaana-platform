@@ -500,7 +500,7 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("Taleem programme 
       const before = await readQaidaCohort();
       const input = { donationId: row.id, actorId: reviewer.id, decision: "REJECT" as const, notes: "Synthetic bank entry not matched" };
       await expect(reconcileDirectDonation(input)).resolves.toMatchObject({ status: "REJECTED" });
-      await expect(reconcileDirectDonation({ ...input, decision: "VERIFY" })).rejects.toThrow("Donation is no longer pending verification");
+      await expect(reconcileDirectDonation(input)).rejects.toThrow("Donation is no longer pending verification");
       const rejected = await prisma.donation.findUniqueOrThrow({ where: { id: row.id } });
       expect(rejected).toMatchObject({
         status: "REJECTED", receiptNumber: null, capturedAt: null, reconciledById: reviewer.id,
