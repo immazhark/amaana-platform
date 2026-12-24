@@ -321,8 +321,8 @@ export function DonationForm({ appealId, fundSlug, feeBps, extraFields, campaign
               input.value = String(amount);
               updateDonationAmountValidity(input, transactionMin, transactionMax);
               clearFieldError("amount");
+              // Focus stays on the preset: moving it to the amount input opened the phone keyboard over the next fields.
               refreshFee();
-              input.focus();
             }}
           >₹{amount.toLocaleString("en-IN")}</button>)}
         </div>}{fieldError("amount") && <small id="amount-error" className="v2-field-error">{fieldError("amount")}</small>}</div>
