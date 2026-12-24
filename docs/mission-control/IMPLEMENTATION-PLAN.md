@@ -6,9 +6,9 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Standing locks (unchanged):** domestic INR only, no FCRA claims; 12A/12AB provisional and 80G unresolved, so no tax-certificate language; verified figures only; donor and beneficiary privacy, synthetic test data only; official cream, blue and gold identity; never push to main; SHA-guarded merges after exact-head CI and the separate promotion check; finance-held PRs #684 and #845 untouched. Auth, payment, webhook, schema, secret, CSP, cron, recipient messaging and production changes need scoped owner approval; on 2 Dec 2026 the owner approved these generally, and each is still built design-first, additive and switched off until its prerequisites exist.
 
-**Register state (2 Dec 2026):** 65 Completed, 57 Partial, 13 Not started, 6 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
+**Register state (24 Dec 2026):** 68 Completed, 56 Partial, 13 Not started, 4 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
-> Status 16 Dec 2026: #1339 (admin workspace), #1340 (header and landing on navigation), #1342 (appeal story support), #1343 (one main landmark, recovery banner) merged; #1341 (one banner and heading scale) and #1344 (scroll lock) in CI. Tier A is built except the mobile-performance traces (AF-R048/R049); AF-CONSENT's remainder waits on the trustee retention resolution. Full detail: docs/AI_ACTIVE_WORK.md.
+> Status 24 Dec 2026: #1341, #1344, #1346, #1347, #1350, #1351, #1352, #1353 and #1354 merged; production runs `c1e380c9` or later. AF-R076, AF-N22 and AF-MILESTONES closed. Tier A: AF-R048/R049 traced again with no change that beats noise; the next step needs field data (AF-R077). AF-CONSENT's remainder waits on the trustee retention resolution. Full detail: docs/AI_ACTIVE_WORK.md.
 
 ## Running issues (not register rows)
 
@@ -53,14 +53,11 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | AF-R054 | Hero preload/priority/sizes consistency | Partial | Measured: responsive preload correct. Close. |
 | AF-R055 | Missing image formats/responsive caching pipeline | Completed (closed) | Implemented; close with header probe evidence. |
 | AF-R071 | Missing route skeletons | Completed (closed) | Route skeletons measured unnecessary (all routes 110-345 ms). Close. |
-| AF-R076 | Cloudflare email-protection broken link | Implemented | Implemented; close. |
 | AF-R077 | Missing real-user Web Vitals attribution | Partial | Report shipped (#1288). Close when 100+ real samples per metric exist. |
 | AF-R081 | Complete truthful build/type/performance release gates | Partial | Gate map recorded. Decide whether a push to main should run the full suite. |
 | AF-R083 | Donate landing page in-page flow and amount presets | Implemented | Implemented; live payment only under separate authorisation. |
-| AF-N22 | One-year optimizer floor overrides managed media short source-cache po | Implemented | Live-verified. Close. |
 | AF-FAQ | Accurate FAQ structured data for real verification questions | Implemented | Implemented; reconcile once 80G wording is settled. |
 | AF-PROMOTION | Highly sensitive identities enter public promotion or stale withdrawal | Implemented | Implemented; keep the synthetic denial and revocation tests running. |
-| AF-MILESTONES | Separate private/public reviewed and revocable case milestones | Partial | Already built as AppealUpdate; regression test added (#1302). Close. |
 
 ## Tier A - Do next: high value for Amaana, buildable now
 
@@ -70,7 +67,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | AF-RECEIPTS | PDF/download and secure recovery for normal donation acknowledgements | Implemented | Self-service recovery is live at /donations/recover (#1327-#1331) with the shared banner (#1343). Acknowledgement only, never a 10BE or 80G certificate. Close after one live recovery by a real donor. |
 | AF-FUNNEL | Privacy-safe server-confirmed donation funnel and acquisition reportin | Implemented | Server-confirmed outcomes on /admin/donations (#1107) and anonymous /donate and /give daily visit counts beside them (#1317). Visit-to-gift attribution stays out: it needs a consented event store. Close. |
 | AF-GBP | Eligible Google Business Profile with private home/address safeguards | Partial | Profile and stable Maps link are on record (docs/AMAANA_CANONICAL_FACTS.md; sameAs in #1306). Remaining and owner-side: confirm the listing hides any home address. |
-| AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Traced 16 Dec 2026 on the live homepage (390px, 4x CPU, 1.6 Mbps/150 ms, cache off, three runs): FCP = LCP 1.7-2.6 s (LCP is hero text, so it waits on render-blocking CSS: 7 files, about 245 KB decoded); blocking time 200-830 ms. Main thread at 4x: layout about 1.2 s over several passes, script 0.95-1.25 s (about 0.55 s is hydration), style 0.4 s. Not caused by fonts (blocking them changes nothing) and not steady-state CSS cost (forced relayout 8 ms). No single dominant cause; the remaining lever is less render-blocking CSS, which is a larger refactor. Next: one real-device trace before choosing it. |
+| AF-R048 | Current throttled-mobile LCP/TBT/TTI acceptance | Partial | Traced 16 Dec 2026 on the live homepage (390px, 4x CPU, 1.6 Mbps/150 ms, cache off, three runs): FCP = LCP 1.7-2.6 s (LCP is hero text, so it waits on render-blocking CSS: 7 files, about 245 KB decoded); blocking time 200-830 ms. Main thread at 4x: layout about 1.2 s over several passes, script 0.95-1.25 s (about 0.55 s is hydration), style 0.4 s. Not caused by fonts (blocking them changes nothing) and not steady-state CSS cost (forced relayout 8 ms). No single dominant cause; the remaining lever is less render-blocking CSS, which is a larger refactor. Next: one real-device trace before choosing it.  24 Dec 2026 re-trace and live A/B (content-visibility, system font, fetchpriority): none moved LCP beyond noise; home LCP 3.5-5.6 s. Next: 100+ field samples (AF-R077) before any change. |
 | AF-R049 | Unproven Companion/motion hydration bottleneck | Partial | 16 Dec trace: hydration runs as one task of about 0.55 s at 4x CPU when the last chunk arrives; the companion panel is already lazy-loaded. Record per-component render time from a real device before touching animation or the companion. |
 
 ## Tier B - Valuable, waiting on an owner or external input
