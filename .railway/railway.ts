@@ -15,12 +15,12 @@ export default defineRailway(() => {
     domains: ["amaanafoundation.org"],
   });
   const amaanaNotificationCron = service("amaana-notification-cron", {
-    // cronSchedule from CaC: "*/5 * * * *"
+    // hourly by owner decision, 21 Dec 2026
     source: github("immazhark/amaana-platform", { branch: "main", checkSuites: false, rootDirectory: "/ops/notification-cron" }),
     build: { buildCommand: "echo 'Notification worker: no Next.js build required'", buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "Dockerfile", watchPatterns: ["/ops/notification-cron/**"] },
     start: "node run.mjs",
     replicas: { "iad": 1 },
-    deploy: { cronSchedule: "*/5 * * * *", restartPolicyType: "NEVER" },
+    deploy: { cronSchedule: "0 * * * *", restartPolicyType: "NEVER" },
   });
   const amaanaRebuildPreview = service("amaana-rebuild-preview", {
     source: github("immazhark/amaana-platform", { branch: "phase-public-site-rebuild", commitSha: "974e925f0c53366e6525bfd7d7763b18d067692c" }),
