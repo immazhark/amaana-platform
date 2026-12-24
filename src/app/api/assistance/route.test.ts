@@ -338,6 +338,29 @@ describe("assistance submission request bounds", () => {
     expect(mocks.assistanceCreate).toHaveBeenCalledOnce();
   });
 
+  it("leaves opted-out staff off new-request alert emails without changing their access", async () => {
+    vi.stubEnv("ASSISTANCE_ALERT_OPT_OUT_EMAILS", " Off.One@example.test ,off.two@example.test,");
+    try {
+      const data = new FormData();
+      data.set("applicantName", "Acceptance Applicant");
+      data.set("phone", "9000000000");
+      data.set("city", "Hyderabad");
+      data.set("category", "MEDICAL");
+      data.set("description", "Synthetic assistance request data used only for route acceptance coverage.");
+      data.set("consent", "on");
+
+      const response = await POST(new Request("https://amaana.example/api/assistance", { method: "POST", body: data }));
+      expect(response.status).toBe(201);
+      expect(mocks.staffFindMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({
+          email: { notIn: ["off.one@example.test", "off.two@example.test"], mode: "insensitive" },
+        }),
+      }));
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("preserves multiple genuine supporting documents with a single applicant consent", async () => {
     const form = new FormData();
     for (const [key, value] of Object.entries({
