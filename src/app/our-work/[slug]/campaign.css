@@ -7,7 +7,7 @@
 .campaign-lead .v2-media-item img { display: block; width: 100%; height: clamp(280px, 31vw, 470px); object-fit: contain; background: #122239; }
 .campaign-lead figcaption { color: #edf2fa; font-size: .85rem; line-height: 1.5; padding: 12px 0 0; }
 .campaign-story-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.65fr); gap: clamp(28px, 6vw, 90px); padding-block: clamp(40px, 6vw, 80px); }
-.campaign-page h2 { font-size: clamp(1.8rem, 3vw, 2.75rem); line-height: 1.2; letter-spacing: -.02em; margin: 0 0 22px; }
+.campaign-page h2 { font-size: var(--af-section-title,clamp(1.6rem,1rem + 2vw,2.5rem)); line-height: 1.2; letter-spacing: -.02em; margin: 0 0 22px; }
 .campaign-story-copy { min-width:0; width:100%; max-width:100%; font-size: 1.0625rem; line-height: 1.8; }
 .campaign-story-copy p { margin: 0 0 22px; }
 .campaign-outcome { margin-top: 32px; border-top: 1px solid #aab6c6; padding-top: 24px; max-width: 25ch; }
