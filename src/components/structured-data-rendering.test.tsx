@@ -96,6 +96,10 @@ describe("all public JSON-LD entry points use the reviewed serializer", () => {
     expect(content).toBeTruthy();
     const json = JSON.parse(content || "{}");
     expect(json["@graph"].map((node: { "@type": string | string[] }) => node["@type"])).toContain("WebSite");
+    const organization = json["@graph"][0];
+    expect(organization.logo).toMatch(/^https?:\/\/[^/]+\/brand\/amaana-mark\.svg$/);
+    expect(organization.foundingDate).toBe("2024-02-23");
+    expect(organization.identifier).toEqual({ "@type": "PropertyValue", propertyID: "NGO DARPAN", value: "TS/2024/0403215" });
   });
 });
 
