@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { donationFormCopy } from "@/components/donation-form-copy";
 import { DonatePageView, donateHeroActions, donateHeroPanel } from "./donate-page-view";
+import { GIVE_FUND_CHOICE_HREF } from "@/lib/giving-hero-actions";
+
+const giveHref = `href="${GIVE_FUND_CHOICE_HREF}"`;
 
 const paymentDetails = { upi: { id: "verified@upi", qrImageUrl: null }, bank: null };
 const choice = (id: string, maxAmount = 12_000) => ({
@@ -26,9 +29,9 @@ describe("donate hero actions", () => {
   });
 
   it("puts the fund route first only when fund giving is enabled", () => {
-    expect(donateHeroActions(true, true)[0]).toEqual({ label: "Choose a fund", href: "/give" });
-    expect(donateHeroActions(true, false).some(action => action.href === "/give")).toBe(false);
-    expect(donateHeroActions(false, false).some(action => action.href === "/give")).toBe(false);
+    expect(donateHeroActions(true, true)[0]).toEqual({ label: "Choose a fund", href: GIVE_FUND_CHOICE_HREF });
+    expect(donateHeroActions(true, false).some(action => action.href === GIVE_FUND_CHOICE_HREF)).toBe(false);
+    expect(donateHeroActions(false, false).some(action => action.href === GIVE_FUND_CHOICE_HREF)).toBe(false);
   });
 
   it("never offers a generic non-giving action on the donation page", () => {
@@ -88,7 +91,7 @@ describe("donate page view", () => {
     const html = view([], true);
     expect(html).toContain("Choose a Fund. Give With Purpose.");
     expect(html).toContain("Fund giving is open");
-    expect(html).toContain('href="/give"');
+    expect(html).toContain(giveHref);
     expect(html).not.toContain("No reviewed on-page checkout is currently available");
     expect(html).not.toContain("Find an Approved Way to Support.");
   });
@@ -101,8 +104,8 @@ describe("donate page view", () => {
   });
 
   it("shows the fund route only when enabled", () => {
-    expect(view([choice("first")], false)).not.toContain('href="/give"');
-    expect(view([choice("first")], true)).toContain('href="/give"');
+    expect(view([choice("first")], false)).not.toContain(giveHref);
+    expect(view([choice("first")], true)).toContain(giveHref);
   });
 });
 
@@ -123,6 +126,6 @@ describe("unavailable appeal eligibility", () => {
     expect(html).not.toContain("accepting gifts");
     expect(html).toContain('href="/appeals"');
     expect(html).toContain('href="/get-involved/sponsor-education"');
-    expect(html.includes('href="/give"')).toBe(fundGivingEnabled);
+    expect(html.includes(giveHref)).toBe(fundGivingEnabled);
   });
 });
