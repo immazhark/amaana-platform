@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PROGRAMME_CATEGORY_PATHS } from "@/lib/programme-category-routing";
 
 const source = readFileSync("public/llms.txt", "utf8");
 const urls = [...source.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map(match => {
@@ -21,10 +22,11 @@ describe("public discovery index contract (AF-R075)", () => {
       expect(link.password).toBe("");
       expect(link.search).toBe("");
       expect(link.hash).toBe("");
-      expect(link.pathname).toMatch(/^\/[a-z0-9-]+$/);
+      expect(link.pathname).toMatch(/^(?:\/[a-z0-9-]+){1,2}$/);
       const routeDir = join(process.cwd(), "src/app", link.pathname);
-      const hasPublicPage = existsSync(join(routeDir, "page.tsx")) ||
-        existsSync(join(routeDir, "(overview)", "page.tsx"));
+      // Category pages share one dynamic route; the path must be a canonical category path.
+      const hasPublicPage = link.pathname.startsWith("/programmes/") ? (Object.values(PROGRAMME_CATEGORY_PATHS) as string[]).includes(link.pathname) :
+        existsSync(join(routeDir, "page.tsx")) || existsSync(join(routeDir, "(overview)", "page.tsx"));
       expect(hasPublicPage, `${link.pathname} must map to a real public page`).toBe(true);
     }
   });

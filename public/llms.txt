@@ -13,6 +13,15 @@
 - [Governance](https://amaanafoundation.org/governance): Governance and oversight.
 - [Compliance](https://amaanafoundation.org/compliance): Current donation and registration disclosures.
 
+## Programmes
+
+- [Medical and financial relief](https://amaanafoundation.org/programmes/medical-financial-relief): Verified help when an illness, debt or sudden financial crisis becomes too heavy for a family to carry alone.
+- [Emergency and humanitarian relief](https://amaanafoundation.org/programmes/emergency-relief): Practical support in floods and community-wide emergencies, with local coordination.
+- [Ramadan and Eid initiatives](https://amaanafoundation.org/programmes/ramadan-eid): Recurring Ramadan, Eid and Qurbani support for families facing financial hardship.
+- [Seasonal relief and essentials](https://amaanafoundation.org/programmes/seasonal-relief): Support for seasonal needs of vulnerable households.
+- [Sponsor education](https://amaanafoundation.org/get-involved/sponsor-education): Hifdh, Quran Nazira, school and college support through the Amaana Taleem Initiative.
+- [Stories](https://amaanafoundation.org/stories): Privacy-reviewed accounts of completed assistance and community work.
+
 ## Giving and participation
 
 - [Appeals](https://amaanafoundation.org/appeals): Currently published appeals and their status.
