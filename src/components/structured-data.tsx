@@ -11,6 +11,10 @@ export function StructuredData() {
         name: "Amaana Foundation",
         alternateName: ["Amaana Foundation Hyderabad", "Amaana"],
         url: siteUrl,
+        logo: `${siteUrl}/brand/amaana-mark.svg`,
+        // Trust registration date and NGO DARPAN ID: docs/AMAANA_CANONICAL_FACTS.md section 3.
+        foundingDate: "2024-02-23",
+        identifier: { "@type": "PropertyValue", propertyID: "NGO DARPAN", value: "TS/2024/0403215" },
         email: "amaanafoundation24@gmail.com",
         description: "Amaana Foundation is a Hyderabad-based registered charitable trust supporting verified community needs through relief, education, seasonal programmes and case-led assistance with dignity, transparency and accountability.",
         address: {

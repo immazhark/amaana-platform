@@ -54,7 +54,7 @@ test("worker image/config do not inherit the website build or healthcheck", asyn
   const config = iac.slice(iac.indexOf('service("amaana-notification-cron"'), iac.indexOf('service("amaana-rebuild-preview"'));
   assert.match(config, /restartPolicyType: "NEVER"/);
   assert.match(config, /start: "node run\.mjs"/);
-  assert.match(config, /cronSchedule: "\*\/5 \* \* \* \*"/);
+  assert.match(config, /cronSchedule: "0 \* \* \* \*"/);
   assert.match(config, /builder: "DOCKERFILE"/);
   assert.match(config, /watchPatterns: \["\/ops\/notification-cron\/\*\*"\]/);
   assert.match(dockerfile, /CMD \["node", "run.mjs"\]/);
@@ -130,11 +130,11 @@ test("the Dockerfile runs the job entry point, so the Railway schedule alone bou
   assert.equal(result.stderr, "");
 });
 
-test("the active worker config runs the job every five minutes with no retries and no shell chain", async () => {
+test("the active worker config runs the job hourly with no retries and no shell chain", async () => {
   const iac = await readFile(new URL("../.railway/railway.ts", import.meta.url), "utf8");
   const config = iac.slice(iac.indexOf('service("amaana-notification-cron"'), iac.indexOf('service("amaana-rebuild-preview"'));
   assert.match(config, /start: "node run\.mjs"/);
-  assert.match(config, /cronSchedule: "\*\/5 \* \* \* \*"/);
+  assert.match(config, /cronSchedule: "0 \* \* \* \*"/);
   assert.match(config, /restartPolicyType: "NEVER"/);
   assert.doesNotMatch(config.match(/start: "([^"]*)"/)[1], /[;&|`$<>]/);
   assert.doesNotMatch(config, /healthcheck/);

@@ -145,9 +145,13 @@ export async function POST(request: Request) {
 
       const email = parsed.data.email || null;
 
+      // Staff keep queue access but can be taken off new-request alert emails (owner-managed list).
+      const alertOptOut = (process.env.ASSISTANCE_ALERT_OPT_OUT_EMAILS ?? "")
+        .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
       const staffRecipients = await prisma.user.findMany({
         where: {
           status: "ACTIVE",
+          ...(alertOptOut.length ? { email: { notIn: alertOptOut, mode: "insensitive" as const } } : {}),
           roles: {
             some: {
               role: {

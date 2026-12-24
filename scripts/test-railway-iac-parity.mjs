@@ -68,7 +68,7 @@ test('rejects missing, duplicate, or substituted auxiliary Railway services', ()
 test('keeps notification worker dormant, isolated, and incapable of automatic delivery', () => {
   for (const [field, changed] of [
     ['startCommand', 'node run.mjs'],
-    ['cronSchedule', '*/5 * * * *'],
+    ['cronSchedule', '0 * * * *'],
     ['rootDirectory', '/'],
     ['builder', 'RAILPACK'],
     ['watchPatterns', ['src/**']],

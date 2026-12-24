@@ -4,7 +4,7 @@ This service has its own Docker build. It does **not** build Next.js, connect to
 
 ## Current state: running, email delivery still gated by the website
 
-Owner approval to run the worker was given on 22 November 2026. The service runs `node run.mjs` every five minutes (`*/5 * * * *`), NEVER restart. Each run makes one authenticated POST to the website's `/api/jobs/notifications`.
+Owner approval to run the worker was given on 22 November 2026. The service runs `node run.mjs` hourly (`0 * * * *`, owner decision 21 Dec 2026, after it was found parked on 19 Dec), NEVER restart. Each run makes one authenticated POST to the website's `/api/jobs/notifications`.
 
 **What actually runs.** Railway never read a `railway.json` for this service (its config-as-code path did not follow the root directory), and it did not apply a custom start command to this Dockerfile build: with the start command set to `node run.mjs`, containers started every five minutes but printed nothing and made no request, because the image's own `CMD` ran. The Dockerfile `CMD` is therefore the source of truth for what runs, and the schedule is set on the Railway service itself. The service's schedule and start command are now declared in `.railway/railway.ts` (Infrastructure as Code, applied with `railway config apply`); the legacy `railway.json` was removed. `railway.contained.json` records the parked values and is checked by tests, but changing it does not change the live service.
 
