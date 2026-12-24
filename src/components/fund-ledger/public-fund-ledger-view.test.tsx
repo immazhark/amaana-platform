@@ -24,7 +24,7 @@ describe("public fund ledger view", () => {
     const quiet = row({ slug: "dates", name: "Dates Fund", zakatPolicy: "NOT_ACCEPTED", receivedPaise: 0, spentPaise: 0, heldPaise: 0, spentShare: 0, entries: [] });
     const html = render([quiet]);
     expect(html).toContain("No gifts or published spending in 2026-27 yet.");
-    expect(html).toContain('href="/give?fund=dates"');
+    expect(html).toContain('href="/give?fund=dates#choose-fund"');
     expect(html).toContain("Non-Zakat only");
     expect(html).not.toContain("Received in 2026-27");
     expect(html).not.toContain("Nothing has been published as spent from this fund");
@@ -68,8 +68,8 @@ describe("public fund ledger view", () => {
   });
   it("links each fund to its giving page and shows its Zakat position as text", () => {
     const html = render([row(), row({ slug: "dates", name: "Dates Fund", zakatPolicy: "NOT_ACCEPTED" })]);
-    expect(html).toContain('href="/give?fund=orphan"');
-    expect(html).toContain('href="/give?fund=dates"');
+    expect(html).toContain('href="/give?fund=orphan#choose-fund"');
+    expect(html).toContain('href="/give?fund=dates#choose-fund"');
     expect(html).toContain("Zakat accepted");
     expect(html).toContain("Non-Zakat only");
   });

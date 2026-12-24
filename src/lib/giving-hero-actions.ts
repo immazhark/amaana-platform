@@ -3,6 +3,8 @@
 export const FUND_CHOICE_ANCHOR = "#choose-fund";
 /** From another page, land on the fund picker itself, not a second hero with the same button. */
 export const GIVE_FUND_CHOICE_HREF = `/give${FUND_CHOICE_ANCHOR}`;
+/** A specific fund, preselected, landing on the picker. */
+export const giveFundHref = (slug: string) => `/give?fund=${encodeURIComponent(slug)}${FUND_CHOICE_ANCHOR}`;
 
 export type GivingHeroAction = { label: string; href: string; secondary?: boolean };
 

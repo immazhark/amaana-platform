@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { FundGlyph } from "@/components/fund-giving/fund-glyphs";
 import { ZAKAT_TAG } from "@/components/fund-giving/fund-copy";
+import { giveFundHref } from "@/lib/giving-hero-actions";
 import type { PublicFundRow } from "@/lib/public-fund-ledger";
 import styles from "./public-fund-ledger.module.css";
 
@@ -45,7 +46,7 @@ function FundCard({ row, index, year }: { row: PublicFundRow; index: number; yea
             </div>
           </header>
           <p className={styles.empty}>No gifts or published spending in {year} yet.</p>
-          <Link className={styles.give} href={`/give?fund=${row.slug}`}>Give to this fund <span aria-hidden="true">→</span></Link>
+          <Link className={styles.give} href={giveFundHref(row.slug)}>Give to this fund <span aria-hidden="true">→</span></Link>
         </article>
       </li>
     );
@@ -81,7 +82,7 @@ function FundCard({ row, index, year }: { row: PublicFundRow; index: number; yea
             ) : null}
           </>
         ) : <p className={styles.empty}>Nothing has been published as spent from this fund in {year} yet.</p>}
-        <Link className={styles.give} href={`/give?fund=${row.slug}`}>Give to this fund <span aria-hidden="true">→</span></Link>
+        <Link className={styles.give} href={giveFundHref(row.slug)}>Give to this fund <span aria-hidden="true">→</span></Link>
       </article>
     </li>
   );
