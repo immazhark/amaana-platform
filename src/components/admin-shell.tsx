@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { adminHomePathForPermissions, adminNavigationForPermissions } from "@/lib/admin-navigation";
 import { AdminNavigation } from "@/components/admin-navigation";
+import "@/app/admin/admin.css";
 
 type Props = {
   children: React.ReactNode;
@@ -28,6 +29,7 @@ export function AdminShell({ children, userName, roleNames, permissions, logoutA
         <div className="admin-user">
           <span>{userName}</span>
           <small>{roleNames.join(", ")}</small>
+          <Link href="/">View public site</Link>
           {logoutAction ? (
             <form action={logoutAction}><button className="text-button" type="submit">Sign out</button></form>
           ) : fixtureLabel ? <small>{fixtureLabel}</small> : null}

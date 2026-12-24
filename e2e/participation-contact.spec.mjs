@@ -113,7 +113,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await expect(carousel).toHaveAttribute('aria-roledescription', 'carousel');
     const slides = carousel.locator('[data-body-card]');
     expect(await slides.count()).toBeGreaterThan(0);
-    expect(await carousel.locator('.campaign-pathway-card p').evaluateAll(nodes => nodes.every(node => getComputedStyle(node).webkitLineClamp === 'none'))).toBe(true);
+    expect(await carousel.locator('.campaign-pathway-card p').evaluateAll(nodes => nodes.filter(node => !node.classList.contains('v2-section-label')).every(node => getComputedStyle(node).webkitLineClamp === '4'))).toBe(true); // owner 16 Dec: case cards show a four-line summary
     await expect(carousel.locator('.work-visual-placeholder svg')).toHaveCount(0);
     for (const visual of await carousel.locator('.work-visual-placeholder').all()) {
       expect(await visual.evaluate(node => getComputedStyle(node).backgroundImage)).toContain('amaana-lattice-tile');

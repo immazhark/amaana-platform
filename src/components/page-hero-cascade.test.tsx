@@ -17,12 +17,11 @@ describe("AF-R062 PageHero fallback cascade", () => {
     expect(ratio).toBeLessThanOrEqual(1.35);
   });
 
-  it("gives the Impact overview a scoped desktop padding budget without reducing title leading", () => {
-    const desktop = stylesheet.match(/@media\(min-width:901px\)\{\.v2-impact-page>\.page-hero--level1\{([^}]*)\}\}/)?.[1];
-    expect(desktop).toBeDefined();
-    expect(desktop).toContain("--pad:clamp(2rem,2.5vw,2.5rem)");
-    expect(desktop).not.toContain("!important");
-    expect(desktop).not.toContain("line-height");
+  it("gives every page banner one title size and spacing, with no per-page overrides", () => {
+    expect(stylesheet).toContain(":root{--af-hero-title:");
+    expect(stylesheet).toContain("--title:var(--af-hero-title)");
+    expect(stylesheet).not.toMatch(/\.page-hero--(?:about|long-title|level2)\{[^}]*--(?:title|pad)\s*:/);
+    expect(stylesheet).not.toContain(".v2-impact-page>.page-hero--level1");
   });
 
   it("uses a more specific ordinary height rule for the direct-child fallback", () => {

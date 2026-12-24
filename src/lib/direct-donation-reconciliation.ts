@@ -32,7 +32,9 @@ export async function reconcileDirectDonation(input: {
     });
     if (!donation) throw new Error("Donation not found");
     if (!DIRECT_METHODS.includes(donation.paymentMethod)) throw new Error("Only direct transfers use manual reconciliation");
-    if (donation.status !== DonationStatus.PENDING_VERIFICATION) throw new Error("Donation is no longer pending verification");
+    // A mistaken rejection can be corrected by verifying it later; a rejection can only be made while pending.
+    const reversingRejection = input.decision === "VERIFY" && donation.status === DonationStatus.REJECTED;
+    if (donation.status !== DonationStatus.PENDING_VERIFICATION && !reversingRejection) throw new Error("Donation is no longer pending verification");
 
     const now = new Date();
     if (input.decision === "REJECT") {
@@ -63,7 +65,7 @@ export async function reconcileDirectDonation(input: {
     }
 
     const changed = await tx.donation.updateMany({
-      where: { id: donation.id, status: DonationStatus.PENDING_VERIFICATION },
+      where: { id: donation.id, status: donation.status },
       data: {
         status: DonationStatus.CAPTURED,
         receiptNumber: createReceiptNumber(donation.referenceNumber),
@@ -96,7 +98,7 @@ export async function reconcileDirectDonation(input: {
         donationId: donation.id,
       },
     });
-    await tx.auditEvent.create({ data: { actorId: input.actorId, action: "donation.transfer.verify", entityType: "Donation", entityId: donation.id, metadata: { paymentMethod: donation.paymentMethod } } });
+    await tx.auditEvent.create({ data: { actorId: input.actorId, action: "donation.transfer.verify", entityType: "Donation", entityId: donation.id, metadata: { paymentMethod: donation.paymentMethod, previousStatus: donation.status } } });
     return { status: DonationStatus.CAPTURED, referenceNumber: donation.referenceNumber };
   });
 }

@@ -23,7 +23,8 @@ for (const width of [320, 390]) {
     });
     expect(box.ratio).toBeGreaterThanOrEqual(1.12);
     expect(box.ratio).toBeLessThanOrEqual(1.24);
-    expect(box.lines).toBeGreaterThanOrEqual(1.45);
+  // 16 Dec 2026 type scale: smaller headings may now fit on one line at 390px; leading and containment still apply.
+    expect(box.lines).toBeGreaterThanOrEqual(0.95);
     expect(box.left).toBeGreaterThanOrEqual(-1);
     expect(box.right).toBeLessThanOrEqual(width + 1);
   });
