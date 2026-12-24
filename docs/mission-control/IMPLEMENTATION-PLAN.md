@@ -6,9 +6,9 @@ Owner-requested on 2 December 2026. This document decides **priority and scope**
 
 **Standing locks (unchanged):** domestic INR only, no FCRA claims; 12A/12AB provisional and 80G unresolved, so no tax-certificate language; verified figures only; donor and beneficiary privacy, synthetic test data only; official cream, blue and gold identity; never push to main; SHA-guarded merges after exact-head CI and the separate promotion check; finance-held PRs #684 and #845 untouched. Auth, payment, webhook, schema, secret, CSP, cron, recipient messaging and production changes need scoped owner approval; on 2 Dec 2026 the owner approved these generally, and each is still built design-first, additive and switched off until its prerequisites exist.
 
-**Register state (24 Dec 2026):** 68 Completed, 56 Partial, 13 Not started, 4 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
+**Register state (24 Dec 2026):** 72 Completed, 55 Partial, 12 Not started, 2 Implemented, 6 Superseded, 2 Not applicable; 149 rows in total.
 
-> Status 24 Dec 2026: #1341, #1344, #1346, #1347, #1350, #1351, #1352, #1353 and #1354 merged; production runs `c1e380c9` or later. AF-R076, AF-N22 and AF-MILESTONES closed. Tier A: AF-R048/R049 traced again with no change that beats noise; the next step needs field data (AF-R077). AF-CONSENT's remainder waits on the trustee retention resolution. Full detail: docs/AI_ACTIVE_WORK.md.
+> Status 24 Dec 2026: #1338, #1341, #1344, #1346, #1347, #1350, #1351, #1352, #1353, #1354, #1355, #1357, #1358, #1359, #1360 and #1361 merged; production runs `c1e380c9` or later. AF-R076, AF-N22 and AF-MILESTONES closed. Tier A: AF-R048/R049 traced again with no change that beats noise; the next step needs field data (AF-R077). AF-CONSENT's remainder waits on the trustee retention resolution. Full detail: docs/AI_ACTIVE_WORK.md.
 
 ## Running issues (not register rows)
 
@@ -40,24 +40,20 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | ID | Row | Register status | Why and next step |
 |---|---|---|---|
 | AF-R005 | Public-prefixed media credential names | Partial | Credential-name scanner exists; owner decides whether earlier-build history needs any action. |
-| AF-R013 | Admin edge Access/WAF/allow-list requirement | Not started | Cloudflare Access is live in front of /admin (verified 302). Confirm allowed identities, recovery access and the origin-hostname bypass. |
+| AF-R013 | Admin edge Access/WAF/allow-list requirement | Partial | Cloudflare Access is live in front of /admin (verified 302); the origin-hostname bypass is closed by #1360 (verified 308). Owner: confirm allowed identities and recovery access. |
 | AF-R015 | Cloudflare analytics beacon CSP violation | Not started | Beacon is injected at the edge and blocked by CSP on every page. Disable Web Analytics auto-injection in Cloudflare; no CSP loosening. |
 | AF-R018 | HSTS preload/subdomain HTTPS review | Partial | HSTS preload header is live. Inventory subdomains, then record. |
 | AF-R019 | Governance/muted/gold text contrast outside corrected surfaces; Policy | Completed (closed) | Closed 16 Dec 2026 on live evidence: axe-core 4.14.1, WCAG 2.0/2.1/2.2 A and AA plus best-practice, on 25 public routes at 390 and 1440 and with the mobile menu open: 0 violations. No muted or gold text pair failed AAA either. The remaining AAA-only pairs are #466faa on cream (team designations) and white on #466faa (mobile-menu donate button), both above 5:1. About 3,755 contrast nodes over gradients or images are listed by axe as needs-review; spot-check by hand only if the owner wants it. |
-| AF-R025 | Overly tight multiline heading line heights | Partial | Fixed in #1290. Re-measure live, then close. |
 | AF-R043 | Homepage always-dynamic rendering / avoidable TTFB | Completed (closed) | Measured: homepage TTFB about 160 ms. Close; no change. |
 | AF-R044 | Footer cumulative layout shift | Completed (closed) | Implemented; collect one real-visitor sample, then close. |
 | AF-R046 | Seed/master-content/category import N+1 operations | Implemented | Implemented; batch confirmed. Close after one DB-count check in CI. |
-| AF-R051 | Outdated browser/polyfill target | Implemented | Implemented; close with the build-output check. |
 | AF-R053 | Oversized WebP assets/mobile variants | Completed (closed) | Measured: phone hero about 12 KB. Close. |
-| AF-R054 | Hero preload/priority/sizes consistency | Partial | Measured: responsive preload correct. Close. |
 | AF-R055 | Missing image formats/responsive caching pipeline | Completed (closed) | Implemented; close with header probe evidence. |
 | AF-R071 | Missing route skeletons | Completed (closed) | Route skeletons measured unnecessary (all routes 110-345 ms). Close. |
-| AF-R077 | Missing real-user Web Vitals attribution | Partial | Report shipped (#1288). Close when 100+ real samples per metric exist. |
+| AF-R077 | Missing real-user Web Vitals attribution | Partial | Report shipped (#1288). Close when 100+ real samples per metric exist.  24 Dec 2026: the browser reporter could never send (client re-check of an un-inlined NEXT_PUBLIC flag, always false); fixed in #1357 with a guard test. Production flag set to true on 24 Dec 2026 with owner approval (deploy cffe63d9). Live check: the production home page queues LCP and CLS reports; the beacon was stubbed in the test page, so nothing was recorded. Automated browsers are excluded by the navigator.webdriver guard. Next: read DailyWebVital after a few days of traffic to settle AF-R048. |
 | AF-R081 | Complete truthful build/type/performance release gates | Partial | Gate map recorded. Decide whether a push to main should run the full suite. |
 | AF-R083 | Donate landing page in-page flow and amount presets | Implemented | Implemented; live payment only under separate authorisation. |
 | AF-FAQ | Accurate FAQ structured data for real verification questions | Implemented | Implemented; reconcile once 80G wording is settled. |
-| AF-PROMOTION | Highly sensitive identities enter public promotion or stale withdrawal | Implemented | Implemented; keep the synthetic denial and revocation tests running. |
 
 ## Tier A - Do next: high value for Amaana, buildable now
 
@@ -88,7 +84,7 @@ Cloudflare dashboard changes (beacon, Access identities and recovery); durable f
 | AF-DARPAN | Current NGO Darpan record/entity/registry link consistency | Partial | Darpan ID TS/2024/0403215 is on record. Check the live Darpan record matches the site, then link it. |
 | AF-R074 | Missing verified registry link/entity enrichment | Partial | Verified registry link and entity schema. Depends on AF-DARPAN. |
 | AF-R080 | Rich-results and entity-schema live acceptance | Partial | Rich-results acceptance with official validators and Search Console. |
-| AF-R082 | Preview noindex/redirect and current search-index acceptance | Partial | Preview noindex and search-index acceptance; quick owner check in Search Console. |
+| AF-R082 | Preview noindex/redirect and current search-index acceptance | Partial | Origin-host duplicate removed by #1360 (verified 308). Owner: a quick Search Console coverage check. |
 | AF-BING | Bing/IndexNow ownership and publish/update/removal discovery | Partial | Bing Places listing and Store Code are on record. Bing Webmaster Tools verification is UNVERIFIED_NONBLOCKING; IndexNow key file after it is confirmed. |
 | AF-EDITORIAL | Source-reviewed local SEO pillars and partner/internal link strategy | Partial | Source-reviewed Hyderabad education and relief pillars for local search. |
 
