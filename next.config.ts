@@ -84,6 +84,17 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60,
     maximumResponseBody: 5 * 1024 * 1024,
   },
+  // AF-R013/AF-R082: the Railway origin hostname served the whole site, including /admin outside
+  // Cloudflare Access, and an indexable duplicate. Send every non-API path to the canonical host.
+  // Real traffic arrives with Host amaanafoundation.org; CI (127.0.0.1) and Railway health checks never match.
+  async redirects() {
+    return [{
+      source: "/:path((?!api/).*)",
+      has: [{ type: "host", value: "(?<origin>.+)\\.up\\.railway\\.app" }],
+      destination: "https://amaanafoundation.org/:path",
+      permanent: true,
+    }];
+  },
   async headers() {
     return [
       // The managed-media handler owns its success, missing-record and failure cache headers.
