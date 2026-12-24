@@ -9,7 +9,6 @@ import { sendBestEffortTelemetry } from "@/lib/client-telemetry";
 type Metric = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 type PublicVitalName = "LCP" | "INP" | "CLS";
 
-const ENABLED = process.env.NEXT_PUBLIC_ENABLE_WEB_VITALS === "true";
 const SAMPLE_RATE = 0.1;
 const ENDPOINT = "/api/analytics/web-vitals";
 
@@ -57,7 +56,7 @@ function flushLatest() {
 }
 
 function handleWebVital(metric: Metric) {
-  if (!ENABLED || !shouldSample()) return;
+  if (!shouldSample()) return;
   if (metric.name !== "LCP" && metric.name !== "INP" && metric.name !== "CLS") return;
   if (!Number.isFinite(metric.value) || metric.value < 0) return;
 
@@ -88,8 +87,9 @@ function WebVitalsReporter() {
   return null;
 }
 
+// Opt-in lives on the server: layout.tsx renders this only when NEXT_PUBLIC_ENABLE_WEB_VITALS is
+// "true" at runtime, and the ingest route ignores reports otherwise. A browser-side re-check read an
+// un-inlined process.env and was always false, so no real-user metric was ever sent.
 export function WebVitals() {
-  // An explicit opt-in avoids added writes/observer work on staging and CI.
-  if (!ENABLED) return null;
   return <WebVitalsReporter />;
 }
