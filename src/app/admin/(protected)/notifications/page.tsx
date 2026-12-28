@@ -110,7 +110,7 @@ export default async function NotificationOperationsPage({ searchParams }: Props
       </div>
       {operational === null ? <p role="status">Operational signals temporarily unavailable. The delivery records below remain available; their presence does not establish delivery health.</p> : <div className="card-grid">
         <article className="card"><strong>{operational.staleProcessing}</strong><p>Processing longer than 15 minutes</p>{operational.staleProcessing > 0 && <Link href={{ pathname: "/admin/notifications", query: { issue: "stale-processing" } }}>Review stuck processing jobs</Link>}</article>
-        <article className="card"><strong>{operational.overdueDue}</strong><p>Due email jobs overdue by 15+ minutes</p>{operational.overdueDue > 0 && <Link href={{ pathname: "/admin/notifications", query: { issue: "overdue" } }}>Review overdue email jobs</Link>}</article>
+        <article className="card"><strong>{operational.overdueDue}</strong><p>Due email jobs overdue by 90+ minutes. Mail queued before delivery went live is never sent and is not counted.</p>{operational.overdueDue > 0 && <Link href={{ pathname: "/admin/notifications", query: { issue: "overdue" } }}>Review overdue email jobs</Link>}</article>
         <article className="card"><strong>{operational.terminalFailures}</strong><p>Terminal failures requiring manual review</p>{operational.terminalFailures > 0 && <Link href={{ pathname: "/admin/notifications", query: { issue: "terminal" } }}>Review terminal failures</Link>}</article>
       </div>}
     </section>

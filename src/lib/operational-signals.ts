@@ -1,5 +1,6 @@
 export const NOTIFICATION_STALE_PROCESSING_MS = 15 * 60 * 1000;
-export const NOTIFICATION_OVERDUE_MS = 15 * 60 * 1000;
+// The worker runs hourly, so anything under one full cycle is still on time.
+export const NOTIFICATION_OVERDUE_MS = 90 * 60 * 1000;
 export const TERMINAL_NOTIFICATION_SCHEDULE = new Date("9999-01-01T00:00:00.000Z");
 
 export type NotificationOperationalCounts = {
