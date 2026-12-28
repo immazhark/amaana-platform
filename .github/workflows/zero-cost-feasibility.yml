@@ -75,11 +75,11 @@ jobs:
           echo "18 to 18"; time env TARGET_URL=$B:5418/restored bash /w/ops/feasibility/backup-drill.sh /tmp/b18.gpg
           echo "18 to 17"; time env TARGET_URL=$B:5417/restored bash /w/ops/feasibility/backup-drill.sh /tmp/b17.gpg
           echo "non-empty target must be refused"
-          ! env TARGET_URL=$B:5417/restored bash /w/ops/feasibility/backup-drill.sh /tmp/x.gpg
+          if env TARGET_URL=$B:5417/restored bash /w/ops/feasibility/backup-drill.sh /tmp/x.gpg; then echo NOT-REFUSED; exit 1; fi
           echo "wrong passphrase and damaged file must be refused"
-          ! gpg --batch --pinentry-mode loopback --passphrase wrong -d /tmp/b18.gpg >/dev/null 2>&1
+          if gpg --batch --pinentry-mode loopback --passphrase wrong -d /tmp/b18.gpg >/dev/null 2>&1; then echo WRONG-PASSPHRASE-ACCEPTED; exit 1; fi
           printf 'XXXX' | dd of=/tmp/b18.gpg bs=1 seek=2000 conv=notrunc 2>/dev/null
-          ! gpg --batch --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" -d /tmp/b18.gpg >/dev/null 2>&1
+          if gpg --batch --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" -d /tmp/b18.gpg >/dev/null 2>&1; then echo DAMAGE-ACCEPTED; exit 1; fi
           echo "all backup checks passed"
           S
           docker run --rm --network host -e PGPASSWORD -e BACKUP_PASSPHRASE -v "$PWD:/w:ro" -v /tmp/drill.sh:/drill.sh:ro postgres:18-alpine sh /drill.sh

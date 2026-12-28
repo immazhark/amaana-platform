@@ -66,19 +66,48 @@ SELECT "referenceNumber", "providerOrderId", "createdAt" FROM "Donation"
 
 The database steps were run on 28 December 2026 and showed only known pre-launch test records. Steps 1, 2, 4 and 5 need the owner's dashboards and were not done.
 
-## Provider decision
+## Zero-cost programme (owner directive, 28 December 2026)
 
-| Option | For | Against |
+Goal: no recurring hosting or database charge. Nothing in production has changed. Tests ran on GitHub runners with synthetic data only (branch `ops/zero-cost-feasibility-20261228`, `ops/feasibility/`).
+
+### Test results
+
+| Test | Result |
+|---|---|
+| Unchanged production image, 1 CPU and 512 MB | No errors or out-of-memory stops in 215 requests at concurrency 10; peak 359 MB; ready in 0.9 s |
+| Same image, 1 CPU and 1 GB | Peak 374 MB, no errors |
+| CPU per page, warm | 14 to 39 ms |
+| Encrypted dump and restore, PostgreSQL 18 to 18 and 18 to 17 | All 43 tables, 152 indexes and 135 constraints match |
+| Database tests on 17 | Pass |
+| Database tests on 18 (production's version; CI uses 16) | 168 of 170 pass. Two tests expect Prisma error `P2003`; 18 reports a refused delete under another code. The delete is still refused and no application code reads that code |
+
+### Decision matrix
+
+| Option | Recurring cost | Verdict |
 |---|---|---|
-| **Railway PostgreSQL 18, Singapore** (recommended) | No wake-time limit; same region as the website over a private network; [PostgreSQL 18 template](https://railway.com/deploy/postgresql-18); usage billing ([RAM $10/GB, CPU $20/vCPU, volume $0.15/GB a month](https://docs.railway.com/pricing/plans)), so roughly $2 to $4 a month at this size (estimate) | [Volume backups need the Pro plan](https://docs.railway.com/volumes/backups): on Hobby we must run our own encrypted dump. Singapore volumes and the effect on website sleep need checking first |
-| Neon paid plan | No migration, longer restore window | [Neon quotes about $15 a month as typical](https://neon.com/pricing); bots still cost money |
-| Neon Free with bots blocked | Free, no migration | Still a hard stop at 100%; bots change |
-| Supabase Free | Mumbai and Singapore [regions](https://supabase.com/docs/guides/platform/regions); 500 MB | [Pauses after a quiet week](https://supabase.com/kb/faqs/platform/free-project-pausing); [no automatic backups](https://supabase.com/pricing); PostgreSQL 18 not confirmed, and moving to an older version is unsupported |
-| Aiven Free | [Backups included](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier) | [20 connections](https://aiven.io/docs/products/postgresql/reference/pg-connection-limits), no pooling, powers off when idle; its pages disagree on whether a region can be chosen |
+| **Google Cloud Run**, website | Compute inside the [free tier](https://cloud.google.com/run/pricing). [Data out beyond 1 GB costs $0.12/GB](https://cloud.google.com/vpc/network-pricing), so cents a month, not a guaranteed zero | **Recommended host.** Runs the current image; not yet tested on Google. Needs a billing account with a card |
+| Azure Container Apps, website | The site is awake most of the day, which exceeds the [free grant](https://learn.microsoft.com/en-us/azure/container-apps/billing) | Only with the nonprofit credit |
+| Azure nonprofit credit ($2,000 a year) | Zero while granted; [pay-as-you-go after it is used up](https://learn.microsoft.com/en-us/industry/nonprofit/microsoft-for-nonprofits/claim-activate-nonprofit-azure-grant) | Do not depend on it: Microsoft lists [religious or faith-based organisations in India as ineligible](https://www.microsoft.com/en-us/nonprofits/eligibility) |
+| Railway Free, website | Zero | Rejected: [512 MB limit and no custom domain for container services](https://docs.railway.com/pricing/plans); production memory has peaked above 512 MB |
+| Cloudflare Workers Free, website | Zero | Rejected: [10 ms CPU and 128 MB](https://developers.cloudflare.com/workers/platform/limits/). Pages need more CPU, one password check needs 128 MB alone, and `sharp` does not run there |
+| Oracle Always Free, website | Zero | Rejected: [idle servers may be reclaimed](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm), and we would patch the server ourselves |
+| **Neon Free**, database | Zero | **Recommended database**, once measured use is safely under 100 CU-hours. Same data and version, no migration. [Stops at the limit](https://neon.com/docs/introduction/plans) |
+| Aiven Free, database | Zero | Fallback: no compute-hour cap and backups included, but [20 connections, no region guarantee, no SLA, may power off when idle](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier). Version to confirm |
+| Supabase Free, database | Zero | Rejected: [pauses after a quiet week, no backups](https://supabase.com/pricing) |
+| **Cloudflare R2**, files | Zero under [10 GB](https://developers.cloudflare.com/r2/pricing/) | Recommended; both buckets together are under 200 MB. S3-compatible, so configuration only, to be proven by a copy test |
 
-**Recommendation:** block the automated traffic now, which buys time at no cost, then move to Railway PostgreSQL once a restore has been rehearsed. Nonprofit credits were not verified.
+### Must be solved before a host change
 
-**Migration outline (needs owner approval):** 1) snapshot and dump; 2) create the database, restore, compare row counts, per-table checksums, sequences and `_prisma_migrations`; 3) run the database tests against a separate empty copy; 4) in a quiet hour stop website and worker writes, take a final dump and restore it (minutes at this size), compare again; 5) change `DATABASE_URL`, deploy, check readiness, sign-in and a donation record; 6) keep Neon untouched for 14 days. **Rollback:** restore the old `DATABASE_URL`. After new writes, rolling back loses them unless they are copied back, so decide within the first hour. Keep this separate from the Prisma 7 upgrade.
+1. **Client address.** Sign-in and donation rate limits trust `X-Real-IP` because Railway sanitises it (`src/lib/client-address.ts`). Another host does not. A small Cloudflare Worker in front should set the address and a shared secret, and the app must refuse requests without that secret. This is a security change and needs owner approval.
+2. **Direct address.** The new host's own address must not expose `/admin` outside Cloudflare Access.
+3. **Release step and hourly job.** Migrations (`prisma/railway-predeploy.mjs`) and the notification schedule need new triggers, and `/api/health/version` reads a Railway variable.
+
+### Order of work
+
+1. Neon: block automated traffic, watch a week of measured use, take an encrypted backup, then change to Free. Rollback: change the plan back.
+2. Files: copy to R2, compare checksums, then switch configuration. Keep the Railway buckets for 14 days.
+3. Website: deploy to Cloud Run on a test address with a synthetic database and Razorpay test keys; run acceptance; then ask separately for the DNS change. Keep Railway running for 14 days. Rollback: restore the DNS record.
+4. End the Railway subscription only after all of that.
 
 ## Unused Railway resources (#449)
 
