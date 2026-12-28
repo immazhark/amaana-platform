@@ -10,9 +10,10 @@ Covers quota alerts, backup, outage reconciliation, the provider decision and th
 | Size | under 50 MB | live query |
 | Features used | `plpgsql` only: no other extensions, no triggers; 30 migrations, none unfinished | live query |
 | Website | Railway Hobby, Singapore, one replica, sleeps when idle | Railway status |
-| Free allowance | 100 CU-hours and 5 GB transfer per billing period, 1 GB storage, 6-hour restore window, 1 manual snapshot | [Neon plans](https://neon.com/docs/introduction/plans), [Neon FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
+| Plan | Paid, from settings only a paid plan allows (automatic suspension off, 8 CU ceiling). Confirm the plan name in the console | owner audit, 28 December 2026 |
+| Free allowance, for comparison | 100 CU-hours and 5 GB transfer per billing period, 1 GB storage, 6-hour restore window, 1 manual snapshot | [Neon plans](https://neon.com/docs/introduction/plans), [Neon FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
 
-**Compute is the limit that matters.** Neon bills while the database is awake and sleeps it after 5 idle minutes, so steady automated traffic costs more than visitors do. Current usage figures are kept outside this public repository. Longer page caching was assessed and rejected: the website container sleeps many times a day, which empties its cache, and it would risk showing closed appeals or withdrawn photos.
+**Compute is the cost that matters.** Neon bills while the database is awake. A paid plan does not stop at 100 CU-hours: it bills ([$0.106 per CU-hour on Launch](https://neon.com/docs/introduction/plans)). With automatic suspension off, the 0.25 CU minimum alone is about 182 CU-hours, or $19, a month; suspension after 5 idle minutes and a lower ceiling reduce that. Current usage figures are kept outside this public repository. Longer page caching was assessed and rejected: the website container sleeps many times a day, which empties its cache, and it would risk showing closed appeals or withdrawn photos.
 
 ## Quota alerts
 
@@ -25,11 +26,13 @@ It is **off until two repository secrets exist**: `NEON_API_KEY` and `NEON_PROJE
 1. Neon console, project, Usage: compare the percentage with the days left in the period.
 2. 50% or 70% early in the period: check request logs for a new crawler and block it at Cloudflare.
 3. 85%: decide on a paid plan or the migration below before the period ends.
-4. 95%: upgrade now. At 100% Neon suspends the database until the next period: donations, requests and staff sign-in all stop.
+4. 95% on Free: upgrade now. At 100% Neon suspends the database until the next period: donations, requests and staff sign-in all stop. On a paid plan nothing stops; treat the alert as a cost warning.
+
+**Recommended console settings (owner):** scale to zero on, maximum 2 CU, history window 7 days, a daily backup schedule. Do not set a spending limit that suspends services: Neon emails at 80% and 100% of a limit and [can suspend at it](https://neon.com/docs/introduction/plans).
 
 ## Backup
 
-- **Present:** Neon's 6-hour restore window. Encryption in transit is on.
+- **Present:** Neon's 6-hour restore window, which is the Free default. Paid plans allow up to 7 days and [scheduled backups](https://neon.com/docs/manage/backups); neither carries over by itself. Encryption in transit is on.
 - **To confirm in the console:** a current snapshot. The one recorded in the September drill expired on 18 October 2026.
 - **Before any migration or service removal:** take a Neon snapshot, plus an encrypted `pg_dump --format=custom` with a PostgreSQL 18 client over the direct (non-pooled) address. Keep it outside the repository. It contains donor and beneficiary data.
 - **Restore test:** restore into an empty local PostgreSQL 18, compare row counts, then delete it. A backup that was never restored is not evidence.

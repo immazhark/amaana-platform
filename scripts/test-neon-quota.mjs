@@ -17,6 +17,16 @@ test("each threshold alerts at its boundary and only the highest crossed one is 
   }
 });
 
+test("the alert says whether the plan stops the database or bills for it, and never guesses", () => {
+  const body = type => quotaAlerts({ ...usage(96), owner: { subscription_type: type } }, [])[0].body;
+  assert.match(body("free_v3"), /suspends/);
+  for (const type of ["launch_v3", "scale_v3"]) {
+    assert.match(body(type), /billed/);
+    assert.doesNotMatch(body(type), /suspends/);
+  }
+  assert.match(quotaAlerts(usage(96), [])[0].body, /plan is unknown/i);
+});
+
 test("an alert is raised once per threshold, metric and billing period", () => {
   const [first] = quotaAlerts(usage(72), []);
   assert.deepEqual(quotaAlerts(usage(80), [first.title]), []);

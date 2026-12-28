@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 
-// Neon Free plan, per project and billing period. Neon suspends the database when either runs out.
+// Neon Free plan allowance, per project and billing period. Free suspends the database when either runs out; paid plans
+// bill for use instead, so there the same marks are only an early cost warning.
 const METRICS = [
   { name: "compute", field: "compute_time_seconds", limit: 100 * 3600 },
   { name: "transfer", field: "data_transfer_bytes", limit: 5e9 },
@@ -11,6 +12,10 @@ const THRESHOLDS = [95, 85, 70, 50];
 export function quotaAlerts(project, existingTitles) {
   const period = String(project?.consumption_period_start ?? "").match(/^\d{4}-\d{2}-\d{2}(?=T)/)?.[0];
   if (!period) throw new Error("Unexpected usage response: billing period");
+  const plan = project.owner?.subscription_type;
+  const effect = /^free/i.test(plan) ? "At 100% the provider suspends it and the website cannot take donations or requests."
+    : /^(launch|scale)/i.test(plan) ? "The project is on a paid plan, so the database keeps running and further use is billed."
+    : "The plan is unknown: on Free the provider suspends the database at 100%; on a paid plan further use is billed.";
   return METRICS.flatMap(({ name, field, limit }) => {
     const used = project[field];
     if (!Number.isFinite(used) || used < 0) throw new Error(`Unexpected usage response: ${name}`);
@@ -21,7 +26,7 @@ export function quotaAlerts(project, existingTitles) {
     if (existingTitles.includes(title)) return [];
     return [{
       title,
-      body: `The database has used ${Math.floor(percent)}% of this billing period's ${name} allowance. At 100% the provider suspends it and the website cannot take donations or requests.\n\nWhat to do: docs/DATABASE_OPERATIONS_RUNBOOK.md, "When an alert arrives".`,
+      body: `The database has used ${Math.floor(percent)}% of the Free plan's ${name} allowance for this billing period. ${effect}\n\nWhat to do: docs/DATABASE_OPERATIONS_RUNBOOK.md, "When an alert arrives".`,
     }];
   });
 }
