@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { notificationIssueFilter, notificationIssueWhere, notificationQueueOrder } from "./notification-review-queue";
+import { NOTIFICATION_OVERDUE_MS } from "@/lib/operational-signals";
 
 describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("notification exception queues PostgreSQL", () => {
   beforeAll(() => {
@@ -23,6 +24,9 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("notification exce
     const edge = new Date(now.getTime() - 15 * 60 * 1000);
     const before = new Date(edge.getTime() - 1);
     const earlier = new Date(edge.getTime() - 2);
+    const overdueEdge = new Date(now.getTime() - NOTIFICATION_OVERDUE_MS);
+    const overdueBefore = new Date(overdueEdge.getTime() - 1);
+    const overdueEarlier = new Date(overdueEdge.getTime() - 2);
     const terminal = new Date("9999-01-01T00:00:00.000Z");
     const fixture = (suffix: string, data: Partial<Prisma.NotificationCreateManyInput>): Prisma.NotificationCreateManyInput => ({
       id: prefix + "-" + suffix, channel: "EMAIL", status: "PENDING",
@@ -34,9 +38,9 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("notification exce
         fixture("stuck-a", { status: "PROCESSING", updatedAt: before }),
         fixture("stuck-b", { status: "PROCESSING", updatedAt: before }),
         fixture("stuck-edge", { status: "PROCESSING", updatedAt: edge }),
-        fixture("overdue-pending", { scheduledFor: earlier }),
-        fixture("overdue-failed", { status: "FAILED", scheduledFor: before, attempts: 4 }),
-        fixture("overdue-edge", { scheduledFor: edge }),
+        fixture("overdue-pending", { scheduledFor: overdueEarlier }),
+        fixture("overdue-failed", { status: "FAILED", scheduledFor: overdueBefore, attempts: 4 }),
+        fixture("overdue-edge", { scheduledFor: overdueEdge }),
         fixture("terminal-attempts", { status: "FAILED", scheduledFor: earlier, updatedAt: before, attempts: 5 }),
         fixture("terminal-sentinel", { status: "FAILED", scheduledFor: terminal, updatedAt: edge, attempts: 1 }),
         fixture("other-channel", { channel: "WHATSAPP", status: "FAILED", scheduledFor: earlier, attempts: 5 }),
