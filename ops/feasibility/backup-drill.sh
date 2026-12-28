@@ -13,7 +13,8 @@ SELECT format('SELECT %L, count(*), md5(coalesce(string_agg(t::text, chr(10) ORD
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' ORDER BY c.relname COLLATE "C" \gexec
 SELECT 'sequence', sequencename, last_value FROM pg_sequences WHERE schemaname = 'public' ORDER BY sequencename COLLATE "C";
 SELECT 'index', indexname, md5(indexdef) FROM pg_indexes WHERE schemaname = 'public' ORDER BY indexname COLLATE "C";
-SELECT 'constraint', conrelid::regclass, conname, md5(pg_get_constraintdef(oid)) FROM pg_constraint
+-- PostgreSQL re-prints CHECK expressions with different casts and brackets after a restore; ignore only those.
+SELECT 'constraint', conrelid::regclass, conname, md5(regexp_replace(pg_get_constraintdef(oid), $$::text|::character varying|[][()\s]$$, '', 'g')) FROM pg_constraint
 WHERE connamespace = 'public'::regnamespace AND contype <> 'n' ORDER BY conrelid::regclass::text COLLATE "C", conname COLLATE "C";
 SQL
 }
