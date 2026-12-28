@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-10-07",
+  "updatedAt": "2026-12-28",
   "principle": "The public production runtime remains live and indexable from main while the hardened release candidate is frozen on integration and verified on an exact Railway preview. Automation is necessary but not sufficient: unresolved operator gates are transactional email acceptance, human rendered accessibility/editorial review, a real Railway rollback rehearsal, enforced main protection and formal production promotion. Future-only public-media publication and real-money donation/refund observation are not release blockers when those conditions do not exist.",
   "gates": [
     {
@@ -64,7 +64,7 @@
       "requiredFor": [
         "production"
       ],
-      "evidence": "Reverified through Resend on 2026-10-07. `amaanafoundation.org` moved from failed to `pending` after a provider verification recheck was triggered. DKIM TXT `resend._domainkey`, Return-Path MX `send`, SPF TXT `send`, and CNAME `rsend` all currently report `pending`. Production application email remains disabled. Resolve only after Resend reports the domain verified and one controlled non-beneficiary production delivery/retry/idempotency acceptance succeeds. RELEASE EXCEPTION: Owner-approved 2026-10-09 post-launch deferral. Production queued email remains DISABLED until controlled end-to-end queue, retry and idempotency acceptance; direct Resend test is not sufficient.",
+      "evidence": "Reverified through Resend on 2026-10-07. `amaanafoundation.org` moved from failed to `pending` after a provider verification recheck was triggered. DKIM TXT `resend._domainkey`, Return-Path MX `send`, SPF TXT `send`, and CNAME `rsend` all currently report `pending`. Production application email remains disabled. Resolve only after Resend reports the domain verified and one controlled non-beneficiary production delivery/retry/idempotency acceptance succeeds. RELEASE EXCEPTION: Owner-approved 2026-10-09 post-launch deferral. Production queued email remains DISABLED until controlled end-to-end queue, retry and idempotency acceptance; direct Resend test is not sufficient. REVIEW 2026-12-28: the deferral is over. Delivery has been live since 22 Nov 2026 on the verified domain, 159 messages were accepted by the provider, and one early 403 is parked for manual review. Status unchanged pending an owner decision, because an unresolved gate blocks every pull request to main.",
       "notApplicableReason": "Owner-approved 2026-10-09 post-launch deferral. Production queued email remains DISABLED until controlled end-to-end queue, retry and idempotency acceptance; direct Resend test is not sufficient."
     },
     {
@@ -94,7 +94,7 @@
       "requiredFor": [
         "production"
       ],
-      "evidence": "The current launch review register reports `inventorySummary.totalAssets=0`, `totalImages=0` and no retained public programme media in `public/media`; the earlier read-only database audit also found no public or privacy-approved MediaAsset rows. No new MediaAsset/public-bucket programme imagery is being introduced by the frozen release candidate. Future owner-supplied or curated programme media remains fail-closed behind the human privacy/consent/provenance workflow and must be reviewed before publication.",
+      "evidence": "The current launch review register reports `inventorySummary.totalAssets=0`, `totalImages=0` and no retained public programme media in `public/media`; the earlier read-only database audit also found no public or privacy-approved MediaAsset rows. No new MediaAsset/public-bucket programme imagery is being introduced by the frozen release candidate. Future owner-supplied or curated programme media remains fail-closed behind the human privacy/consent/provenance workflow and must be reviewed before publication. REVIEW 2026-12-28: the reason no longer holds. Programme media is now public; the historical 154-image batch rests on the owner decision of 2 Dec 2026 and issue #785 stays open. Status unchanged pending an owner decision, because an unresolved gate blocks every pull request to main.",
       "notApplicableReason": "No new unreviewed public programme media is part of this release. The gate becomes applicable again when future curated or owner-supplied media is selected for publication."
     },
     {
@@ -134,7 +134,7 @@
       "requiredFor": [
         "production"
       ],
-      "evidence": "Production Razorpay Live configuration and signed webhook boundaries are already verified, but no legitimate public appeal is currently open. A real-money transaction was intentionally not manufactured merely to satisfy release bookkeeping. The first legitimate published appeal must receive an operational observation covering order creation, checkout, capture, signed webhook processing and reconciliation.",
+      "evidence": "Production Razorpay Live configuration and signed webhook boundaries are already verified, but no legitimate public appeal is currently open. A real-money transaction was intentionally not manufactured merely to satisfy release bookkeeping. The first legitimate published appeal must receive an operational observation covering order creation, checkout, capture, signed webhook processing and reconciliation. REVIEW 2026-12-28: the reason no longer holds. Live online donations have been captured, matched to signed webhooks and given receipt numbers; matching to the Razorpay and bank statements is not done. Status unchanged pending an owner decision, because an unresolved gate blocks every pull request to main.",
       "notApplicableReason": "There is no legitimate live appeal to fund in this release window; creating a dummy appeal or unnecessary real-money charge would be inappropriate. This operational gate reactivates with the first legitimate published appeal."
     },
     {
@@ -144,7 +144,7 @@
       "requiredFor": [
         "production"
       ],
-      "evidence": "Provider-backed Razorpay Test Mode acceptance has already demonstrated capture, signed webhook delivery, browser confirmation, acknowledgement creation, exact appeal accounting and full refund reconciliation, including the previously recorded INR 110 refund path. The current release has no legitimate live captured donation on which a production refund/receipt observation can be performed. Live refund/receipt/email behavior remains an operational observation for the first legitimate live donation rather than a reason to fabricate a transaction.",
+      "evidence": "Provider-backed Razorpay Test Mode acceptance has already demonstrated capture, signed webhook delivery, browser confirmation, acknowledgement creation, exact appeal accounting and full refund reconciliation, including the previously recorded INR 110 refund path. The current release has no legitimate live captured donation on which a production refund/receipt observation can be performed. Live refund/receipt/email behavior remains an operational observation for the first legitimate live donation rather than a reason to fabricate a transaction. REVIEW 2026-12-28: the reason no longer holds. Live donations and refunds are recorded; the refund has not been matched to the provider statement. Status unchanged pending an owner decision, because an unresolved gate blocks every pull request to main.",
       "notApplicableReason": "No legitimate live captured donation exists to refund during this release. Test-mode refund/receipt behavior is already provider-verified; live operational observation becomes applicable after the first legitimate live donation."
     },
     {
@@ -155,7 +155,7 @@
         "rehearsal",
         "production"
       ],
-      "evidence": "On 2026-09-18 a manual Neon snapshot `amaana-pre-rehearsal-2026-09-18` (snapshot id `snap-blue-unit-b3rt8psa`) was created from the Amaana staging database branch before rollback rehearsal work. A restore drill was executed from that snapshot. After the restore, read-only comparison against the preserved original branch showed identical row counts, latest update timestamps, and content hashes for Appeal, Donation, AssistanceRequest, MediaAsset, User, and Prisma migration history. The snapshot is retained through 2026-10-18. No credentials or database URLs are recorded here.",
+      "evidence": "On 2026-09-18 a manual Neon snapshot `amaana-pre-rehearsal-2026-09-18` (snapshot id `snap-blue-unit-b3rt8psa`) was created from the Amaana staging database branch before rollback rehearsal work. A restore drill was executed from that snapshot. After the restore, read-only comparison against the preserved original branch showed identical row counts, latest update timestamps, and content hashes for Appeal, Donation, AssistanceRequest, MediaAsset, User, and Prisma migration history. The snapshot is retained through 2026-10-18. No credentials or database URLs are recorded here. REVIEW 2026-12-28: this evidence has aged. The snapshot expired on 18 Oct 2026 and no later restore has been rehearsed, so it does not prove recovery of current data. Status unchanged pending an owner decision, because an unresolved gate blocks every pull request to main.",
       "verifiedAt": "2026-09-18"
     },
     {
