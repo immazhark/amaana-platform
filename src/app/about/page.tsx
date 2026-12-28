@@ -4,6 +4,7 @@ import { CanonicalArticle } from "@/components/canonical-article";
 import { PublicMedia } from "@/components/public-media";
 import { getAboutOriginMedia } from "@/lib/about-media";
 import { aboutCopy } from "@/lib/organization-copy";
+import { logServerError } from "@/lib/server-log";
 import { getPublishedTrustees } from "@/lib/team-data";
 
 export const metadata = {
@@ -26,7 +27,13 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
-  const [originMedia, trustees] = await Promise.all([getAboutOriginMedia(), getPublishedTrustees()]);
+  const [originMedia, trustees] = await Promise.all([
+    getAboutOriginMedia(),
+    getPublishedTrustees().catch(() => {
+      logServerError("about.trustees_read_unavailable");
+      return [];
+    }),
+  ]);
 
   return (
     <CanonicalArticle
