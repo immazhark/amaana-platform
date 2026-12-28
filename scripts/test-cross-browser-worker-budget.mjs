@@ -36,3 +36,15 @@ test("full-route cross-browser assertions and the 35-minute job budget remain un
   assert.match(workflow, /timeout-minutes: \$\{\{ needs\.plan\.outputs\.mode == 'full' && 35 \|\| 20 \}\}/);
   assert.match(workflow, /npx playwright test --config=playwright\.cross-browser\.config\.mjs/);
 });
+
+// One 35-minute runner took 28-32 minutes and then timed out on main (run 51690702166), so full acceptance is split.
+test("full browser acceptance is split across runners without dropping or masking a shard", () => {
+  const job = workflow.match(/^  browser:\r?\n([\s\S]*?)(?=^  verify:)/m)?.[1] ?? "";
+  assert.match(job, /shard: \$\{\{ fromJSON\(needs\.plan\.outputs\.mode == 'full' && '\[1,2,3\]' \|\| '\[1\]'\) \}\}/);
+  assert.match(job, /fail-fast: false/);
+  assert.match(job, /SHARD: \$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\}/);
+  assert.equal(job.match(/npx playwright test --config=playwright\.config\.mjs --shard="\$SHARD"/g)?.length, 2);
+  assert.match(job, /if: needs\.plan\.outputs\.crossBrowser == 'true' && matrix\.shard == 1/);
+  assert.equal(job.match(/^ {10}name: .*\$\{\{ github\.sha \}\}-\$\{\{ matrix\.shard \}\}\r?$/gm)?.length, 3);
+  assert.doesNotMatch(job, /continue-on-error/);
+});

@@ -422,6 +422,11 @@ jobs:
   browser:
     needs: [plan, fast]
     if: needs.plan.outputs.browser == 'true' && github.event.action != 'ready_for_review'
+    # Full acceptance is split by spec file; each shard has its own build and database.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.mode == 'full' && '[1,2,3]' || '[1]') }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
@@ -516,6 +521,7 @@ jobs:
         if: needs.plan.outputs.browser == 'true'
         shell: bash
         env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
           CI_BROWSER_TESTS: ${{ needs.plan.outputs.tests }}
           AMAANA_APP_WORKSPACE: ${{ github.workspace }}
           AMAANA_FULL_VISUAL_REVIEW: ${{ needs.plan.outputs.visual }}
@@ -524,13 +530,13 @@ jobs:
           cd "$GITHUB_WORKSPACE/amaana-browser-acceptance"
           if [ -n "$CI_BROWSER_TESTS" ]; then
             read -r -a SELECTED_TESTS <<< "$CI_BROWSER_TESTS"
-            npx playwright test --config=playwright.config.mjs "${SELECTED_TESTS[@]}"
+            npx playwright test --config=playwright.config.mjs --shard="$SHARD" "${SELECTED_TESTS[@]}"
           else
-            npx playwright test --config=playwright.config.mjs
+            npx playwright test --config=playwright.config.mjs --shard="$SHARD"
           fi
 
       - name: Run Firefox and WebKit public-surface smoke
-        if: needs.plan.outputs.crossBrowser == 'true'
+        if: needs.plan.outputs.crossBrowser == 'true' && matrix.shard == 1
         shell: bash
         env:
           AMAANA_APP_WORKSPACE: ${{ github.workspace }}
@@ -543,7 +549,7 @@ jobs:
         if: always() && needs.plan.outputs.browser == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: launch-review-screenshots-${{ github.sha }}
+          name: launch-review-screenshots-${{ github.sha }}-${{ matrix.shard }}
           path: |
             amaana-browser-acceptance/launch-review
             amaana-browser-acceptance/test-results
@@ -556,7 +562,7 @@ jobs:
         if: always() && needs.plan.outputs.browser == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: site-audit-mobile-${{ github.sha }}
+          name: site-audit-mobile-${{ github.sha }}-${{ matrix.shard }}
           path: amaana-browser-acceptance/site-audit/mobile
           if-no-files-found: ignore
           retention-days: 7
@@ -564,7 +570,7 @@ jobs:
         if: always() && needs.plan.outputs.browser == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: site-audit-desktop-${{ github.sha }}
+          name: site-audit-desktop-${{ github.sha }}-${{ matrix.shard }}
           path: amaana-browser-acceptance/site-audit/desktop
           if-no-files-found: ignore
           retention-days: 7
