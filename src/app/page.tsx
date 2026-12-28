@@ -16,7 +16,8 @@ import { ScrollCarousel } from "@/components/scroll-carousel";
 import { programmeCategories, programmes } from '@/lib/master-copy';
 import { ConfiguredHomeSlide } from "@/components/home-story-slide";
 import { getHomeCarouselConfig, getHomeCarouselImages } from "@/lib/home-carousel-data";
-import { collectCarouselImageRequests, composeHomeSlides, defaultHomeSlides } from "@/lib/home-carousel";
+import { collectCarouselImageRequests, composeHomeSlides, defaultHomeConfig, defaultHomeSlides } from "@/lib/home-carousel";
+import { logServerError } from "@/lib/server-log";
 import { HomeHighlights } from "@/components/home-highlights";
 import { programmeCategoryPath } from '@/lib/programme-category-routing';
 import { selectIdentityPublicImage } from '@/lib/public-media';
@@ -45,13 +46,26 @@ export const metadata: Metadata = {
   },
 };
 
+/** A failed read is logged by source only and must not take the whole homepage down. */
+function unavailable<T>(source: "appeals" | "carousel-config" | "carousel-images", fallback: T) {
+  return () => {
+    logServerError("homepage.read_unavailable", { source });
+    return fallback;
+  };
+}
+
 export default async function HomePage() {
-  const [liveAppeals, discovery, { config }] = await Promise.all([getHomepageAppeals(20), getHomepageDiscoveryData(), getHomeCarouselConfig()]);
+  const [appealsRead, discovery, config] = await Promise.all([
+    getHomepageAppeals(20).catch(unavailable("appeals", null)),
+    getHomepageDiscoveryData(),
+    getHomeCarouselConfig().then(stored => stored.config).catch(unavailable("carousel-config", defaultHomeConfig)),
+  ]);
+  const liveAppeals = appealsRead ?? [];
   const appeals = liveAppeals.slice(0, 3);
   const { images, coverByUrl } = await getHomeCarouselImages(
     collectCarouselImageRequests(config, new Set(liveAppeals.map(appeal => appeal.slug))),
     liveAppeals.map(appeal => appeal.coverImageUrl),
-  );
+  ).catch(unavailable("carousel-images", { images: new Map(), coverByUrl: new Map() }));
   const appealImages = liveAppeals.map(appeal =>
     appeal.coverImageUrl ? coverByUrl.get(appeal.coverImageUrl) ?? null : null,
   );
@@ -153,8 +167,17 @@ export default async function HomePage() {
           ) : (
             <div className="v3-empty">
               <div>
-                <h3>No Public Appeal Is Open Right Now</h3>
-                <p>That does not mean the work has stopped. You can explore completed cases or ask about Amaana’s recurring initiatives. New urgent appeals will appear here after verification.</p>
+                {appealsRead ? (
+                  <>
+                    <h3>No Public Appeal Is Open Right Now</h3>
+                    <p>That does not mean the work has stopped. You can explore completed cases or ask about Amaana’s recurring initiatives. New urgent appeals will appear here after verification.</p>
+                  </>
+                ) : (
+                  <>
+                    <h3>We Could Not Load Current Appeals</h3>
+                    <p>This is a temporary problem on our side and says nothing about whether an appeal is open. Please try again in a few minutes, or contact Amaana.</p>
+                  </>
+                )}
               </div>
               <div className="v3-actions">
                 <Link className="v3-btn" href="/our-work">Explore our work</Link>
