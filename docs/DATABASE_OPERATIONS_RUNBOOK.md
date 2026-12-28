@@ -10,10 +10,10 @@ Covers quota alerts, backup, outage reconciliation, the provider decision and th
 | Size | under 50 MB | live query |
 | Features used | `plpgsql` only: no other extensions, no triggers; 30 migrations, none unfinished | live query |
 | Website | Railway Hobby, Singapore, one replica, sleeps when idle | Railway status |
-| Plan | Paid, from settings only a paid plan allows (automatic suspension off, 8 CU ceiling). Confirm the plan name in the console | owner audit, 28 December 2026 |
+| Plan | Launch (paid, usage billed). Compute 0.25 to 8 CU, 6-hour history. The database does suspend when idle: the monitoring chart shows inactive periods | Neon console, 28 December 2026 |
 | Free allowance, for comparison | 100 CU-hours and 5 GB transfer per billing period, 1 GB storage, 6-hour restore window, 1 manual snapshot | [Neon plans](https://neon.com/docs/introduction/plans), [Neon FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
 
-**Compute is the cost that matters.** Neon bills while the database is awake. A paid plan does not stop at 100 CU-hours: it bills ([$0.106 per CU-hour on Launch](https://neon.com/docs/introduction/plans)). With automatic suspension off, the 0.25 CU minimum alone is about 182 CU-hours, or $19, a month; suspension after 5 idle minutes and a lower ceiling reduce that. Current usage figures are kept outside this public repository. Longer page caching was assessed and rejected: the website container sleeps many times a day, which empties its cache, and it would risk showing closed appeals or withdrawn photos.
+**Compute is the cost that matters.** Neon bills while the database is awake. A paid plan does not stop at 100 CU-hours: it bills ([$0.106 per CU-hour on Launch](https://neon.com/docs/introduction/plans)). It suspends after about 5 idle minutes, so steady automated traffic costs more than visitors do. Never idle, the 0.25 CU minimum would be about 182 CU-hours, or $19, a month; a runaway load at the 8 CU ceiling would cost far more, so lower the ceiling. Current usage figures are kept outside this public repository. Longer page caching was assessed and rejected: the website container sleeps many times a day, which empties its cache, and it would risk showing closed appeals or withdrawn photos.
 
 ## Quota alerts
 
@@ -28,7 +28,7 @@ It is **off until two repository secrets exist**: `NEON_API_KEY` and `NEON_PROJE
 3. 85%: decide on a paid plan or the migration below before the period ends.
 4. 95% on Free: upgrade now. At 100% Neon suspends the database until the next period: donations, requests and staff sign-in all stop. On a paid plan nothing stops; treat the alert as a cost warning.
 
-**Recommended console settings (owner):** scale to zero on, maximum 2 CU, history window 7 days, a daily backup schedule. Do not set a spending limit that suspends services: Neon emails at 80% and 100% of a limit and [can suspend at it](https://neon.com/docs/introduction/plans).
+**Recommended console settings (owner):** keep scale to zero on, maximum 2 CU, history window 7 days, a daily backup schedule. Do not set a spending limit that suspends services: Neon emails at 80% and 100% of a limit and [can suspend at it](https://neon.com/docs/introduction/plans).
 
 ## Backup
 
@@ -89,4 +89,4 @@ The database steps were run on 28 December 2026 and showed only known pre-launch
 | Bucket `amaana-assistance-staging` | In use despite its name | **Keep** |
 | Bucket `amaana-public-media` | In use | Keep |
 
-Retirement, after owner approval: 1) take the backup above; 2) remove the preview service's variables without deploying; 3) remove the service and the empty bucket from `.railway/railway.ts` and its parity test in a PR; 4) run `railway config plan` and continue only if it lists exactly those two deletions; 5) apply, then check public version, readiness and one worker run. **Rollback:** revert the PR and apply. The service is rebuilt from commit `974e925f`, but its variables are not restored and must not be copied from production again.
+Retirement, after owner approval: 1) take the backup above; 2) `DATABASE_URL` was removed from the preview service without a deploy on 28 December 2026 (owner approved); its other variables remain, so still do not redeploy it; 3) remove the service and the empty bucket from `.railway/railway.ts` and its parity test in a PR; 4) run `railway config plan` and continue only if it lists exactly those two deletions; 5) apply, then check public version, readiness and one worker run. **Rollback:** revert the PR and apply. The service is rebuilt from commit `974e925f`, but its variables are not restored and must not be copied from production again.
