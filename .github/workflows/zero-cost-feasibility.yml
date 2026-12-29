@@ -141,4 +141,6 @@ jobs:
           measure railway-free-1cpu-512mb 3001 1 512m
           measure cloudrun-1cpu-1gb 3002 1 1g
           measure container-apps-half-cpu-1gb 3003 0.5 1g
+          # Card-free candidate, reported only: too slow to be a release gate.
+          ( measure render-free-tenth-cpu-512mb 3004 0.1 512m ) || true
           exit $FAIL
