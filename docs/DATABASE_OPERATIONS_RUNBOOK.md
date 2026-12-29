@@ -10,16 +10,16 @@ Covers quota alerts, backup, outage reconciliation, the provider decision and th
 | Size | under 50 MB | live query |
 | Features used | `plpgsql` only: no other extensions, no triggers; 30 migrations, none unfinished | live query |
 | Website | Railway Hobby, Singapore, one replica, sleeps when idle | Railway status |
-| Plan | Launch (paid, usage billed). Compute 0.25 to 8 CU, 6-hour history. The database does suspend when idle: the monitoring chart shows inactive periods | Neon console, 28 December 2026 |
+| Plan | Launch (paid, usage billed). Compute 0.25 to 2 CU, seven-day history, suspends after five idle minutes | Neon console, reported by the owner, 30 December 2026 |
 | Free allowance, for comparison | 100 CU-hours and 5 GB transfer per billing period, 1 GB storage, 6-hour restore window, 1 manual snapshot | [Neon plans](https://neon.com/docs/introduction/plans), [Neon FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
 
-**Compute is the cost that matters.** Neon bills while the database is awake. A paid plan does not stop at 100 CU-hours: it bills ([$0.106 per CU-hour on Launch](https://neon.com/docs/introduction/plans)). It suspends after about 5 idle minutes, so steady automated traffic costs more than visitors do. Never idle, the 0.25 CU minimum would be about 182 CU-hours, or $19, a month; a runaway load at the 8 CU ceiling would cost far more, so lower the ceiling. Current usage figures are kept outside this public repository. Longer page caching was assessed and rejected: the website container sleeps many times a day, which empties its cache, and it would risk showing closed appeals or withdrawn photos.
+**Compute is the cost that matters.** Neon bills while the database is awake. A paid plan does not stop at 100 CU-hours: it bills ([$0.106 per CU-hour on Launch](https://neon.com/docs/introduction/plans)). It suspends after about 5 idle minutes, so steady automated traffic costs more than visitors do. Never idle, the 0.25 CU minimum would be about 182 CU-hours, or $19, a month and the 2 CU ceiling limits a runaway load. Current usage figures are kept outside this public repository. Longer page caching was assessed and rejected: the website container sleeps many times a day, which empties its cache, and it would risk showing closed appeals or withdrawn photos.
 
 ## Quota alerts
 
 `.github/workflows/database-quota.yml` runs every six hours, reads usage from the Neon API (it does not connect to the database) and opens one GitHub issue per metric, threshold (50, 70, 85, 95%) and billing period. The repository is public, so issues contain only a percentage.
 
-It is **off until two repository secrets exist**: `NEON_API_KEY` and `NEON_PROJECT_ID`. Until then each run logs a warning. GitHub also pauses scheduled workflows after 60 days without repository activity.
+It is **off until two repository secrets exist**: `NEON_API_KEY` and `NEON_PROJECT_ID`. Neither existed on 30 December 2026. Until then each run logs a warning. Neon's own $5 spending alert is set (reported by the owner): it sends an email and does not cap the bill. GitHub also pauses scheduled workflows after 60 days without repository activity.
 
 ### When an alert arrives
 
@@ -28,12 +28,13 @@ It is **off until two repository secrets exist**: `NEON_API_KEY` and `NEON_PROJE
 3. 85%: decide on a paid plan or the migration below before the period ends.
 4. 95% on Free: upgrade now. At 100% Neon suspends the database until the next period: donations, requests and staff sign-in all stop. On a paid plan nothing stops; treat the alert as a cost warning.
 
-**Recommended console settings (owner):** keep scale to zero on, maximum 2 CU, history window 7 days, a daily backup schedule. Do not set a spending limit that suspends services: Neon emails at 80% and 100% of a limit and [can suspend at it](https://neon.com/docs/introduction/plans).
+**Console settings, done by the owner:** scale to zero on, maximum 2 CU, seven-day history, daily backup schedule, $5 email alert. Do not set a spending limit that suspends services: Neon [can suspend at it](https://neon.com/docs/introduction/plans).
 
 ## Backup
 
-- **Present:** Neon's 6-hour restore window, which is the Free default. Paid plans allow up to 7 days and [scheduled backups](https://neon.com/docs/manage/backups); neither carries over by itself. Encryption in transit is on.
-- **To confirm in the console:** a current snapshot. The one recorded in the September drill expired on 18 October 2026.
+- **Present (reported by the owner, 30 December 2026):** a manual Neon snapshot, a daily backup schedule and seven days of history. A snapshot was restored separately in 1.15 seconds, and all seven tables checked matched (445 records).
+- **Limits of that evidence:** seven tables were checked, not all 43. Every copy is inside Neon, so none survives losing the Neon account. The schedule and seven-day history [end on the Free plan](https://neon.com/docs/introduction/plans), which keeps six hours and one manual snapshot.
+- **Still missing:** an encrypted copy outside Neon. `ops/feasibility/backup-drill.sh` makes one, restores it and compares every table; it has run on synthetic data only.
 - **Before any migration or service removal:** take a Neon snapshot, plus an encrypted `pg_dump --format=custom` with a PostgreSQL 18 client over the direct (non-pooled) address. Keep it outside the repository. It contains donor and beneficiary data.
 - **Restore test:** restore into an empty local PostgreSQL 18, compare row counts, then delete it. A backup that was never restored is not evidence.
 
@@ -68,46 +69,72 @@ The database steps were run on 28 December 2026 and showed only known pre-launch
 
 ## Zero-cost programme (owner directive, 28 December 2026)
 
-Goal: no recurring hosting or database charge. Nothing in production has changed. Tests ran on GitHub runners with synthetic data only (branch `ops/zero-cost-feasibility-20261228`, `ops/feasibility/`).
+Goal: no recurring hosting or database charge, and no plan that can bill unexpectedly. Nothing in production has changed. Tests run on GitHub runners with synthetic data only (`.github/workflows/zero-cost-feasibility.yml`, `ops/feasibility/`).
 
-### Test results
+### Test results (30 December 2026)
 
 | Test | Result |
 |---|---|
-| Unchanged production image, 1 CPU and 512 MB | No errors or out-of-memory stops in 215 requests at concurrency 10; peak 359 MB; ready in 0.9 s |
-| Same image, 1 CPU and 1 GB | Peak 374 MB, no errors |
-| CPU per page, warm | 14 to 39 ms |
-| Encrypted dump and restore, PostgreSQL 18 to 18 and 18 to 17 | All 43 tables, 152 indexes and 135 constraints match |
-| Database tests on 17 | Pass |
-| Database tests on 18 (production's version; CI uses 16) | 168 of 170 pass. Two tests expect Prisma error `P2003`; 18 reports a refused delete under another code. The delete is still refused and no application code reads that code |
+| Database tests on PostgreSQL 17 and 18 | 170 of 170 pass on both |
+| Refused deletes | 17 reports `23503` (Prisma `P2003`); 18, which production runs, reports `23001`. Both mean the named foreign key blocked the delete. The tests require one of those codes, the constraint name and unchanged protected rows |
+| Encrypted dump and restore, 18 to 18 and 18 to 17 | All 43 tables, 152 indexes and 135 constraints match |
+| Production image, 1 CPU and 512 MB | No errors or out-of-memory stops in 215 requests at concurrency 10; peak 359 MB; ready in 0.7 s |
+| 0.1 CPU and 512 MB (Render Free size) | No errors, but slowest pages took 47 s in the same burst |
+| At most 14 database connections, pool of 5 (Aiven Free size) | Pending: read the `aiven-free-14-connections` job of the feasibility run on commit `225ee995` |
+| Database 220 ms away (host in the United States, database in Singapore) | Pending: read the `distant-database-220ms` job of the same run |
 
-### Decision matrix
+### What wakes the database
 
-| Option | Recurring cost | Verdict |
-|---|---|---|
-| **Google Cloud Run**, website | Compute inside the [free tier](https://cloud.google.com/run/pricing). [Data out beyond 1 GB costs $0.12/GB](https://cloud.google.com/vpc/network-pricing), so cents a month, not a guaranteed zero | **Recommended host.** Runs the current image; not yet tested on Google. Needs a billing account with a card |
-| Azure Container Apps, website | The site is awake most of the day, which exceeds the [free grant](https://learn.microsoft.com/en-us/azure/container-apps/billing) | Only with the nonprofit credit |
-| Azure nonprofit credit ($2,000 a year) | Zero while granted; [pay-as-you-go after it is used up](https://learn.microsoft.com/en-us/industry/nonprofit/microsoft-for-nonprofits/claim-activate-nonprofit-azure-grant) | Do not depend on it: Microsoft lists [religious or faith-based organisations in India as ineligible](https://www.microsoft.com/en-us/nonprofits/eligibility) |
-| Railway Free, website | Zero | Rejected: [512 MB limit and no custom domain for container services](https://docs.railway.com/pricing/plans); production memory has peaked above 512 MB |
-| Cloudflare Workers Free, website | Zero | Rejected: [10 ms CPU and 128 MB](https://developers.cloudflare.com/workers/platform/limits/). Pages need more CPU, one password check needs 128 MB alone, and `sharp` does not run there |
-| Oracle Always Free, website | Zero | Rejected: [idle servers may be reclaimed](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm), and we would patch the server ourselves |
-| **Neon Free**, database | Zero | **Recommended database**, once measured use is safely under 100 CU-hours. Same data and version, no migration. [Stops at the limit](https://neon.com/docs/introduction/plans) |
-| Aiven Free, database | Zero | Fallback: no compute-hour cap and backups included, but [20 connections, no region guarantee, no SLA, may power off when idle](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier). Version to confirm |
-| Supabase Free, database | Zero | Rejected: [pauses after a quiet week, no backups](https://supabase.com/pricing) |
-| **Cloudflare R2**, files | Zero under [10 GB](https://developers.cloudflare.com/r2/pricing/) | Recommended; both buckets together are under 200 MB. S3-compatible, so configuration only, to be proven by a copy test |
+From 32 hours of Railway request logs, 28 to 29 December. This models awake time; it is not Neon's meter. Figures were reported to the owner directly.
 
-### Must be solved before a host change
+- Nearly every public page reads the database on each request, so every page view restarts the five-minute idle timer.
+- **Meta's AI indexer** made about 60% of all requests, fetching the same ten pages some 130 times each.
+- **One automated client** (fixed Chrome 124) fetches `/` and `/about` about every 30 minutes, all day.
+- The hourly notification and retention job is the next steady cause. It stays.
+- Not significant: analytics writes (only sent with a page view, when the database is already awake), health checks (six requests), browser polling (none seen).
+- Without that client and every self-identified crawler, modelled awake time roughly halves. Blocking only the first two saves less; that figure is not confirmed. Do not block `facebookexternalhit`: it draws the preview when someone shares an appeal.
 
-1. **Client address.** Sign-in and donation rate limits trust `X-Real-IP` because Railway sanitises it (`src/lib/client-address.ts`). Another host does not. A small Cloudflare Worker in front should set the address and a shared secret, and the app must refuse requests without that secret. This is a security change and needs owner approval.
-2. **Direct address.** The new host's own address must not expose `/admin` outside Cloudflare Access.
-3. **Release step and hourly job.** Migrations (`prisma/railway-predeploy.mjs`) and the notification schedule need new triggers, and `/api/health/version` reads a Railway variable.
+### Decision matrix: database
+
+| Option | Card | Can it bill? | Verdict |
+|---|---|---|---|
+| **Neon Free** | No | No: [stops at 100 CU-hours](https://neon.com/docs/introduction/plans) | **First choice, not yet safe.** Modelled use is above the allowance now. With that client and all self-identified crawlers blocked it fits, with room for about 10 days of round-the-clock campaign traffic; a busy Ramadan month would not fit |
+| **Aiven Free** | No | No | **Fallback.** [No hour limit; daily backup, one kept](https://aiven.io/docs/platform/concepts/free-plan). But [20 connections, no pooling, no SLA](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier), Aiven chooses the region and may change it, and may power off an idle service after notice. Set `connection_limit=5`. Version and latency need an account to check |
+| Railway Free PostgreSQL | No | No: stops when the $5 runs out | Alternative if the website also moves there: [0.5 GB volume](https://docs.railway.com/pricing/free-plan), beside the website, no hour limit. Shares the website's $5 and needs our own backups. Not tested |
+| Supabase Free | No | No | Rejected: [pauses after a quiet week, no backups](https://supabase.com/pricing) |
+| Render Free PostgreSQL | No | No | Rejected: [expires after 30 days, no backups](https://render.com/docs/free) |
+
+### Decision matrix: website
+
+| Option | Card | Can it bill? | Verdict |
+|---|---|---|---|
+| **Railway Free** | No | No: [$5 of usage included each month, then it stops](https://docs.railway.com/pricing/free-plan) | **Leading candidate.** Current usage is about a third of the $5; today's bill is the $5 Hobby subscription. Obstacles below. Replaces the earlier rejection |
+| Google Cloud Run | Yes | **Yes** | Rejected as the first choice. Compute, one [scheduled job](https://cloud.google.com/scheduler/pricing) and a 303 MB image fit the free allowances, but [data out costs about $0.12/GB after 1 GB](https://cloud.google.com/vpc/network-pricing): roughly $0.25 to $1.25 a month at recent traffic, more in a campaign, with no hard cap |
+| Render Free | No | Only if a card is added | Rejected: [not for production](https://render.com/docs/free), about a minute to wake, 5 GB of traffic, and the slow burst above |
+| Netlify Free | Not confirmed | No: [sites pause when credits run out](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/) | Rejected: 300 credits, with 15 used per production release and 20 per GB of traffic |
+| Vercel Hobby | No | No | Rejected: [non-commercial personal use only](https://vercel.com/docs/limits/fair-use-guidelines) |
+| Cloudflare Workers Free | No | No | Rejected for the app: [10 ms CPU, 128 MB](https://developers.cloudflare.com/workers/platform/limits/). Suitable as the small front described below |
+| Azure Container Apps, Azure nonprofit credit | Yes | Yes | Rejected: the site exceeds the [free grant](https://learn.microsoft.com/en-us/azure/container-apps/billing), and Microsoft lists [religious organisations in India as ineligible](https://www.microsoft.com/en-us/nonprofits/eligibility) for the credit |
+| Oracle Always Free | Yes | Yes | Rejected: [idle servers may be reclaimed](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm), and we would patch the server |
+
+### Must be solved before Railway Free
+
+1. **Memory.** The limit is 512 MB. Hourly readings are normally near 100 MB, but peaked at 749 MB in the last week and 2.5 GB in the last month, with 8 GB allowed. The synthetic burst stayed at 359 MB; large photo uploads were not tested.
+2. **Region.** Railway chooses it. If it is not Singapore, pages slow down (measurement pending above), unless the database moves beside the website.
+3. **Domain.** Free container services cannot use `amaanafoundation.org`. A free Cloudflare Worker would forward requests (100,000 a day). The app currently redirects its Railway address to the public domain, so this would loop without a change.
+4. **Client address.** Sign-in and donation limits trust `X-Real-IP` from Railway (`src/lib/client-address.ts`). The Worker must pass the visitor's address with a shared secret, and the app must refuse requests without it. This is a security change and needs owner approval.
+5. **Files.** Free includes one bucket; the app requires separate private and public ones. The second needs another free store, such as [Cloudflare R2](https://developers.cloudflare.com/r2/get-started/) (free under 10 GB, but has a checkout step) or Neon object storage (5 GB on Free).
+6. **Hourly job.** Free has no cron. A Worker cron trigger can call the same guarded endpoint.
+7. **Running out.** At $5 the website stops until the next cycle. A long campaign could approach that, so usage needs an alert.
 
 ### Order of work
 
-1. Neon: block automated traffic, watch a week of measured use, take an encrypted backup, then change to Free. Rollback: change the plan back.
-2. Files: copy to R2, compare checksums, then switch configuration. Keep the Railway buckets for 14 days.
-3. Website: deploy to Cloud Run on a test address with a synthetic database and Razorpay test keys; run acceptance; then ask separately for the DNS change. Keep Railway running for 14 days. Rollback: restore the DNS record.
-4. End the Railway subscription only after all of that.
+1. Owner blocks the two clients in Cloudflare. Watch Neon's own meter for a week.
+2. Make the encrypted copy outside Neon and restore it.
+3. Neon to Free only if a week's use projects to 70 CU-hours a month or less. Rollback: change the plan back.
+4. Test Railway Free in a separate workspace with a synthetic database and Razorpay test keys: region, memory, uploads, wake time.
+5. If it passes, build the Worker and the client-address change, run acceptance, then ask separately for the DNS change. Keep the current service for 14 days. Rollback: restore the DNS record.
+6. End the Hobby subscription only after all of that.
 
 ## Unused Railway resources (#449)
 
