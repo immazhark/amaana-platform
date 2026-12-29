@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from './client.mjs';
 import { randomBytes, scrypt as nodeScrypt } from "node:crypto";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const SCRYPT = { N: 131072, r: 8, p: 1, keyLength: 64, maxmem: 256 * 1024 * 1024 };
 
 function derivePassword(password, salt) {

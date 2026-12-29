@@ -3,7 +3,7 @@ import { defaultHomeConfig } from '@/lib/home-carousel';
 const m = vi.hoisted(()=>({permission:vi.fn(),publish:vi.fn(),find:vi.fn(),update:vi.fn(),create:vi.fn(),audit:vi.fn(),media:vi.fn(),review:vi.fn(),appeal:vi.fn()}));
 vi.mock('@/lib/auth',()=>({requirePermission:m.permission,hasPermission:m.publish}));
 vi.mock('@/lib/prisma',()=>({prisma:{}}));
-vi.mock('@/lib/prisma-transaction',()=>({withSerializableTransactionRetry:(cb:(tx:unknown)=>unknown)=>cb({homeCarousel:{findUnique:m.find,updateMany:m.update,create:m.create},auditEvent:{create:m.audit,findFirst:m.review},mediaAsset:{findUnique:m.media},appeal:{findUnique:m.appeal}})}));
+vi.mock('@/lib/prisma-transaction',async importOriginal=>({isPrismaSerializableConflict:(await importOriginal<typeof import('@/lib/prisma-transaction')>()).isPrismaSerializableConflict,withSerializableTransactionRetry:(cb:(tx:unknown)=>unknown)=>cb({homeCarousel:{findUnique:m.find,updateMany:m.update,create:m.create},auditEvent:{create:m.audit,findFirst:m.review},mediaAsset:{findUnique:m.media},appeal:{findUnique:m.appeal}})}));
 vi.mock('next/cache',()=>({revalidatePath:vi.fn(),revalidateTag:vi.fn()}));
 vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error(url);}}));
 import {saveHomeCarousel} from './actions';
@@ -55,6 +55,10 @@ describe('carousel admin boundary',()=>{
    error.name='HomeCarouselValidationError';
    m.find.mockRejectedValueOnce(error);
    await expect(saveHomeCarousel(form())).rejects.toThrow('/admin/home-carousel?error=Unable%20to%20save%20the%20carousel.');
+ });
+ it('asks the editor to refresh when a commit-time write conflict outlasts the retries',async()=>{
+   m.find.mockRejectedValueOnce(Object.assign(new Error('synthetic-private-diagnostic'),{name:'DriverAdapterError',cause:{kind:'TransactionWriteConflict'}}));
+   await expect(saveHomeCarousel(form())).rejects.toThrow('/admin/home-carousel?error=Unable%20to%20save.%20Refresh%20and%20try%20again.');
  });
  it('returns a generic notice for a non-Error persistence failure',async()=>{
    m.find.mockRejectedValueOnce('synthetic-private-diagnostic');

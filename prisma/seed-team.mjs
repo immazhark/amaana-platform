@@ -1,6 +1,6 @@
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from './client.mjs';
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 const groups = [
   { key: "TRUSTEES", title: "Trustees", description: "Responsible for governance, accountability and the direction of the Foundation.", sortOrder: 10 },

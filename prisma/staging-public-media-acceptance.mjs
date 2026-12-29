@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from './client.mjs';
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const productionHosts = new Set(["amaanafoundation.org", "www.amaanafoundation.org"]);
 const syntheticPng = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZQmcAAAAASUVORK5CYII=",

@@ -1,51 +1,41 @@
-import { createRequire } from 'node:module';
-import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // CI owns a disposable PostgreSQL container. Never seed an external/live database.
-let prisma;
 const fixturePrefix = 'initiative-banner-geometry-';
-test.beforeAll(async () => {
+let seeded = false;
+// Playwright's loader treats the generated Prisma 7 client (ESM in .ts) as CommonJS, so
+// database work runs in plain Node through the shared factory, like the CI seed step.
+const withPrisma = body => {
+  const env = { ...process.env };
+  delete env.NODE_OPTIONS;
+  execFileSync(process.execPath, ['--input-type=module', '-'], {
+    cwd: process.env.AMAANA_APP_WORKSPACE ?? process.cwd(), env, stdio: ['pipe', 'inherit', 'inherit'],
+    input: `import { createPrismaClient } from './prisma/client.mjs';
+const prisma = createPrismaClient();
+try { ${body} } finally { await prisma.$disconnect(); }`,
+  });
+};
+test.beforeAll(() => {
   const url = process.env.DATABASE_URL;
   if (!process.env.CI || !url || new URL(url).hostname !== 'postgres') return;
-  const require = createRequire(path.join(process.env.AMAANA_APP_WORKSPACE ?? process.cwd(), 'package.json'));
-  const { PrismaClient } = require('@prisma/client');
-  prisma = new PrismaClient();
-  const slugs = ['auto-rickshaw-livelihood-support', 'winter-relief', 'eid-gift-kits-2026'];
+  seeded = true;
+  withPrisma(`
   const records = await prisma.initiative.findMany({
-    where: { slug: { in: slugs } },
-    select: {
-      id: true,
-      slug: true,
-      mediaAssets: {
-        where: { isPublic: true, privacyApprovedAt: { not: null } },
-        select: { id: true },
-      },
-    },
+    where: { slug: { in: ['auto-rickshaw-livelihood-support', 'winter-relief', 'eid-gift-kits-2026'] } },
+    select: { id: true, slug: true, mediaAssets: { where: { isPublic: true, privacyApprovedAt: { not: null } }, select: { id: true } } },
   });
   const createdAt = new Date();
-  const fixtures = records
-    .filter(record => record.mediaAssets.length === 0)
-    .map(record => ({
-      id: fixturePrefix + record.slug,
-      initiativeId: record.id,
-      kind: 'IMAGE',
-      title: 'Banner geometry fixture image',
-      publicUrl: '/brand/amaana-mark.svg',
-      altText: 'Isolated banner geometry fixture image',
-      width: 800,
-      height: 600,
-      isPublic: true,
-      privacyApprovedAt: createdAt,
-      sortOrder: 0,
-    }));
-  if (fixtures.length) await prisma.mediaAsset.createMany({ data: fixtures });
+  const fixtures = records.filter(record => record.mediaAssets.length === 0).map(record => ({
+    id: ${JSON.stringify(fixturePrefix)} + record.slug, initiativeId: record.id, kind: 'IMAGE',
+    title: 'Banner geometry fixture image', publicUrl: '/brand/amaana-mark.svg', altText: 'Isolated banner geometry fixture image',
+    width: 800, height: 600, isPublic: true, privacyApprovedAt: createdAt, sortOrder: 0,
+  }));
+  if (fixtures.length) await prisma.mediaAsset.createMany({ data: fixtures });`);
 });
-test.afterAll(async () => {
-  if (!prisma) return;
-  try { await prisma.mediaAsset.deleteMany({where:{id:{startsWith:fixturePrefix}}}); }
-  finally { await prisma.$disconnect(); }
+test.afterAll(() => {
+  if (seeded) withPrisma(`await prisma.mediaAsset.deleteMany({ where: { id: { startsWith: ${JSON.stringify(fixturePrefix)} } } });`);
 });
 
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {

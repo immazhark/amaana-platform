@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../prisma/client.mjs';
 if (process.env.AMAANA_DATABASE_TESTS !== 'true') throw new Error('Run only against the isolated acceptance database with AMAANA_DATABASE_TESTS=true.');
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 class RollbackProbe extends Error {}
 try {
  const original = await prisma.homeCarousel.findUniqueOrThrow({where:{id:'homepage'}});

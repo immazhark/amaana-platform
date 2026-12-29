@@ -1,11 +1,11 @@
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../prisma/client.mjs';
 import { createHash, randomBytes } from 'node:crypto';
 import { assertDisposableUiAuditTarget } from './ui-audit-target.mjs';
 import { workbenchDonationFixtures } from './admin-workbench-donation-fixtures.mjs';
 
 // This suite never resets the shared audit, approval, rejection or public-story fixtures.
 assertDisposableUiAuditTarget(process.env);
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const hash = value => createHash('sha256').update(value).digest('hex');
 try {
   const role = await prisma.role.upsert({where:{name:'WORKBENCH_AUDIT_ONLY'},update:{},create:{name:'WORKBENCH_AUDIT_ONLY',description:'Disposable workbench view role'}});

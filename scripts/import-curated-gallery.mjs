@@ -43,13 +43,13 @@ if (!apply) {
   assert.notEqual(bucket, required('S3_BUCKET'), 'Media and assistance buckets must be separate');
   assert.equal(process.env.CURATED_MEDIA_PRIVATE_BUCKET_CONFIRMED, 'true', 'Verify that anonymous bucket/object access is disabled');
   const { S3Client, PutObjectCommand, HeadObjectCommand } = await import('@aws-sdk/client-s3');
-  const { PrismaClient } = await import('@prisma/client');
+  const { createPrismaClient } = await import('../prisma/client.mjs');
   const client = new S3Client({
     region: required('PUBLIC_MEDIA_S3_REGION'), endpoint: required('PUBLIC_MEDIA_S3_ENDPOINT'),
     forcePathStyle: process.env.PUBLIC_MEDIA_S3_FORCE_PATH_STYLE === 'true',
     credentials: { accessKeyId: required('MEDIA_S3_ACCESS_KEY_ID'), secretAccessKey: required('MEDIA_S3_SECRET_ACCESS_KEY') },
   });
-  const prisma = new PrismaClient();
+  const prisma = createPrismaClient();
   try {
     for (const slug of new Set(manifest.records.map(item => item.slug))) {
       assert(await prisma.initiative.findUnique({ where: { slug }, select: { id: true } }), `Missing target ${slug}`);

@@ -125,8 +125,8 @@ for (const scoped of [false, true]) {
     const database = new URL(process.env.DATABASE_URL ?? '');
     assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) && database.pathname === '/amaana',
       'Importer DB tests require the isolated loopback amaana database');
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
+    const { createPrismaClient } = await import('../prisma/client.mjs');
+    const prisma = createPrismaClient();
     const f = await fixture();
     const rollback = new Error('synthetic importer test rollback');
     try {
@@ -160,8 +160,8 @@ for (const fastPath of [false, true]) {
     const database = new URL(process.env.DATABASE_URL ?? '');
     assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) && database.pathname === '/amaana',
       'Importer DB tests require the isolated loopback amaana database');
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
+    const { createPrismaClient } = await import('../prisma/client.mjs');
+    const prisma = createPrismaClient();
     const categorySlugs = ['education-support', 'amaana-taleem'];
     const markerSlug = 'auto-rickshaw-livelihood-support';
     const categorySnapshot = () => prisma.cause.findMany({ where: { slug: { in: categorySlugs } }, orderBy: { slug: 'asc' } });
@@ -194,9 +194,10 @@ for (const fastPath of [false, true]) {
                 create: { slug: markerSlug, title: 'Synthetic', summary: 'Synthetic', story: 'Synthetic', causeId: target.id, financialSummary: { contentVersion: f.version } },
                 update: { financialSummary: { contentVersion: f.version } },
               });
-              const [{ time: before }] = await tx.$queryRaw`SELECT clock_timestamp() AS time`;
+              // adapter-pg relabels timestamptz text as +00:00, dropping the session offset; read UTC wall time like the importer writes.
+              const [{ time: before }] = await tx.$queryRaw`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS time`;
               assert.equal(await operation(tx), fastPath ? 0 : 2);
-              const [{ time: after }] = await tx.$queryRaw`SELECT clock_timestamp() AS time`;
+              const [{ time: after }] = await tx.$queryRaw`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS time`;
               const records = [
                 await tx.cause.findUniqueOrThrow({ where: { id: legacy.id } }),
                 await tx.initiative.findUniqueOrThrow({ where: { id: initiative.id } }),
@@ -301,8 +302,8 @@ async function measurePhysicalImport(initiativeCount, unbatchAssets = false) {
   const database = new URL(process.env.DATABASE_URL ?? '');
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) && database.pathname === '/amaana',
     'Importer SQL measurement requires the isolated loopback amaana database');
-  const { PrismaClient } = await import('@prisma/client');
-  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] });
+  const { createPrismaClient } = await import('../prisma/client.mjs');
+  const prisma = createPrismaClient({ log: [{ emit: 'event', level: 'query' }] });
   const f = await fixture({ initiativeCount, unbatchAssets });
   const counts = { statements: 0, mediaReads: 0, mediaInserts: 0 };
   let recording = false;

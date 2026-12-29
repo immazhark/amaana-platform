@@ -19,3 +19,4 @@ public/icon-maskable-512.png
 
 # Claude Code personal settings (local only)
 .claude/settings.local.json
+/src/generated/
