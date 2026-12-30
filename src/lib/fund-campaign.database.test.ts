@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
+import { expectDeleteRefused } from "@/test/delete-refusal";
 
 class Rollback extends Error {}
 
@@ -96,10 +97,12 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("fund campaign Pos
   });
 
   it("will not delete a campaign that has gifts", async () => {
-    await expect(prisma.$transaction(async tx => {
+    await probe(async tx => {
       const { f, c } = await setup(tx);
       await tx.donation.create({ data: gift(f.id, { campaignId: c.id, units: 3, unitPrice: 1500, amount: 4500 }) });
-      await tx.fundCampaign.delete({ where: { id: c.id } });
-    })).rejects.toMatchObject({ code: "P2003" });
+      const records = async () => [...await tx.fundCampaign.findMany({ where: { id: c.id } }), ...await tx.donation.findMany({ where: { campaignId: c.id } })];
+      expect(await records()).toHaveLength(2);
+      await expectDeleteRefused(tx, ["Donation_campaignId_fkey"], records, () => tx.fundCampaign.delete({ where: { id: c.id } }));
+    });
   });
 });

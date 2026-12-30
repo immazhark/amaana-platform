@@ -1,6 +1,7 @@
 name: Zero-cost feasibility (synthetic data only)
-# Runs only on its own branch. No provider accounts, secrets or production addresses.
+# Runs by hand or on its own branch. No provider accounts, secrets or production addresses.
 on:
+  workflow_dispatch:
   push:
     branches: [ops/zero-cost-feasibility-20261228]
 permissions:
@@ -84,6 +85,19 @@ jobs:
           S
           docker run --rm --network host -e PGPASSWORD -e BACKUP_PASSPHRASE -v "$PWD:/w:ro" -v /tmp/drill.sh:/drill.sh:ro postgres:18-alpine sh /drill.sh
   container:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: railway-free-1cpu-512mb, cpus: 1, memory: 512m }
+          - { name: cloudrun-1cpu-1gb, cpus: 1, memory: 1g }
+          - { name: container-apps-half-cpu-1gb, cpus: 0.5, memory: 1g }
+          # Aiven Free allows 20 connections and keeps up to 6 for itself.
+          - { name: aiven-free-14-connections, cpus: 1, memory: 512m, connections: 14, pool: 5 }
+          # Host in the United States, database in Singapore.
+          - { name: distant-database-220ms, cpus: 1, memory: 512m, latency: 220, samples: 5 }
+          # Too slow to be a release gate: reported only.
+          - { name: render-free-tenth-cpu-512mb, cpus: 0.1, memory: 512m, report: true }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -103,10 +117,23 @@ jobs:
       - run: npm ci && npx prisma generate && npx prisma migrate deploy
       - run: node prisma/seed.mjs && node prisma/seed-public-content.mjs && node prisma/seed-team.mjs && node prisma/seed-staging-acceptance.mjs
       - run: docker build --network host --build-arg DATABASE_URL="$DATABASE_URL" -t amaana:feasibility . && docker image inspect amaana:feasibility --format 'image bytes {{.Size}}'
-      - name: Measure under free-tier sizes
+      - name: Limit database connections
+        if: matrix.connections
         run: |
+          C=$(docker ps -q --filter ancestor=postgres:18-alpine)
+          docker exec "$C" psql -U postgres -c "ALTER SYSTEM SET max_connections = ${{ matrix.connections }}"
+          docker restart "$C" && for i in $(seq 30); do docker exec "$C" pg_isready -U postgres && break; sleep 1; done
+          docker exec "$C" psql -U postgres -Atc 'SHOW max_connections' | grep -x ${{ matrix.connections }}
+      - name: Measure under free-tier sizes
+        continue-on-error: ${{ matrix.report || false }}
+        env:
+          SAMPLES: ${{ matrix.samples || 30 }}
+        run: |
+          URL=$DATABASE_URL
+          if [ -n "${{ matrix.latency }}" ]; then node ops/feasibility/delay-proxy.mjs 6543 5432 ${{ matrix.latency }} & URL=${URL/5432/6543}; fi
+          if [ -n "${{ matrix.pool }}" ]; then URL="$URL&connection_limit=${{ matrix.pool }}"; fi
           cat > /tmp/env <<E
-          DATABASE_URL=$DATABASE_URL
+          DATABASE_URL=$URL
           APP_ENVIRONMENT=staging
           EMAIL_DELIVERY_MODE=disabled
           NEXT_PUBLIC_APP_URL=https://amaanafoundation.org
@@ -138,7 +165,5 @@ jobs:
             docker logs "$1" 2>&1 | tail -5
             docker rm -f "$1" >/dev/null
           }
-          measure railway-free-1cpu-512mb 3001 1 512m
-          measure cloudrun-1cpu-1gb 3002 1 1g
-          measure container-apps-half-cpu-1gb 3003 0.5 1g
+          measure ${{ matrix.name }} 3001 ${{ matrix.cpus }} ${{ matrix.memory }}
           exit $FAIL

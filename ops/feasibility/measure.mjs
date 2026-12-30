@@ -12,11 +12,12 @@ const hit = async path => {
     return { status: r.status, ms: performance.now() - start };
   } catch { return { status: 0, ms: performance.now() - start }; }
 };
+const n = Number(process.env.SAMPLES ?? 30);
 const p = (xs, q) => Math.round([...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * q))]);
 const report = { label, idlePeakMb: peakMb(), routes: [] };
 for (const path of ["/", "/about", "/appeals", "/donate", "/our-work", "/admin/login", "/api/health/ready"]) {
-  for (let i = 0; i < 10; i++) await hit(path); // warm the JIT: we want steady-state cost
-  const before = cpuUs(), n = 30, results = [];
+  for (let i = 0; i < Math.min(10, n); i++) await hit(path); // warm the JIT: we want steady-state cost
+  const before = cpuUs(), results = [];
   for (let i = 0; i < n; i++) results.push(await hit(path));
   report.routes.push({ path, status: [...new Set(results.map(r => r.status))].join(), cpuMsPerRequest: +((cpuUs() - before) / 1000 / n).toFixed(1), p50ms: p(results.map(r => r.ms), .5), p95ms: p(results.map(r => r.ms), .95) });
 }
