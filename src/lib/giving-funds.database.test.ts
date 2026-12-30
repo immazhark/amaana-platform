@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
+import { expectDeleteRefused } from "@/test/delete-refusal";
 import { loadFundsLedger } from "@/lib/funds-ledger";
 import { loadPendingTransferReview } from "@/lib/pending-transfer-review";
 import { financeReviewPeriod, loadAnnualFinanceReview } from "@/lib/annual-finance-review";
@@ -50,7 +51,7 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("designated giving
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toContain(constraint);
   }
-  // Same guarantee for rules that surface as a Prisma error code (a unique index or a foreign key) rather than a CHECK.
+  // Same guarantee for rules that surface as a Prisma error code (a unique index) rather than a CHECK.
   async function refusedWithCode(code: string, work: (tx: Prisma.TransactionClient) => Promise<unknown>) {
     const error = await attempt(work);
     expect(error, "the database accepted a statement it must refuse").not.toBeInstanceOf(NotRefused);
@@ -112,9 +113,19 @@ describe.skipIf(process.env.AMAANA_DATABASE_TESTS !== "true")("designated giving
     };
     // Control: a fund with nothing recorded against it deletes cleanly, so the refusals below are caused by the records.
     await probe(async tx => { const f = await fund(tx); await tx.fund.delete({ where: { id: f.id } }); });
-    await refusedWithCode("P2003", async tx => { const f = await fund(tx); await withGift(tx, f.id); await tx.fund.delete({ where: { id: f.id } }); });
-    await refusedWithCode("P2003", async tx => { const f = await fund(tx); await withSpend(tx, f.id); await tx.fund.delete({ where: { id: f.id } }); });
-    await refusedWithCode("P2003", async tx => { const f = await fund(tx); await withGift(tx, f.id); await withSpend(tx, f.id); await tx.fund.delete({ where: { id: f.id } }); });
+    const gift = { constraint: "Donation_fundId_fkey", add: withGift };
+    const spend = { constraint: "FundDisbursement_fundId_fkey", add: withSpend };
+    for (const held of [[gift], [spend], [gift, spend]]) await probe(async tx => {
+      const f = await fund(tx);
+      for (const { add } of held) await add(tx, f.id);
+      const records = async () => [
+        ...await tx.fund.findMany({ where: { id: f.id } }),
+        ...await tx.donation.findMany({ where: { fundId: f.id } }),
+        ...await tx.fundDisbursement.findMany({ where: { fundId: f.id } }),
+      ];
+      expect(await records()).toHaveLength(1 + held.length);
+      await expectDeleteRefused(tx, held.map(h => h.constraint), records, () => tx.fund.delete({ where: { id: f.id } }));
+    });
   });
 
   it("guards spending: positive amounts, Zakat only with recorded eligibility, void only with a reason", async () => {
