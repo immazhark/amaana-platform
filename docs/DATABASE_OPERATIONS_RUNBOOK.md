@@ -70,16 +70,17 @@ The database steps were run on 28 December 2026 and showed only known pre-launch
 
 Goal: no recurring hosting or database charge. Nothing in production has changed. Tests ran on GitHub runners with synthetic data only (branch `ops/zero-cost-feasibility-20261228`, `ops/feasibility/`).
 
-### Test results
+### Test results (30 December 2026, CI runs `52635736032`, `52635745836`, head `5da2baf3`)
 
 | Test | Result |
 |---|---|
-| Unchanged production image, 1 CPU and 512 MB | No errors or out-of-memory stops in 215 requests at concurrency 10; peak 359 MB; ready in 0.9 s |
+| Database tests on PostgreSQL 17 | 170 of 170 pass |
+| Database tests on PostgreSQL 18 | 170 of 170 pass (no 18-specific failures) |
+| Encrypted dump and restore, PostgreSQL 18 to 18 and 18 to 17 | All 43 tables, 152 indexes and 135 constraints match; negative checks enforced (non-empty target, wrong passphrase, damaged file all refused) |
+| Unchanged production image, 1 CPU and 512 MB (Railway Free size) | 215 requests at concurrency 10, all 200; peak 360 MB, no OOM; ready in 0.96 s; p50 2–244 ms, p95 3–9066 ms |
+| Same image, Aiven-style 14 connections + pool 5 | 215 requests at concurrency 10, all 200; peak 360 MB, no OOM; ready in 0.90 s; idle 57 MB; p50 2–24 ms, p95 3–71 ms on warm routes; CPU per page 3–35 ms |
+| Same image, 220 ms added latency (Singapore DB, US host) | 215 requests at concurrency 10, all 200; peak 360 MB, no OOM; ready in 2.45 s; idle 57 MB; p50 11–477 ms, p95 43–12199 ms (burst p95 driven by added latency); CPU per page 11–77 ms |
 | Same image, 1 CPU and 1 GB | Peak 374 MB, no errors |
-| CPU per page, warm | 14 to 39 ms |
-| Encrypted dump and restore, PostgreSQL 18 to 18 and 18 to 17 | All 43 tables, 152 indexes and 135 constraints match |
-| Database tests on 17 | Pass |
-| Database tests on 18 (production's version; CI uses 16) | 168 of 170 pass. Two tests expect Prisma error `P2003`; 18 reports a refused delete under another code. The delete is still refused and no application code reads that code |
 
 ### Decision matrix
 
@@ -92,7 +93,7 @@ Goal: no recurring hosting or database charge. Nothing in production has changed
 | Cloudflare Workers Free, website | Zero | Rejected: [10 ms CPU and 128 MB](https://developers.cloudflare.com/workers/platform/limits/). Pages need more CPU, one password check needs 128 MB alone, and `sharp` does not run there |
 | Oracle Always Free, website | Zero | Rejected: [idle servers may be reclaimed](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm), and we would patch the server ourselves |
 | **Neon Free**, database | Zero | **Recommended database**, once measured use is safely under 100 CU-hours. Same data and version, no migration. [Stops at the limit](https://neon.com/docs/introduction/plans) |
-| Aiven Free, database | Zero | Fallback: no compute-hour cap and backups included, but [20 connections, no region guarantee, no SLA, may power off when idle](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier). Version to confirm |
+| Aiven Free, database | Zero | Fallback: no compute-hour cap and backups included, but [20 connections, no region guarantee, no SLA, may power off when idle](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier). A 14-connection + pool-5 simulation passed with no errors and idle 57 MB / peak 360 MB; real Aiven version and region still need an account to confirm |
 | Supabase Free, database | Zero | Rejected: [pauses after a quiet week, no backups](https://supabase.com/pricing) |
 | **Cloudflare R2**, files | Zero under [10 GB](https://developers.cloudflare.com/r2/pricing/) | Recommended; both buckets together are under 200 MB. S3-compatible, so configuration only, to be proven by a copy test |
 
